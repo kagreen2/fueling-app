@@ -339,21 +339,26 @@ export default function CoachAthleteDetailPage() {
   }
 
   async function handlePasswordReset() {
-    if (!profile?.email) return
+    if (!profile?.id || resetSending) return
     setResetSending(true)
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(profile.email, {
-        redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+      const response = await fetch('/api/auth/staff-password-reset', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ profileId: profile.id }),
       })
-      if (error) {
-        alert(`Error sending reset: ${error.message}`)
+      const result = await response.json()
+      if (!response.ok) {
+        alert(result.error || 'Unable to request a password reset. Please try again.')
       } else {
         setResetSent(true)
       }
-    } catch (err) {
-      alert('Failed to send reset email')
+    } catch {
+      alert('Unable to request a password reset. Check your connection and try again.')
+    } finally {
+      setResetSending(false)
     }
-    setResetSending(false)
   }
 
   async function loadAthleteData() {
@@ -613,10 +618,10 @@ export default function CoachAthleteDetailPage() {
         <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-5">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-white font-semibold">Athlete Info</h3>
-            {profile?.email && (
+            {profile?.id && (
               <div className="flex items-center gap-2">
                 {resetSent ? (
-                  <span className="text-green-400 text-xs">✓ Reset link sent to {profile.email}</span>
+                  <span className="text-green-400 text-xs">If eligible, a reset email has been requested.</span>
                 ) : (
                   <button
                     onClick={handlePasswordReset}

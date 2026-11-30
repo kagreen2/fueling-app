@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { useOrganization, useOrgStyles } from '@/lib/organizations'
 import OrgBrand from '@/components/OrgBrand'
+import { AuthCaptcha, useAuthCaptcha } from '@/components/AuthCaptcha'
+import { SIGNUP_NAME_MAX_LENGTH, validateSignupInput } from '@/lib/auth/signup-validation.mjs'
 
 export default function SignupPage( ) {
   const router = useRouter()
@@ -17,6 +19,9 @@ export default function SignupPage( ) {
   const styles = useOrgStyles()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [confirmationEmail, setConfirmationEmail] = useState('')
+  const [website, setWebsite] = useState('')
+  const captcha = useAuthCaptcha()
 
   const [agreedToTerms, setAgreedToTerms] = useState(false)
 
@@ -57,7 +62,15 @@ export default function SignupPage( ) {
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault()
+    if (loading || confirmationEmail) return
     setError('')
+
+    const nameValidation = validateSignupInput({ fullName: form.fullName, website })
+    if (!nameValidation.valid) {
+      setError(nameValidation.error)
+      return
+    }
+    const fullName = nameValidation.name
 
     if (form.password !== form.confirmPassword) {
       setError('Passwords do not match')
@@ -69,11 +82,6 @@ export default function SignupPage( ) {
       return
     }
 
-    if (!form.fullName.trim()) {
-      setError('Please enter your full name')
-      return
-    }
-
     if (!agreedToTerms) {
       setError('You must agree to the Terms of Service and Privacy Policy')
       return
@@ -82,13 +90,15 @@ export default function SignupPage( ) {
     setLoading(true)
 
     try {
-      const { data, error: signUpError } = await supabase.auth.signUp({
+      const { data, error: signUpError } = await captcha.runWithCaptcha(captchaToken => supabase.auth.signUp({
         email: form.email,
         password: form.password,
         options: {
-          data: { full_name: form.fullName },
+          data: { full_name: fullName, signup_role: form.role === 'coach' ? 'coach' : 'athlete' },
+          ...(captchaToken ? { captchaToken } : {}),
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(loginHref)}`,
         }
-      })
+      }))
 
       if (signUpError) {
         setError(signUpError.message)
@@ -97,6 +107,20 @@ export default function SignupPage( ) {
       }
 
       if (data.user) {
+        if (!data.session) {
+          // Email confirmation has not authenticated this browser. Do not run
+          // RLS profile writes, claim access, or start checkout without a session.
+          // Retain the existing onboarding hints and the secure setup login link.
+          try {
+            if (form.inviteCode.trim()) {
+              localStorage.setItem('fuel_invite_code', form.inviteCode.trim().toUpperCase())
+            }
+            localStorage.setItem('fuel_user_type', isFuel42Setup ? 'member' : form.role)
+          } catch {}
+          setConfirmationEmail(form.email)
+          return
+        }
+
         // Mirror session to localStorage for PWA homescreen persistence
         if (data.session) {
           try {
@@ -129,7 +153,7 @@ export default function SignupPage( ) {
         if (!profileExists) {
           await supabase.from('profiles').insert({
             id: data.user.id,
-            full_name: form.fullName,
+            full_name: fullName,
             email: form.email,
             role: profileRole,
             subscription_status: isAthleteOrMember ? 'unpaid' : null,
@@ -137,7 +161,7 @@ export default function SignupPage( ) {
         } else {
           await supabase.from('profiles').update({
             role: profileRole,
-            full_name: form.fullName,
+            full_name: fullName,
             subscription_status: isAthleteOrMember ? 'unpaid' : null,
           }).eq('id', data.user.id)
         }
@@ -164,6 +188,7 @@ export default function SignupPage( ) {
 
         if (form.role === 'coach') {
           router.push('/coach/dashboard')
+          return
         } else {
           if (form.inviteCode.trim()) {
             localStorage.setItem('fuel_invite_code', form.inviteCode.trim().toUpperCase())
@@ -178,7 +203,7 @@ export default function SignupPage( ) {
             body: JSON.stringify({
               userId: data.user.id,
               email: form.email,
-              fullName: form.fullName,
+              fullName,
             }),
           })
 
@@ -193,11 +218,12 @@ export default function SignupPage( ) {
           return
         }
       }
+      setError('Unable to create your account. Please try again or contact support.')
     } catch (err) {
-      setError('Something went wrong. Please try again.')
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
+    } finally {
+      setLoading(false)
     }
-
-    setLoading(false)
   }
 
   return (
@@ -216,6 +242,20 @@ export default function SignupPage( ) {
           <p className="text-slate-400">Performance fueling for serious athletes &amp; fitness enthusiasts</p>
         </div>
 
+        {confirmationEmail ? (
+          <div role="status" className="bg-slate-800/50 border border-slate-700 rounded-2xl p-6 sm:p-8 text-center">
+            <h2 className="text-xl font-bold text-white mb-2">Confirm your email</h2>
+            <p className="text-slate-400 text-sm mb-6">
+              Check <span className="text-white font-medium">{confirmationEmail}</span> for a confirmation link.
+              Confirm your email, then sign in to continue {isFuel42Setup ? 'your FUEL 42 setup' : 'your account setup'}.
+              No payment has been started.
+            </p>
+            <Link href={loginHref} style={styles.primaryText} className="font-medium underline">
+              {isFuel42Setup ? 'Continue to FUEL 42 sign in' : 'Continue to sign in'}
+            </Link>
+          </div>
+        ) : (
+        <>
         {/* Standard role selection stays available for regular sign-up but is hidden for a secure FUEL 42 setup link. */}
         <div className={`${isFuel42Setup ? 'hidden ' : ''}flex gap-3 mb-6`}>
           <button
@@ -262,13 +302,27 @@ export default function SignupPage( ) {
         </div>
 
         <form onSubmit={handleSignup} className="flex flex-col gap-4 bg-slate-800/50 border border-slate-700 rounded-2xl p-6 sm:p-8 backdrop-blur">
-          
+          <div hidden aria-hidden="true">
+            <label htmlFor="signup-website">Website</label>
+            <input
+              id="signup-website"
+              name="website"
+              type="text"
+              value={website}
+              onChange={e => setWebsite(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </div>
+
           <div>
             <label className="text-slate-300 text-sm font-medium mb-2 block">Full Name</label>
             <Input
               type="text"
               value={form.fullName}
               onChange={e => update('fullName', e.target.value)}
+              maxLength={SIGNUP_NAME_MAX_LENGTH}
+              autoComplete="name"
               required
               placeholder="First Last"
             />
@@ -280,6 +334,8 @@ export default function SignupPage( ) {
               type="email"
               value={form.email}
               onChange={e => update('email', e.target.value)}
+              autoComplete="email"
+              maxLength={254}
               required
               placeholder="you@example.com"
             />
@@ -291,6 +347,7 @@ export default function SignupPage( ) {
               type="password"
               value={form.password}
               onChange={e => update('password', e.target.value)}
+              autoComplete="new-password"
               required
               placeholder="Min 8 characters"
             />
@@ -302,6 +359,7 @@ export default function SignupPage( ) {
               type="password"
               value={form.confirmPassword}
               onChange={e => update('confirmPassword', e.target.value)}
+              autoComplete="new-password"
               required
               placeholder="Confirm your password"
             />
@@ -347,9 +405,11 @@ export default function SignupPage( ) {
             </div>
           )}
 
+          <AuthCaptcha captcha={captcha} />
+
           <Button
             type="submit"
-            disabled={loading}
+            disabled={loading || (captcha.enabled && !captcha.ready)}
             style={form.role === 'member' ? { backgroundColor: '#3B82F6' } : styles.primaryButton}
             className="w-full font-semibold py-3 rounded-xl text-lg transition-colors mt-2 text-white disabled:opacity-50"
           >
@@ -379,6 +439,8 @@ export default function SignupPage( ) {
           </label>
 
         </form>
+        </>
+        )}
 
         <div className="mt-8 text-center space-y-3">
           <p className="text-slate-400 text-sm">

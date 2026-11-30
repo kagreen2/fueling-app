@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { useOrganization, useOrgStyles } from '@/lib/organizations'
 import OrgBrand from '@/components/OrgBrand'
+import { AuthCaptcha, useAuthCaptcha } from '@/components/AuthCaptcha'
 
 export default function LoginPage( ) {
   const router = useRouter()
@@ -36,6 +37,8 @@ export default function LoginPage( ) {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const loginCaptcha = useAuthCaptcha()
+  const recoveryCaptcha = useAuthCaptcha()
 
   // Check for error from auth callback (e.g., expired reset link)
   const searchParams = useSearchParams()
@@ -57,13 +60,16 @@ export default function LoginPage( ) {
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
+    if (loading) return
     setLoading(true)
     setError('')
 
-    const { data, error } = await supabase.auth.signInWithPassword({
+    try {
+    const { data, error } = await loginCaptcha.runWithCaptcha(captchaToken => supabase.auth.signInWithPassword({
       email,
       password,
-    })
+      ...(captchaToken ? { options: { captchaToken } } : {}),
+    }))
 
     if (error) {
       setError(error.message)
@@ -150,6 +156,11 @@ export default function LoginPage( ) {
         router.push(athleteProfile?.onboarding_complete ? '/athlete/dashboard' : '/athlete/onboarding')
       }
     }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to sign in. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const setupToken = searchParams.get('token')
@@ -160,19 +171,26 @@ export default function LoginPage( ) {
 
   async function handleForgotPassword(e: React.FormEvent) {
     e.preventDefault()
+    if (resetLoading) return
     setResetLoading(true)
     setResetError('')
 
-    const { error } = await supabase.auth.resetPasswordForEmail(resetEmail, {
-      redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
-    })
+    try {
+      const { error } = await recoveryCaptcha.runWithCaptcha(captchaToken => supabase.auth.resetPasswordForEmail(resetEmail, {
+        redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+        ...(captchaToken ? { captchaToken } : {}),
+      }))
 
-    if (error) {
-      setResetError(error.message)
-    } else {
-      setResetSent(true)
+      if (error) {
+        setResetError(error.message)
+      } else {
+        setResetSent(true)
+      }
+    } catch (err) {
+      setResetError(err instanceof Error ? err.message : 'Unable to send a reset link. Please try again.')
+    } finally {
+      setResetLoading(false)
     }
-    setResetLoading(false)
   }
 
   return (
@@ -219,6 +237,8 @@ export default function LoginPage( ) {
                       type="email"
                       value={resetEmail}
                       onChange={e => setResetEmail(e.target.value)}
+                      autoComplete="email"
+                      maxLength={254}
                       required
                       placeholder="you@example.com"
                     />
@@ -230,9 +250,11 @@ export default function LoginPage( ) {
                     </div>
                   )}
 
+                  <AuthCaptcha captcha={recoveryCaptcha} />
+
                   <Button
                     type="submit"
-                    disabled={resetLoading}
+                    disabled={resetLoading || (recoveryCaptcha.enabled && !recoveryCaptcha.ready)}
                     style={styles.primaryButton}
                     className="w-full disabled:opacity-50 text-white font-semibold py-3 rounded-xl text-lg transition-colors"
                   >
@@ -241,7 +263,8 @@ export default function LoginPage( ) {
 
                   <button
                     type="button"
-                    onClick={() => { setShowForgotPassword(false); setResetError('') }}
+                    disabled={resetLoading}
+                    onClick={() => { recoveryCaptcha.reset(); setShowForgotPassword(false); setResetError('') }}
                     className="text-slate-400 hover:text-slate-300 text-sm transition-colors"
                   >
                     Back to sign in
@@ -260,6 +283,8 @@ export default function LoginPage( ) {
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
+                  autoComplete="email"
+                  maxLength={254}
                   required
                   placeholder="you@example.com"
                 />
@@ -271,6 +296,7 @@ export default function LoginPage( ) {
                   type="password"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
+                  autoComplete="current-password"
                   required
                   placeholder="••••••••"
                 />
@@ -279,7 +305,8 @@ export default function LoginPage( ) {
               <div className="flex justify-end">
                 <button
                   type="button"
-                  onClick={() => { setShowForgotPassword(true); setResetEmail(email); setError('') }}
+                  disabled={loading}
+                  onClick={() => { loginCaptcha.reset(); setShowForgotPassword(true); setResetEmail(email); setError('') }}
                   style={styles.primaryText}
                   className="hover:opacity-80 text-sm font-medium transition-colors"
                 >
@@ -293,9 +320,11 @@ export default function LoginPage( ) {
                 </div>
               )}
 
+              <AuthCaptcha captcha={loginCaptcha} />
+
               <Button
                 type="submit"
-                disabled={loading}
+                disabled={loading || (loginCaptcha.enabled && !loginCaptcha.ready)}
                 style={styles.primaryButton}
                 className="w-full disabled:opacity-50 text-white font-semibold py-3 rounded-xl text-lg transition-colors mt-2"
               >

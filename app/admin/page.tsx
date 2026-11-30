@@ -513,21 +513,26 @@ export default function AdminDashboard() {
   }
 
   async function sendPasswordReset() {
-    if (!editingUser) return
+    if (!editingUser || sendingReset) return
     setSendingReset(true)
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(editingUser.email, {
-        redirectTo: `${window.location.origin}/login`,
+      const response = await fetch('/api/auth/staff-password-reset', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ profileId: editingUser.id }),
       })
-      if (!error) {
-        setResetEmailSent(editingUser.email)
-      } else {
-        console.error('Error sending reset:', error)
+      const result = await response.json()
+      if (!response.ok) {
+        alert(result.error || 'Unable to request a password reset. Please try again.')
+        return
       }
-    } catch (error) {
-      console.error('Error sending reset:', error)
+      setResetEmailSent(result.message || 'Password reset email requested.')
+    } catch {
+      alert('Unable to request a password reset. Check your connection and try again.')
+    } finally {
+      setSendingReset(false)
     }
-    setSendingReset(false)
   }
 
   async function reactivateUser(userId: string) {
@@ -1735,7 +1740,7 @@ export default function AdminDashboard() {
                       {resetEmailSent ? (
                         <div className="flex items-center gap-2 bg-green-500/10 border border-green-500/30 rounded-lg px-4 py-3">
                           <svg className="w-5 h-5 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-                          <p className="text-green-400 text-sm">Reset link sent to <strong>{resetEmailSent}</strong></p>
+                          <p className="text-green-400 text-sm">{resetEmailSent}</p>
                         </div>
                       ) : (
                         <button
