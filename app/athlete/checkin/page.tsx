@@ -222,8 +222,9 @@ export default function CheckInPage() {
 
     setSaved(true)
     setLoading(false)
-    // Use hard navigation (not client-side) to ensure dashboard fully remounts and fetches fresh data
-    setTimeout(() => { window.location.href = '/athlete/dashboard' }, 1500)
+    // The dashboard loads current data on mount; no timed pause or document
+    // reload is needed after the write has completed successfully.
+    router.push('/athlete/dashboard')
   }
 
   if (saved) {

@@ -128,7 +128,7 @@ export default function HydrationPage() {
 
     setSaved(true)
     setLoading(false)
-    setTimeout(() => router.push('/athlete/dashboard'), 1500)
+    router.push('/athlete/dashboard')
   }
 
   if (saved) {

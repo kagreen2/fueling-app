@@ -476,7 +476,7 @@ export default function MealsPage() {
             Log Another Meal
           </button>
           <button
-            onClick={() => window.location.href = '/athlete/dashboard'}
+            onClick={() => router.push('/athlete/dashboard')}
             className="mt-3 px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white text-sm rounded-lg transition-colors block mx-auto"
           >
             Back to Dashboard
