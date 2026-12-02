@@ -1,10 +1,24 @@
 'use client'
 
-import { useEffect, useState, useMemo } from 'react'
+import { useCallback, useDeferredValue, useEffect, useState, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/Button'
-import { Card, CardHeader, CardContent } from '@/components/ui/Card'
+import { Card, CardContent } from '@/components/ui/Card'
+import { getLocalDateString } from '@/lib/utils/date'
+import {
+  HISTORY_COLUMNS,
+  createHistoryRequestPool,
+  formatHistoryDate,
+  formatHistoryTime,
+  groupHistoryMeals,
+  historyPageFilter,
+  isWithinLoadedHistory,
+  loadCompleteHistoryPage,
+  matchesHistorySearch,
+  mergeHistoryRows,
+  type HistoryCursor,
+} from '@/lib/performance/history-performance'
 
 interface MealLog {
   id: string
@@ -20,29 +34,37 @@ interface MealLog {
   ai_feedback: string | null
   ai_next_step: string | null
   meal_type: 'breakfast' | 'lunch' | 'dinner' | 'snack' | null
-  date: string
+  date: string | null
   logged_at: string
   created_at: string
 }
 
-interface DayGroup {
-  date: string
-  label: string
-  meals: MealLog[]
-  totals: {
-    calories: number
-    protein: number
-    carbs: number
-    fat: number
-  }
-}
-
 export default function MealHistoryPage() {
   const router = useRouter()
-  const supabase = createClient()
+  const [supabase] = useState(createClient)
+  const [requests] = useState(createHistoryRequestPool)
   const [loading, setLoading] = useState(true)
   const [meals, setMeals] = useState<MealLog[]>([])
   const [search, setSearch] = useState('')
+  const [query, setQuery] = useState('')
+  const deferredSearch = useDeferredValue(search)
+  const [searching, setSearching] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [hasMore, setHasMore] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const identity = useRef<{ userId: string; athleteId: string } | null>(null)
+  const identityEpoch = useRef(0)
+  const pendingWrites = useRef(new Set<string>())
+  const loadGeneration = useRef(0)
+  const morePending = useRef<number | null>(null)
+  const mutationVersion = useRef(0)
+  const history = useRef<{ initialized: boolean; query: string; cursor?: HistoryCursor; hasMore: boolean }>({
+    initialized: false, query: '', hasMore: false,
+  })
+  // Overlay only this mount's successful writes if an older in-flight read arrives later.
+  const changedRows = useRef(new Map<string, MealLog>())
+  const deletedRows = useRef(new Set<string>())
   const [expandedDays, setExpandedDays] = useState<Set<string>>(new Set())
   const [expandedMeals, setExpandedMeals] = useState<Set<string>>(new Set())
   const [loggingAgain, setLoggingAgain] = useState<string | null>(null)
@@ -52,9 +74,7 @@ export default function MealHistoryPage() {
   const [savingTemplate, setSavingTemplate] = useState<string | null>(null)
   const [savedTemplate, setSavedTemplate] = useState<string | null>(null)
   const [relogPicker, setRelogPicker] = useState<string | null>(null) // meal.id when picker is open
-  const [relogMealType, setRelogMealType] = useState<'breakfast' | 'lunch' | 'dinner' | 'snack'>('breakfast')
   const [editingMeal, setEditingMeal] = useState<string | null>(null) // meal.id being edited
-  const [relogEditingMeal, setRelogEditingMeal] = useState<string | null>(null) // meal.id being copied to a new log
   const [relogForm, setRelogForm] = useState<{
     meal_title: string
     description: string
@@ -76,100 +96,177 @@ export default function MealHistoryPage() {
   }>({ meal_title: '', description: '', calories: '', protein: '', carbs: '', fat: '', meal_type: 'breakfast' })
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
-    loadMeals()
+  // One identity lookup per mounted account, with pending work shared during Strict Mode replay.
+  const resolveAthlete = useCallback(async () => {
+    if (identity.current) return identity.current
+    const epoch = identityEpoch.current
+    return requests.run(`identity:${epoch}`, async () => {
+      const { data: { user }, error: authError } = await supabase.auth.getUser()
+      if (epoch !== identityEpoch.current) return null
+      if (authError) throw authError
+      if (!user) {
+        router.push('/login')
+        return null
+      }
+      const { data: athlete, error } = await supabase
+        .from('athletes').select('id').eq('profile_id', user.id).single()
+      if (epoch !== identityEpoch.current) return null
+      if (error && error.code !== 'PGRST116') throw error
+      if (!athlete) {
+        router.push('/athlete/onboarding')
+        return null
+      }
+      identity.current = { userId: user.id, athleteId: athlete.id }
+      return identity.current
+    })
+  }, [requests, router, supabase])
+
+  const fetchPage = useCallback((athleteId: string, term: string, cursor?: HistoryCursor) => {
+    const key = JSON.stringify(['history', identityEpoch.current, athleteId, term, cursor, mutationVersion.current])
+    return requests.run(key, () => loadCompleteHistoryPage<MealLog>(async request => {
+      let rows = supabase.from('meal_logs').select(HISTORY_COLUMNS).eq('athlete_id', athleteId)
+      if (request.boundary) {
+        rows = request.boundary.date === null
+          ? rows.is('date', null)
+          : rows.eq('date', request.boundary.date)
+      }
+      const filter = historyPageFilter(term, request.boundary ? undefined : request.cursor)
+      if (filter) rows = rows.or(filter)
+      const { data, error } = await rows
+        .order('date', { ascending: false, nullsFirst: false })
+        .order('logged_at', { ascending: false, nullsFirst: false })
+        .order('id', { ascending: false })
+        .range(request.offset, request.offset + request.limit - 1)
+      if (error) throw error
+      return (data || []) as MealLog[]
+    }, cursor))
+  }, [requests, supabase])
+
+  const reconcileRows = useCallback((rows: MealLog[], term: string, cursor: HistoryCursor | undefined, more: boolean) => {
+    const current = rows
+      .filter(row => !deletedRows.current.has(row.id))
+      .map(row => changedRows.current.get(row.id) || row)
+      .filter(row => matchesHistorySearch(row, term))
+    const changed = Array.from(changedRows.current.values()).filter(row =>
+      !deletedRows.current.has(row.id) && matchesHistorySearch(row, term) && isWithinLoadedHistory(row.date, cursor, more)
+    )
+    return mergeHistoryRows(current, changed)
   }, [])
 
-  async function loadMeals() {
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
-      router.push('/login')
-      return
-    }
+  useEffect(() => {
+    // Typing remains immediate; only the server query is debounced.
+    const timer = setTimeout(() => setQuery(search.toLowerCase()), 250)
+    return () => clearTimeout(timer)
+  }, [search])
 
-    const { data: athlete } = await supabase
-      .from('athletes')
-      .select('id')
-      .eq('profile_id', user.id)
-      .single()
-
-    if (!athlete) {
-      router.push('/athlete/onboarding')
-      return
-    }
-
-    const { data: mealsData, error } = await supabase
-      .from('meal_logs')
-      .select('*')
-      .eq('athlete_id', athlete.id)
-      .order('date', { ascending: false })
-      .order('logged_at', { ascending: false })
-
-    if (mealsData) {
-      setMeals(mealsData)
-      // Auto-expand today's meals
-      const { getLocalDateString } = await import('@/lib/utils/date')
-      const today = getLocalDateString()
-      setExpandedDays(new Set([today]))
-    }
-
-    setLoading(false)
-  }
-
-  // Group meals by date
-  const dayGroups: DayGroup[] = useMemo(() => {
-    const filtered = search
-      ? meals.filter(m =>
-          m.meal_title.toLowerCase().includes(search.toLowerCase()) ||
-          (m.description && m.description.toLowerCase().includes(search.toLowerCase()))
-        )
-      : meals
-
-    const groups: Record<string, MealLog[]> = {}
-    for (const meal of filtered) {
-      const date = meal.date || meal.created_at?.split('T')[0] || 'Unknown'
-      if (!groups[date]) groups[date] = []
-      groups[date].push(meal)
-    }
-
-    return Object.entries(groups)
-      .sort(([a], [b]) => b.localeCompare(a))
-      .map(([date, dayMeals]) => {
-        const totals = dayMeals.reduce(
-          (acc, m) => ({
-            calories: acc.calories + (m.calories || 0),
-            protein: acc.protein + (m.protein || 0),
-            carbs: acc.carbs + (m.carbs || 0),
-            fat: acc.fat + (m.fat || 0),
-          }),
-          { calories: 0, protein: 0, carbs: 0, fat: 0 }
-        )
-
-        return {
-          date,
-          label: formatDateLabel(date),
-          meals: dayMeals,
-          totals,
-        }
-      })
-  }, [meals, search])
-
-  function formatDateLabel(dateStr: string): string {
-    const now = new Date()
-    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-    const yd = new Date(Date.now() - 86400000)
-    const yesterday = `${yd.getFullYear()}-${String(yd.getMonth() + 1).padStart(2, '0')}-${String(yd.getDate()).padStart(2, '0')}`
-
-    if (dateStr === today) return 'Today'
-    if (dateStr === yesterday) return 'Yesterday'
-
-    const date = new Date(dateStr + 'T12:00:00')
-    return date.toLocaleDateString('en-US', {
-      weekday: 'long',
-      month: 'short',
-      day: 'numeric',
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event !== 'SIGNED_OUT' && (!identity.current || session?.user.id === identity.current.userId)) return
+      identityEpoch.current += 1
+      loadGeneration.current += 1
+      identity.current = null
+      morePending.current = null
+      history.current = { initialized: false, query: '', hasMore: false }
+      changedRows.current.clear()
+      deletedRows.current.clear()
+      setMeals([])
+      setHasMore(false)
+      setLoading(true)
+      setLoadError(null)
+      setExpandedDays(new Set())
+      setExpandedMeals(new Set())
+      setRelogPicker(null)
+      setEditingMeal(null)
+      setLoggingAgain(null)
+      setLoggedSuccess(null)
+      setSavingTemplate(null)
+      setSavedTemplate(null)
+      setConfirmDelete(null)
+      setDeleting(null)
+      setSaving(false)
+      if (event === 'SIGNED_OUT') router.push('/login')
+      else setReloadKey(value => value + 1)
     })
+    return () => subscription.unsubscribe()
+  }, [supabase, router])
+
+  useEffect(() => {
+    let active = true
+    const generation = ++loadGeneration.current
+    async function loadMeals() {
+      setLoadError(null)
+      setSearching(history.current.initialized)
+      morePending.current = null
+      setLoadingMore(false)
+      try {
+        const athlete = await resolveAthlete()
+        if (!athlete || !active || generation !== loadGeneration.current) return
+        const page = await fetchPage(athlete.athleteId, query)
+        if (!active || generation !== loadGeneration.current) return
+        const firstLoad = !history.current.initialized
+        history.current = { initialized: true, query, cursor: page.cursor, hasMore: page.hasMore }
+        setMeals(reconcileRows(page.rows, query, page.cursor, page.hasMore))
+        setHasMore(page.hasMore)
+        if (firstLoad) setExpandedDays(new Set([getLocalDateString()]))
+      } catch (error) {
+        if (active && generation === loadGeneration.current) {
+          console.error('Error loading meal history:', error)
+          setLoadError('Could not load meal history. Please try again.')
+        }
+      } finally {
+        if (active && generation === loadGeneration.current) {
+          setLoading(false)
+          setSearching(false)
+        }
+      }
+    }
+    void loadMeals()
+    return () => { active = false }
+  }, [query, reloadKey, resolveAthlete, fetchPage, reconcileRows])
+
+  // Invalidate late responses on real unmount; Strict Mode replay shares pending requests.
+  useEffect(() => () => { loadGeneration.current += 1 }, [])
+
+  async function loadMore() {
+    const snapshot = history.current
+    if (morePending.current !== null || searching || !snapshot.hasMore || snapshot.query !== query || query !== search.toLowerCase()) return
+    const generation = loadGeneration.current
+    morePending.current = generation
+    setLoadingMore(true)
+    setLoadError(null)
+    try {
+      const athlete = await resolveAthlete()
+      if (!athlete) return
+      const page = await fetchPage(athlete.athleteId, snapshot.query, snapshot.cursor)
+      if (generation !== loadGeneration.current) return
+      history.current = { ...snapshot, cursor: page.cursor, hasMore: page.hasMore }
+      setMeals(previous => reconcileRows(mergeHistoryRows(page.rows, previous), snapshot.query, page.cursor, page.hasMore))
+      setHasMore(page.hasMore)
+    } catch (error) {
+      if (generation === loadGeneration.current) {
+        console.error('Error loading older meals:', error)
+        setLoadError('Could not load older meals. Please try again.')
+      }
+    } finally {
+      if (morePending.current === generation) morePending.current = null
+      if (generation === loadGeneration.current) setLoadingMore(false)
+    }
   }
+
+  function rememberMeal(row: MealLog) {
+    mutationVersion.current += 1
+    changedRows.current.set(row.id, row)
+    const snapshot = history.current
+    if (matchesHistorySearch(row, snapshot.query) && isWithinLoadedHistory(row.date, snapshot.cursor, snapshot.hasMore)) {
+      setMeals(previous => mergeHistoryRows(previous, [row]))
+    } else {
+      setMeals(previous => previous.filter(meal => meal.id !== row.id))
+    }
+  }
+
+  const dayGroups = useMemo(() => groupHistoryMeals(meals, deferredSearch), [meals, deferredSearch])
+  const today = getLocalDateString()
+  const searchPending = searching || query !== search.toLowerCase()
 
   function toggleDay(date: string) {
     setExpandedDays(prev => {
@@ -190,20 +287,10 @@ export default function MealHistoryPage() {
   }
 
   function formatTime(isoStr: string): string {
-    try {
-      return new Date(isoStr).toLocaleTimeString('en-US', {
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true,
-      })
-    } catch {
-      return ''
-    }
+    return formatHistoryTime(isoStr)
   }
 
   function startRelogEdit(meal: MealLog) {
-    const now = new Date()
-    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
     setRelogForm({
       meal_title: meal.meal_title || '',
       description: meal.description || '',
@@ -212,29 +299,23 @@ export default function MealHistoryPage() {
       carbs: String(meal.carbs || 0),
       fat: String(meal.fat || 0),
       meal_type: meal.meal_type || 'breakfast',
-      date: today,
+      date: getLocalDateString(),
     })
-    setRelogEditingMeal(meal.id)
     setRelogPicker(meal.id)
   }
 
   async function saveRelog(meal: MealLog) {
-    if (!relogForm.meal_title.trim() || !relogForm.date) return
+    const key = `relog:${meal.id}`
+    if (pendingWrites.current.has(key) || !relogForm.meal_title.trim() || !relogForm.date) return
+    pendingWrites.current.add(key)
+    const epoch = identityEpoch.current
     setLoggingAgain(meal.id)
     try {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
+      const athlete = await resolveAthlete()
+      if (!athlete || epoch !== identityEpoch.current) return
 
-      const { data: athlete } = await supabase
-        .from('athletes')
-        .select('id')
-        .eq('profile_id', user.id)
-        .single()
-
-      if (!athlete) return
-
-      const { error } = await supabase.from('meal_logs').insert({
-        athlete_id: athlete.id,
+      const { data, error } = await supabase.from('meal_logs').insert({
+        athlete_id: athlete.athleteId,
         meal_title: relogForm.meal_title.trim(),
         description: relogForm.description.trim() || null,
         photo_url: meal.photo_url,
@@ -248,102 +329,68 @@ export default function MealHistoryPage() {
         meal_type: relogForm.meal_type,
         date: relogForm.date,
         logged_at: new Date().toISOString(),
-      })
+      }).select(HISTORY_COLUMNS).single()
 
-      if (!error) {
+      if (epoch !== identityEpoch.current) return
+      if (error) throw error
+      if (data) {
+        // The returned row has a new id; never change the source meal when logging a copy.
+        rememberMeal(data as MealLog)
         setLoggedSuccess(meal.id)
         setRelogPicker(null)
-        setRelogEditingMeal(null)
-        loadMeals()
         setTimeout(() => setLoggedSuccess(null), 2000)
-      } else {
-        console.error('Error saving relogged meal:', error)
       }
     } catch (err) {
       console.error('Error saving relogged meal:', err)
+    } finally {
+      pendingWrites.current.delete(key)
+      if (epoch === identityEpoch.current) setLoggingAgain(null)
     }
-    setLoggingAgain(null)
-  }
-
-  async function logAgain(meal: MealLog, overrideMealType?: 'breakfast' | 'lunch' | 'dinner' | 'snack') {
-    setLoggingAgain(meal.id)
-    try {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
-
-      const { data: athlete } = await supabase
-        .from('athletes')
-        .select('id')
-        .eq('profile_id', user.id)
-        .single()
-
-      if (!athlete) return
-
-      const { getLocalDateString } = await import('@/lib/utils/date')
-      const today = getLocalDateString()
-
-      const { error } = await supabase.from('meal_logs').insert({
-        athlete_id: athlete.id,
-        meal_title: meal.meal_title,
-        description: meal.description,
-        photo_url: meal.photo_url,
-        calories: meal.calories,
-        protein: meal.protein,
-        carbs: meal.carbs,
-        fat: meal.fat,
-        confidence: meal.confidence,
-        ai_feedback: meal.ai_feedback,
-        ai_next_step: meal.ai_next_step,
-        meal_type: overrideMealType || meal.meal_type,
-        date: today,
-        logged_at: new Date().toISOString(),
-      })
-
-      if (!error) {
-        setLoggedSuccess(meal.id)
-        setRelogPicker(null)
-        // Refresh the meals list
-        loadMeals()
-        setTimeout(() => setLoggedSuccess(null), 2000)
-      }
-    } catch (err) {
-      console.error('Error logging meal again:', err)
-    }
-    setLoggingAgain(null)
   }
 
   async function deleteMeal(mealId: string) {
+    const key = `delete:${mealId}`
+    if (pendingWrites.current.has(key)) return
+    pendingWrites.current.add(key)
+    const epoch = identityEpoch.current
     setDeleting(mealId)
     try {
+      const athlete = await resolveAthlete()
+      if (!athlete || epoch !== identityEpoch.current) return
       const { error } = await supabase
         .from('meal_logs')
         .delete()
         .eq('id', mealId)
+        .eq('athlete_id', athlete.athleteId)
 
+      if (epoch !== identityEpoch.current) return
       if (!error) {
+        mutationVersion.current += 1
+        deletedRows.current.add(mealId)
+        changedRows.current.delete(mealId)
         setMeals(prev => prev.filter(m => m.id !== mealId))
         setConfirmDelete(null)
       }
     } catch (err) {
       console.error('Error deleting meal:', err)
+    } finally {
+      pendingWrites.current.delete(key)
+      if (epoch === identityEpoch.current) setDeleting(null)
     }
-    setDeleting(null)
   }
 
   async function saveMealAsTemplate(meal: MealLog) {
+    const key = `template:${meal.id}`
+    if (pendingWrites.current.has(key)) return
+    pendingWrites.current.add(key)
+    const epoch = identityEpoch.current
     setSavingTemplate(meal.id)
     try {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
-      const { data: athlete } = await supabase
-        .from('athletes')
-        .select('id')
-        .eq('profile_id', user.id)
-        .single()
-      if (!athlete) return
+      const athlete = await resolveAthlete()
+      if (!athlete || epoch !== identityEpoch.current) return
 
       const { error } = await supabase.from('meal_templates').insert({
-        athlete_id: athlete.id,
+        athlete_id: athlete.athleteId,
         title: meal.meal_title,
         description: meal.description,
         calories: meal.calories,
@@ -353,6 +400,7 @@ export default function MealHistoryPage() {
         meal_type: meal.meal_type,
         source: meal.confidence ? 'corrected_ai' : 'manual',
       })
+      if (epoch !== identityEpoch.current) return
       if (!error) {
         setSavedTemplate(meal.id)
         setTimeout(() => setSavedTemplate(null), 2200)
@@ -361,8 +409,10 @@ export default function MealHistoryPage() {
       }
     } catch (err) {
       console.error('Error saving meal template:', err)
+    } finally {
+      pendingWrites.current.delete(key)
+      if (epoch === identityEpoch.current) setSavingTemplate(null)
     }
-    setSavingTemplate(null)
   }
 
   function startEdit(meal: MealLog) {
@@ -379,8 +429,14 @@ export default function MealHistoryPage() {
   }
 
   async function saveEdit(mealId: string) {
+    const key = `edit:${mealId}`
+    if (pendingWrites.current.has(key)) return
+    pendingWrites.current.add(key)
+    const epoch = identityEpoch.current
     setSaving(true)
     try {
+      const athlete = await resolveAthlete()
+      if (!athlete || epoch !== identityEpoch.current) return
       const { error } = await supabase
         .from('meal_logs')
         .update({
@@ -393,11 +449,13 @@ export default function MealHistoryPage() {
           meal_type: editForm.meal_type,
         })
         .eq('id', mealId)
+        .eq('athlete_id', athlete.athleteId)
 
+      if (epoch !== identityEpoch.current) return
       if (!error) {
-        // Update local state
-        setMeals(prev => prev.map(m => m.id === mealId ? {
-          ...m,
+        const original = meals.find(meal => meal.id === mealId)
+        if (original) rememberMeal({
+          ...original,
           meal_title: editForm.meal_title,
           description: editForm.description || null,
           calories: parseFloat(editForm.calories) || 0,
@@ -405,28 +463,19 @@ export default function MealHistoryPage() {
           carbs: parseFloat(editForm.carbs) || 0,
           fat: parseFloat(editForm.fat) || 0,
           meal_type: editForm.meal_type,
-        } : m))
+        })
         setEditingMeal(null)
       }
     } catch (err) {
       console.error('Error saving meal edit:', err)
+    } finally {
+      pendingWrites.current.delete(key)
+      if (epoch === identityEpoch.current) setSaving(false)
     }
-    setSaving(false)
   }
 
-  const totalMealsCount = meals.length
+  const totalMealsCount = dayGroups.reduce((count, group) => count + group.meals.length, 0)
   const totalDays = dayGroups.length
-
-  if (loading) {
-    return (
-      <main className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-4xl mb-4 animate-pulse">📋</div>
-          <p className="text-slate-400">Loading meal history...</p>
-        </div>
-      </main>
-    )
-  }
 
   return (
     <main className="min-h-screen bg-slate-900 text-white pb-20">
@@ -443,6 +492,7 @@ export default function MealHistoryPage() {
             <h1 className="text-2xl font-bold">Meal History</h1>
             <p className="text-xs text-slate-400">
               {totalMealsCount} meal{totalMealsCount !== 1 ? 's' : ''} across {totalDays} day{totalDays !== 1 ? 's' : ''}
+              {hasMore ? ' loaded' : ''}
             </p>
           </div>
           <button
@@ -463,6 +513,7 @@ export default function MealHistoryPage() {
               type="text"
               value={search}
               onChange={e => setSearch(e.target.value)}
+              aria-label="Search all meal history"
               placeholder="Search meals..."
               className="w-full bg-slate-800 border border-slate-700 text-white rounded-xl pl-10 pr-4 py-3 placeholder-slate-500 focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-600/20 transition-all"
             />
@@ -475,10 +526,23 @@ export default function MealHistoryPage() {
               </button>
             )}
           </div>
+          {searchPending && <p role="status" className="text-xs text-slate-400 mt-2">Searching all history...</p>}
+          {hasMore && !searchPending && <p className="text-xs text-slate-500 mt-2">Showing recent results. Load older meals below to see more.</p>}
         </div>
 
+        {loadError && (
+          <div role="alert" className="mb-4 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-sm text-red-200">
+            <p>{loadError}</p>
+            <button onClick={() => setReloadKey(value => value + 1)} className="mt-2 underline">Retry history</button>
+          </div>
+        )}
+
+        {loading && (
+          <div role="status" className="text-center py-12 text-slate-400">Loading meal history...</div>
+        )}
+
         {/* Empty State */}
-        {dayGroups.length === 0 && (
+        {dayGroups.length === 0 && !loading && !searchPending && !loadError && (
           <div className="text-center py-16">
             <div className="text-6xl mb-4">🍽️</div>
             {search ? (
@@ -519,7 +583,7 @@ export default function MealHistoryPage() {
                   <div className="flex items-center gap-3">
                     <span className="text-lg">{isExpanded ? '▾' : '▸'}</span>
                     <div className="text-left">
-                      <h3 className="font-bold text-white">{group.label}</h3>
+                      <h3 className="font-bold text-white">{formatHistoryDate(group.date, today)}</h3>
                       <p className="text-xs text-slate-400">
                         {group.meals.length} meal{group.meals.length !== 1 ? 's' : ''}
                       </p>
@@ -717,6 +781,8 @@ export default function MealHistoryPage() {
                                   <img
                                     src={meal.photo_url}
                                     alt={meal.meal_title}
+                                    loading="lazy"
+                                    decoding="async"
                                     className="w-full h-48 object-cover rounded-lg"
                                   />
                                 )}
@@ -756,7 +822,7 @@ export default function MealHistoryPage() {
                                 {/* AI Feedback */}
                                 {meal.ai_feedback && (
                                   <div className="bg-purple-500/10 border border-purple-500/20 rounded-lg p-3">
-                                    <p className="text-xs text-purple-300 font-medium mb-1">💡 Coach's Feedback</p>
+                                    <p className="text-xs text-purple-300 font-medium mb-1">💡 Coach&apos;s Feedback</p>
                                     <p className="text-sm text-slate-300">{meal.ai_feedback}</p>
                                   </div>
                                 )}
@@ -865,7 +931,6 @@ export default function MealHistoryPage() {
                                           onClick={(e) => {
                                             e.stopPropagation()
                                             setRelogPicker(null)
-                                            setRelogEditingMeal(null)
                                           }}
                                           className="px-4 py-2 rounded-lg text-sm bg-slate-700 hover:bg-slate-600 text-slate-300 transition-colors"
                                         >
@@ -968,6 +1033,13 @@ export default function MealHistoryPage() {
             )
           })}
         </div>
+        {hasMore && (
+          <div className="mt-6 text-center">
+            <Button onClick={loadMore} disabled={loadingMore || searchPending} variant="secondary">
+              {loadingMore ? 'Loading older meals...' : 'Load older meals'}
+            </Button>
+          </div>
+        )}
       </div>
     </main>
   )

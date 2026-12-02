@@ -1,68 +1,19 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { getZoneInfo } from '@/lib/fuel-score'
 import { useOrganization, useOrgStyles } from '@/lib/organizations'
 import OrgBrand from '@/components/OrgBrand'
 import CoachMessagesWorkspace from '@/components/CoachMessagesWorkspace'
-
-interface Team {
-  id: string
-  name: string
-  sport: string | null
-  invite_code: string
-}
-
-interface AthleteRow {
-  athlete_id: string
-  team_id: string
-  athlete: {
-    id: string
-    profile_id: string
-    sport: string | null
-    position: string | null
-    weight_lbs: number | null
-    goal_phase: string | null
-    season_phase: string | null
-    user_type: string | null
-    activity_level: string | null
-    training_style: string | null
-    profile: {
-      full_name: string
-      email: string
-    }
-  }
-}
-
-interface MealSummary {
-  athlete_id: string
-  date: string
-  total_calories: number
-  total_protein: number
-  total_carbs: number
-  total_fat: number
-  meal_count: number
-}
-
-interface Recommendation {
-  athlete_id: string
-  daily_calories: number
-  daily_protein_g: number
-}
-
-interface WellnessCheckin {
-  athlete_id: string
-  date: string
-  energy: number
-  stress: number
-  soreness: number
-  hydration: number
-  sleep_hours: number
-  training_type: string | null
-  wellness_score: number
-}
+import {
+  buildCoachConversations, getCoachDateRange, groupCoachRowsByAthlete,
+  loadCoachInbox, loadCoachPendingSupplements, loadCoachRangeData,
+  loadCoachRecommendations, loadCoachRoster, loadCoachUnread,
+  type CoachConversation, type CoachRecommendation, type CoachRoster,
+  type CoachUnreadMessage, type CoachWellnessCheckin,
+} from '@/lib/performance/coach-data'
 
 interface AthleteData {
   id: string
@@ -78,6 +29,7 @@ interface AthleteData {
   activityLevel: string | null
   trainingStyle: string | null
   teamId: string
+  teamIds: string[]
   teamName: string
   todayCalories: number
   todayProtein: number
@@ -100,7 +52,7 @@ interface AthleteData {
   avgDailyMeals: number  // average meals per day over the selected range
   checkinStreak: number
   checkinDaysAgo: number | null // days since last check-in (null = never)
-  recentCheckins: WellnessCheckin[]
+  recentCheckins: CoachWellnessCheckin[]
 }
 
 function getLocalDateString(date: Date = new Date()): string {
@@ -339,31 +291,32 @@ function FuelDonut({ segments, total, checkedIn, noCheckin, large }: {
 export default function CoachDashboardPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
   const { org } = useOrganization()
   const styles = useOrgStyles()
   const [loading, setLoading] = useState(true)
-  const [teams, setTeams] = useState<Team[]>([])
-  const [athletes, setAthletes] = useState<AthleteData[]>([])
+  const [rangeLoading, setRangeLoading] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [targetsError, setTargetsError] = useState<string | null>(null)
+  const [optionalError, setOptionalError] = useState(false)
+  const [optionalLoading, setOptionalLoading] = useState(false)
+  const [refreshVersion, setRefreshVersion] = useState(0)
+  const activeScope = useRef<AbortController | null>(null)
+  const [roster, setRoster] = useState<CoachRoster | null>(null)
+  const [recommendations, setRecommendations] = useState<CoachRecommendation[] | null>(null)
+  const [rangeData, setRangeData] = useState<Awaited<ReturnType<typeof loadCoachRangeData>>>(null)
+  const teams = roster?.teams || []
   const [selectedTeam, setSelectedTeam] = useState<string>(searchParams.get('team') || 'all')
   const [timeRange, setTimeRange] = useState<number>(1)
-  const [view, setView] = useState<'overview' | 'leaderboard' | 'messages'>((searchParams.get('view') as any) || 'overview')
+  const [view, setView] = useState<'overview' | 'leaderboard' | 'messages'>(() => {
+    const initialView = searchParams.get('view')
+    return initialView === 'leaderboard' || initialView === 'messages' ? initialView : 'overview'
+  })
   const [coachName, setCoachName] = useState('')
   const [isAdmin, setIsAdmin] = useState(false)
-  const [pendingSupplements, setPendingSupplements] = useState<any[]>([])
-  const [unreadMessages, setUnreadMessages] = useState<Array<{
-    id: string
-    athlete_id: string
-    sender_name?: string
-  }>>([])  
-  const [allConversations, setAllConversations] = useState<Array<{
-    athlete_id: string
-    athlete_name: string
-    last_message: string
-    last_message_time: string
-    unread_count: number
-    total_count: number
-  }>>([])  
+  const [pendingSupplements, setPendingSupplements] = useState<Array<{ id: string; athlete_id: string }>>([])
+  const [unreadMessages, setUnreadMessages] = useState<CoachUnreadMessage[]>([])
+  const [allConversations, setAllConversations] = useState<CoachConversation[]>([])
   const [scheduledMessages, setScheduledMessages] = useState<Array<{
     id: string
     message: string
@@ -375,7 +328,6 @@ export default function CoachDashboardPage() {
     recipients: Array<{ athlete_id: string; recipient_name: string | null }>
     delivery_summary: { sent: number; failed: number }
   }>>([])
-  const [coachUserId, setCoachUserId] = useState<string>('')
   const [showMoreMenu, setShowMoreMenu] = useState(false)
   const [showAlertPanel, setShowAlertPanel] = useState(false)
   const [sortColumn, setSortColumn] = useState<'name' | 'wellness' | 'streak' | 'compliance' | null>(null)
@@ -412,187 +364,170 @@ export default function CoachDashboardPage() {
     return new Set()
   })
 
+  // Roster/identity is component-local, never a global privileged-data cache.
+  // Date/team/view clicks do not rerun auth, profile or roster queries.
   useEffect(() => {
-    loadData()
-  }, [timeRange, customStart, customEnd])
-
-  async function loadData() {
+    const controller = new AbortController()
+    activeScope.current = controller
+    let current = true
+    let activeUserId: string | null = null
+    const options = { signal: controller.signal, isCurrent: () => current }
     setLoading(true)
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) { router.push('/login'); return }
+    setLoadError(null)
+    setTargetsError(null)
+    setOptionalError(false)
+    setOptionalLoading(true)
+    setRoster(null)
+    setRecommendations(null)
+    setRangeData(null)
+    setPendingSupplements([])
+    setUnreadMessages([])
+    setAllConversations([])
+    setScheduledMessages([])
 
-    // Get coach profile
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('full_name, role')
-      .eq('id', user.id)
-      .single()
+    const optionalFailed = () => { if (current) setOptionalError(true) }
+    const load = async () => {
+      try {
+        const { data: { user }, error: authError } = await supabase.auth.getUser()
+        if (!current) return
+        if (authError || !user) { router.push('/login'); return }
+        activeUserId = user.id
+        const { data: profile, error: profileError } = await supabase.from('profiles')
+          .select('full_name, role').eq('id', user.id).abortSignal(controller.signal).single()
+        if (!current) return
+        if (profileError || !profile || !['coach', 'super_admin', 'admin'].includes(profile.role)) {
+          router.push('/login')
+          return
+        }
+        const adminAccess = profile.role === 'super_admin' || profile.role === 'admin'
+        setIsAdmin(adminAccess)
+        setCoachName(profile.full_name || 'Coach')
 
-    if (!profile || (profile.role !== 'coach' && profile.role !== 'super_admin' && profile.role !== 'admin')) {
-      router.push('/login')
-      return
-    }
-    const adminAccess = profile.role === 'super_admin' || profile.role === 'admin'
-    setIsAdmin(adminAccess)
-    setCoachName(profile.full_name || 'Coach')
-    setCoachUserId(user.id)
-
-    // Get teams — admins see ALL teams, coaches see only their own
-    let teamsQuery = supabase.from('teams').select('id, name, sport, invite_code')
-    if (!adminAccess) {
-      teamsQuery = teamsQuery.eq('coach_id', user.id)
-    }
-    const { data: teamsData } = await teamsQuery
-
-    setTeams(teamsData || [])
-
-    const teamIds = (teamsData || []).map(t => t.id)
-    const teamMap = Object.fromEntries((teamsData || []).map(t => [t.id, t.name]))
-
-    // Get team members with athlete + profile data
-    let members: any[] = []
-    if (teamIds.length > 0) {
-      const { data: teamMembers } = await supabase
-        .from('team_members')
-        .select(`
-          athlete_id,
-          team_id,
-          athlete:athletes(
-            id,
-            profile_id,
-            sport,
-            position,
-            weight_lbs,
-            goal_phase,
-            season_phase,
-            user_type,
-            activity_level,
-            training_style,
-            created_at,
-            profile:profiles(full_name, email)
-          )
-        `)
-        .in('team_id', teamIds)
-      members = teamMembers || []
-    }
-
-    // Also get directly assigned athletes via athlete_coach_assignments
-    let assignmentsQuery = supabase
-      .from('athlete_coach_assignments')
-      .select(`
-        athlete_id,
-        athlete:athletes(
-          id,
-          profile_id,
-          sport,
-          position,
-          weight_lbs,
-          goal_phase,
-          season_phase,
-          user_type,
-          activity_level,
-          training_style,
-          created_at,
-          profile:profiles(full_name, email)
-        )
-      `)
-    if (!adminAccess) {
-      assignmentsQuery = assignmentsQuery.eq('coach_id', user.id)
-    }
-    const { data: directAssignments } = await assignmentsQuery
-
-    // Merge direct assignments into members list (avoid duplicates)
-    const existingAthleteIds = new Set(members.map(m => m.athlete_id))
-    if (directAssignments) {
-      for (const da of directAssignments) {
-        if (!existingAthleteIds.has(da.athlete_id)) {
-          members.push({
-            athlete_id: da.athlete_id,
-            team_id: 'direct_assignment',
-            athlete: da.athlete,
-          })
-          existingAthleteIds.add(da.athlete_id)
+        // Optional requests start after the unchanged role guard, not after metrics.
+        // Catch each separately so a missing chat table cannot hide schedules.
+        const unreadPromise = loadCoachUnread(supabase, user.id, options).catch(() => {
+          optionalFailed()
+          return null
+        })
+        const inboxPromise = loadCoachInbox(supabase, user.id, options).catch(() => {
+          optionalFailed()
+          return null
+        })
+        const schedulesPromise = (async () => {
+          try {
+            const response = await fetch('/api/coach/scheduled-messages', { cache: 'no-store', signal: controller.signal })
+            if (!response.ok) throw new Error('Schedules unavailable')
+            const result = await response.json()
+            if (current) setScheduledMessages(result.schedules || [])
+          } catch { optionalFailed() }
+        })()
+        const loadedRoster = await loadCoachRoster(supabase, user.id, adminAccess, options)
+        if (!current || !loadedRoster) return
+        setRoster(loadedRoster)
+        setLoading(false)
+        const names = new Map(loadedRoster.members.map(member => [
+          member.athlete_id, member.athlete?.profile?.full_name || 'Unknown',
+        ]))
+        // Recommendations and date-range queries now start together. The former
+        // stay reusable in this mounted dashboard when only the range changes.
+        void loadCoachRecommendations(supabase, loadedRoster.athleteIds, options)
+          .then(rows => { if (current && rows) setRecommendations(rows) })
+          .catch(() => { if (current) setTargetsError('Nutrition targets could not be loaded. Please refresh.') })
+        const supplementsPromise = loadCoachPendingSupplements(supabase, loadedRoster.athleteIds, options)
+          .then(rows => { if (current && rows) setPendingSupplements(rows) })
+          .catch(optionalFailed)
+        let unreadRows: CoachUnreadMessage[] = []
+        let inboxRows: NonNullable<Awaited<typeof inboxPromise>> = []
+        const unreadReady = unreadPromise.then(unread => {
+          if (!current) return
+          unreadRows = unread || []
+          setUnreadMessages(unreadRows.map(message => ({ ...message, sender_name: names.get(message.athlete_id) || 'Unknown' })))
+          setAllConversations(buildCoachConversations(inboxRows, unreadRows, names))
+        })
+        const inboxReady = inboxPromise.then(inbox => {
+          if (!current) return
+          inboxRows = inbox || []
+          setAllConversations(buildCoachConversations(inboxRows, unreadRows, names))
+        })
+        const conversationsPromise = Promise.all([unreadReady, inboxReady])
+        void Promise.all([supplementsPromise, conversationsPromise, schedulesPromise])
+          .then(() => { if (current) setOptionalLoading(false) })
+      } catch {
+        if (current) {
+          setLoadError('The dashboard could not be loaded. Please try again.')
+          setLoading(false)
+          setOptionalLoading(false)
         }
       }
     }
+    void load()
+    // Clear mounted private state on sign-out/account changes; refresh rechecks role.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || (event === 'SIGNED_IN' && activeUserId && session?.user.id !== activeUserId)) {
+        // Ignore same-account token/login events; invalidate only account changes.
+        controller.abort()
+        current = false
+        setRoster(null)
+        setRecommendations(null)
+        setRangeData(null)
+        setPendingSupplements([])
+        setUnreadMessages([])
+        setAllConversations([])
+        setScheduledMessages([])
+        setLoading(true)
+        if (event === 'SIGNED_OUT') router.push('/login')
+        else setRefreshVersion(version => version + 1)
+      }
+    })
+    return () => { current = false; controller.abort(); subscription.unsubscribe() }
+  }, [supabase, router, refreshVersion])
 
-    // Add 'Direct' to team map for directly assigned athletes
-    teamMap['direct_assignment'] = 'Direct Assignment'
-
-    if (members.length === 0) {
-      setAthletes([])
-      setLoading(false)
-      return
-    }
-
-    // Get all athlete IDs
-    const athleteIds = [...new Set(members.map(m => m.athlete_id))]
-
-    // Get today's date and date range
-    const today = getLocalDateString()
-    let rangeStartStr: string
-    let effectiveRangeDays: number
-    if (customMode && customStart && customEnd) {
-      rangeStartStr = customStart
-      const diffMs = new Date(customEnd + 'T12:00:00').getTime() - new Date(customStart + 'T12:00:00').getTime()
-      effectiveRangeDays = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)) + 1)
-    } else {
-      if (timeRange === 1) {
-        // "Today" — only look at today's date
-        rangeStartStr = today
-        effectiveRangeDays = 1
-      } else {
-        const rangeStart = new Date()
-        rangeStart.setDate(rangeStart.getDate() - timeRange)
-        rangeStartStr = getLocalDateString(rangeStart)
-        effectiveRangeDays = timeRange
+  useEffect(() => {
+    if (!roster) return
+    const controller = new AbortController()
+    const scopeSignal = activeScope.current?.signal
+    let current = true
+    const isCurrent = () => current && !controller.signal.aborted && !scopeSignal?.aborted
+    const abort = () => controller.abort()
+    scopeSignal?.addEventListener('abort', abort, { once: true })
+    setRangeLoading(true)
+    setLoadError(null)
+    const load = async () => {
+      try {
+        const range = getCoachDateRange(timeRange, customMode, customStart, customEnd)
+        const result = await loadCoachRangeData(supabase, roster.athleteIds, range, {
+          signal: controller.signal, isCurrent,
+        })
+        if (isCurrent() && result) setRangeData(result)
+      } catch {
+        if (isCurrent()) setLoadError('The selected date range could not be loaded. Any previous results remain visible. Please refresh or choose another range.')
+      } finally {
+        if (isCurrent()) setRangeLoading(false)
       }
     }
-    const effectiveEndStr = customMode && customEnd ? customEnd : today
-
-    // Get meal summaries for all athletes in the date range (restricted view - macros only)
-    const { data: mealSummaries } = await supabase
-      .from('coach_meal_summary')
-      .select('athlete_id, date, total_calories, total_protein, total_carbs, total_fat, meal_count')
-      .in('athlete_id', athleteIds)
-      .gte('date', rangeStartStr)
-      .lte('date', effectiveEndStr)
-
-    // Get nutrition recommendations for all athletes
-    const { data: recs } = await supabase
-      .from('nutrition_recommendations')
-      .select('athlete_id, daily_calories, daily_protein_g')
-      .in('athlete_id', athleteIds)
-
-    const recsMap = Object.fromEntries((recs || []).map(r => [r.athlete_id, r]))
-
-    // Get wellness check-ins for all athletes (use max of timeRange and 14 for trend detection)
-    const wellnessDays = Math.max(timeRange, 14)
-    const wellnessStart = new Date()
-    wellnessStart.setDate(wellnessStart.getDate() - wellnessDays)
-    const wellnessStartStr = getLocalDateString(wellnessStart)
-
-    const { data: wellnessData } = await supabase
-      .from('coach_wellness_summary')
-      .select('athlete_id, date, energy, stress, soreness, hydration, sleep_hours, training_type, wellness_score')
-      .in('athlete_id', athleteIds)
-      .gte('date', wellnessStartStr)
-      .lte('date', effectiveEndStr)
-      .order('date', { ascending: false })
-
-    // Group wellness data by athlete
-    const wellnessMap: Record<string, WellnessCheckin[]> = {}
-    for (const w of (wellnessData || [])) {
-      if (!wellnessMap[w.athlete_id]) wellnessMap[w.athlete_id] = []
-      wellnessMap[w.athlete_id].push(w)
+    void load()
+    return () => {
+      current = false
+      controller.abort()
+      scopeSignal?.removeEventListener('abort', abort)
     }
+  }, [supabase, roster, timeRange, customMode, customStart, customEnd])
+
+  const athletes = useMemo<AthleteData[]>(() => {
+    if (!roster || !recommendations || !rangeData) return []
+    const { meals: mealSummaries, wellness: wellnessData, range } = rangeData
+    const { today, rangeStartStr, effectiveEndStr, effectiveRangeDays } = range
+    const teamMap = roster.teamNames
+    const recsMap = Object.fromEntries(recommendations.map(rec => [rec.athlete_id, rec]))
+    const mealsByAthlete = groupCoachRowsByAthlete(mealSummaries)
+    const wellnessByAthlete = groupCoachRowsByAthlete(wellnessData)
 
     // Process each athlete
-    const athleteDataList: AthleteData[] = members.map((m: any) => {
+    return roster.members.map((m): AthleteData => {
       const athlete = m.athlete
       const profileData = athlete?.profile
       const rec = recsMap[m.athlete_id]
-      const summaries = (mealSummaries || []).filter(s => s.athlete_id === m.athlete_id)
+      const summaries = mealsByAthlete.get(m.athlete_id) || []
 
       // Today's/end-date totals (view already aggregates per day)
       const todaySummary = summaries.find(s => s.date === effectiveEndStr)
@@ -671,7 +606,7 @@ export default function CoachDashboardPage() {
       }
 
       // Fuel Score data processing
-      const athleteWellness = wellnessMap[m.athlete_id] || []
+      const athleteWellness = wellnessByAthlete.get(m.athlete_id) || []
       const latestCheckin = athleteWellness.length > 0 ? athleteWellness[0] : null
       const wellnessScore = latestCheckin ? latestCheckin.wellness_score : null
 
@@ -684,7 +619,7 @@ export default function CoachDashboardPage() {
 
       // Range-aware Fuel Score: single-day score for 1d, average over range for multi-day
       let rangeFuelScore: number | null = null
-      if (!customMode && timeRange === 1) {
+      if (range.singleDay) {
         // Today's single score
         const todayCheckin = athleteWellness.find(c => c.date === effectiveEndStr)
         rangeFuelScore = todayCheckin?.wellness_score ?? null
@@ -698,7 +633,7 @@ export default function CoachDashboardPage() {
 
       // Average daily meals over the range
       const totalMealsInRange = summaries.reduce((sum, s) => sum + (s.meal_count || 0), 0)
-      const avgDailyMeals = (!customMode && timeRange === 1) ? todayMealCount : (totalDays > 0 ? Math.round((totalMealsInRange / totalDays) * 10) / 10 : 0)
+      const avgDailyMeals = (range.singleDay) ? todayMealCount : (totalDays > 0 ? Math.round((totalMealsInRange / totalDays) * 10) / 10 : 0)
 
       // Days since last check-in
       let checkinDaysAgo: number | null = null
@@ -729,15 +664,16 @@ export default function CoachDashboardPage() {
         profileId: athlete?.profile_id || '',
         name: profileData?.full_name || 'Unknown Athlete',
         email: profileData?.email || '',
-        sport: athlete?.sport,
-        position: athlete?.position,
-        weight: athlete?.weight_lbs,
-        goal: athlete?.goal_phase,
-        season: athlete?.season_phase,
+        sport: athlete?.sport ?? null,
+        position: athlete?.position ?? null,
+        weight: athlete?.weight_lbs ?? null,
+        goal: athlete?.goal_phase ?? null,
+        season: athlete?.season_phase ?? null,
         userType: athlete?.user_type || 'athlete',
-        activityLevel: athlete?.activity_level,
-        trainingStyle: athlete?.training_style,
+        activityLevel: athlete?.activity_level ?? null,
+        trainingStyle: athlete?.training_style ?? null,
         teamId: m.team_id,
+        teamIds: m.team_ids,
         teamName: teamMap[m.team_id] || 'Unknown Team',
         todayCalories,
         todayProtein,
@@ -763,99 +699,12 @@ export default function CoachDashboardPage() {
       }
     })
 
-    setAthletes(athleteDataList)
-
-    // Load pending supplements for this coach's athletes
-    if (athleteIds.length > 0) {
-      const { data: pendingSupps } = await supabase
-        .from('supplements')
-        .select('*')
-        .in('athlete_id', athleteIds)
-        .eq('status', 'pending')
-        .order('created_at', { ascending: false })
-      setPendingSupplements(pendingSupps || [])
-    }
-
-    // Load the compact chat data needed for the badge, coach alerts, and inbox.
-    try {
-      // 1. Unread messages (for badge count)
-      const { data: unreadMsgs } = await supabase
-        .from('chat_messages')
-        .select('id, athlete_id')
-        .eq('receiver_id', user.id)
-        .eq('read', false)
-
-      if (unreadMsgs && unreadMsgs.length > 0) {
-        const enriched = unreadMsgs.map(msg => {
-          const athlete = athleteDataList.find(a => a.id === msg.athlete_id)
-          return {
-            ...msg,
-            sender_name: athlete?.name || 'Unknown',
-          }
-        })
-        setUnreadMessages(enriched)
-      } else {
-        setUnreadMessages([])
-      }
-
-      // 2. The concise inbox only needs a recent conversation window, not full history.
-      const { data: allMsgs } = await supabase
-        .from('chat_messages')
-        .select('athlete_id, message, created_at, receiver_id, read')
-        .or(`receiver_id.eq.${user.id},sender_id.eq.${user.id}`)
-        .order('created_at', { ascending: false })
-        .limit(100)
-
-      if (allMsgs && allMsgs.length > 0) {
-        // Group by athlete_id to build conversation list
-        const convMap: Record<string, { athlete_id: string; messages: typeof allMsgs }> = {}
-        for (const msg of allMsgs) {
-          if (!convMap[msg.athlete_id]) {
-            convMap[msg.athlete_id] = { athlete_id: msg.athlete_id, messages: [] }
-          }
-          convMap[msg.athlete_id].messages.push(msg)
-        }
-
-        const conversations = Object.values(convMap).map(conv => {
-          const athlete = athleteDataList.find(a => a.id === conv.athlete_id)
-          const lastMsg = conv.messages[0] // already sorted desc
-          const unreadCount = conv.messages.filter(m => m.receiver_id === user.id && !m.read).length
-          return {
-            athlete_id: conv.athlete_id,
-            athlete_name: athlete?.name || 'Unknown',
-            last_message: lastMsg.message,
-            last_message_time: lastMsg.created_at,
-            unread_count: unreadCount,
-            total_count: conv.messages.length,
-          }
-        }).sort((a, b) => new Date(b.last_message_time).getTime() - new Date(a.last_message_time).getTime())
-
-        setAllConversations(conversations)
-      } else {
-        setAllConversations([])
-      }
-
-      const scheduledResponse = await fetch('/api/coach/scheduled-messages', { cache: 'no-store' })
-      if (scheduledResponse.ok) {
-        const scheduledResult = await scheduledResponse.json()
-        setScheduledMessages(scheduledResult.schedules || [])
-      } else {
-        setScheduledMessages([])
-      }
-    } catch {
-      // chat_messages table might not exist yet
-      setUnreadMessages([])
-      setAllConversations([])
-      setScheduledMessages([])
-    }
-
-    setLoading(false)
-  }
+  }, [roster, recommendations, rangeData])
 
   // Filter athletes by selected team
   const filteredAthletes = useMemo(() => {
     if (selectedTeam === 'all') return athletes
-    return athletes.filter(a => a.teamId === selectedTeam)
+    return athletes.filter(a => a.teamIds.includes(selectedTeam))
   }, [athletes, selectedTeam])
 
   // Sorted athletes for the overview table
@@ -1274,7 +1123,18 @@ export default function CoachDashboardPage() {
     return { total, loggedToday, avgCompliance, topCompliance, topFuelScore, redFlagCount: redFlags.length, wellnessAlertCount: wellnessAlerts.length, avgFuelScore, lockedIn, onTrack, dialItIn, redFlag, noCheckin }
   }, [filteredAthletes, redFlags, wellnessAlerts])
 
-  if (loading) {
+  if ((loadError || targetsError) && (!roster || !recommendations || !rangeData)) {
+    return (
+      <main className="min-h-screen bg-slate-900 flex items-center justify-center p-6">
+        <div className="text-center" role="alert">
+          <p className="text-slate-300 mb-4">{loadError || targetsError}</p>
+          <button onClick={() => setRefreshVersion(version => version + 1)} className="px-4 py-2 rounded-lg bg-purple-600 text-white">Try again</button>
+        </div>
+      </main>
+    )
+  }
+
+  if (loading || !roster || !recommendations || !rangeData) {
     return (
       <main className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 flex items-center justify-center">
         <div className="text-center">
@@ -1286,7 +1146,7 @@ export default function CoachDashboardPage() {
   }
 
   // No teams state
-  if (teams.length === 0) {
+  if (teams.length === 0 && athletes.length === 0) {
     return (
       <main className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 flex items-center justify-center p-6">
         <div className="text-center max-w-md">
@@ -1447,7 +1307,7 @@ export default function CoachDashboardPage() {
 
             {/* Primary: Refresh */}
             <button
-              onClick={loadData}
+              onClick={() => setRefreshVersion(version => version + 1)}
               className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-400 rounded-lg border border-slate-700 transition-colors"
               title="Refresh"
             >
@@ -1517,6 +1377,10 @@ export default function CoachDashboardPage() {
       </header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        {rangeLoading && <p role="status" className="text-sm text-slate-400 mb-4">Updating dashboard metrics… Showing the previous range until the selected range is ready.</p>}
+        {loadError && <p role="alert" className="text-sm text-amber-300 mb-4">{loadError}</p>}
+        {optionalLoading && <p role="status" className="text-xs text-slate-500 mb-4">Loading messages, schedules and supplement alerts…</p>}
+        {optionalError && <p role="status" className="text-xs text-amber-300 mb-4">Some messages, schedules or supplement alerts are unavailable. Refresh to retry.</p>}
         {/* Team Filter + View Tabs */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-3 flex-wrap">
@@ -1526,9 +1390,12 @@ export default function CoachDashboardPage() {
               className="bg-slate-800 border border-slate-700 text-white rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-purple-600 appearance-none"
             >
               <option value="all">All Teams ({athletes.length})</option>
+              {athletes.some(a => a.teamIds.includes('direct_assignment')) && (
+                <option value="direct_assignment">Direct Assignment ({athletes.filter(a => a.teamIds.includes('direct_assignment')).length})</option>
+              )}
               {teams.map(t => (
                 <option key={t.id} value={t.id}>
-                  {t.name} ({athletes.filter(a => a.teamId === t.id).length})
+                  {t.name} ({athletes.filter(a => a.teamIds.includes(t.id)).length})
                 </option>
               ))}
             </select>
@@ -1592,7 +1459,7 @@ export default function CoachDashboardPage() {
             ].map(tab => (
               <button
                 key={tab.key}
-                onClick={() => setView(tab.key as any)}
+                onClick={() => setView(tab.key as 'overview' | 'leaderboard' | 'messages')}
                 className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${
                   view === tab.key
                     ? 'bg-purple-600 text-white'
@@ -1962,7 +1829,7 @@ export default function CoachDashboardPage() {
                   <svg className="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
                 </div>
                 <h3 className="text-white font-semibold mb-1">No Conversations Yet</h3>
-                <p className="text-slate-400 text-sm">Messages will appear here when athletes send you a chat. You can also start a conversation from any athlete's profile.</p>
+                <p className="text-slate-400 text-sm">Messages will appear here when athletes send you a chat. You can also start a conversation from any athlete&apos;s profile.</p>
               </div>
             ) : (
               allConversations.map(conv => {

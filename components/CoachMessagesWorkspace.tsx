@@ -61,21 +61,35 @@ export default function CoachMessagesWorkspace({
   const router = useRouter()
   const [tab, setTab] = useState<'inbox' | 'scheduled'>('inbox')
   const [filter, setFilter] = useState<'active' | 'archived'>('active')
+  const [visibleLimit, setVisibleLimit] = useState(30)
   const [archived, setArchived] = useState<Set<string>>(() => {
     if (typeof window === 'undefined') return new Set()
     try {
-      return new Set(JSON.parse(localStorage.getItem('coach_archived_conversations') || '[]'))
+      const stored: unknown = JSON.parse(localStorage.getItem('coach_archived_conversations') || '[]')
+      return new Set(Array.isArray(stored) ? stored.filter((id): id is string => typeof id === 'string') : [])
     } catch {
       return new Set()
     }
   })
 
-  const visibleConversations = useMemo(
-    () => conversations.filter(conversation => filter === 'archived'
-      ? archived.has(conversation.athlete_id)
-      : !archived.has(conversation.athlete_id)),
-    [archived, conversations, filter]
-  )
+  const athleteById = useMemo(() => new Map(athletes.map(athlete => [athlete.id, athlete])), [athletes])
+  const groupedConversations = useMemo(() => {
+    const active: Conversation[] = []
+    const archivedThreads: Conversation[] = []
+    for (const conversation of conversations) {
+      (archived.has(conversation.athlete_id) ? archivedThreads : active).push(conversation)
+    }
+    return { active, archived: archivedThreads }
+  }, [archived, conversations])
+  const matchingConversations = groupedConversations[filter]
+  const visibleConversations = matchingConversations.slice(0, visibleLimit)
+  const visibleSchedules = useMemo(() => scheduledMessages.filter(message => message.status !== 'canceled'), [scheduledMessages])
+  const scheduledActiveCount = useMemo(() => scheduledMessages.filter(message => message.status === 'scheduled' || message.status === 'paused').length, [scheduledMessages])
+
+  function selectFilter(value: 'active' | 'archived') {
+    setFilter(value)
+    setVisibleLimit(30)
+  }
 
   function toggleArchive(athleteId: string) {
     setArchived(current => {
@@ -86,8 +100,6 @@ export default function CoachMessagesWorkspace({
       return next
     })
   }
-
-  const scheduledActiveCount = scheduledMessages.filter(message => message.status === 'scheduled' || message.status === 'paused').length
 
   return (
     <div className="space-y-4">
@@ -110,8 +122,8 @@ export default function CoachMessagesWorkspace({
       {tab === 'inbox' ? (
         <>
           <div className="flex items-center gap-2">
-            <button onClick={() => setFilter('active')} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${filter === 'active' ? 'bg-slate-700 text-white' : 'text-slate-500 hover:text-white'}`}>Active ({conversations.filter(c => !archived.has(c.athlete_id)).length})</button>
-            <button onClick={() => setFilter('archived')} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${filter === 'archived' ? 'bg-slate-700 text-white' : 'text-slate-500 hover:text-white'}`}>Archived ({conversations.filter(c => archived.has(c.athlete_id)).length})</button>
+            <button onClick={() => selectFilter('active')} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${filter === 'active' ? 'bg-slate-700 text-white' : 'text-slate-500 hover:text-white'}`}>Active ({groupedConversations.active.length})</button>
+            <button onClick={() => selectFilter('archived')} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${filter === 'archived' ? 'bg-slate-700 text-white' : 'text-slate-500 hover:text-white'}`}>Archived ({groupedConversations.archived.length})</button>
           </div>
 
           {visibleConversations.length === 0 ? (
@@ -121,7 +133,7 @@ export default function CoachMessagesWorkspace({
               <p className="text-slate-400 text-sm">{filter === 'archived' ? 'Archived threads stay available here without cluttering your active inbox.' : 'New athlete messages will appear here, grouped into one row per athlete.'}</p>
             </div>
           ) : visibleConversations.map(conversation => {
-            const athlete = athletes.find(item => item.id === conversation.athlete_id)
+            const athlete = athleteById.get(conversation.athlete_id)
             const unread = conversation.unread_count > 0
             const isArchived = archived.has(conversation.athlete_id)
             return (
@@ -136,7 +148,7 @@ export default function CoachMessagesWorkspace({
                     {athlete && <p className="text-slate-500 text-xs mb-1.5">{athlete.teamName} · {formatContext(athlete)}</p>}
                     <p className={`text-sm truncate ${unread ? 'text-slate-200' : 'text-slate-400'}`}>{conversation.last_message}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <button onClick={() => router.push(`/coach/athlete/${conversation.athlete_id}?from_team=${selectedTeam}&from_view=messages`)} className="rounded-lg bg-purple-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-purple-700">Open conversation</button>
+                      <button onClick={() => router.push(`/coach/athlete/${conversation.athlete_id}?from_team=${encodeURIComponent(selectedTeam)}&from_view=messages`)} className="rounded-lg bg-purple-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-purple-700">Open conversation</button>
                       <button onClick={() => toggleArchive(conversation.athlete_id)} className="rounded-lg border border-slate-600 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:border-slate-400 hover:text-white">{isArchived ? 'Restore to inbox' : 'Archive'}</button>
                     </div>
                   </div>
@@ -144,18 +156,20 @@ export default function CoachMessagesWorkspace({
               </div>
             )
           })}
+          {matchingConversations.length > visibleLimit && <button onClick={() => setVisibleLimit(limit => limit + 30)} className="w-full rounded-lg border border-slate-700 py-2 text-xs font-semibold text-slate-300 hover:text-white">Show more conversations ({matchingConversations.length - visibleLimit} remaining)</button>}
         </>
       ) : (
         <div className="space-y-3">
-          {scheduledMessages.length === 0 ? (
+          <button onClick={() => router.push('/coach/scheduled-messages')} className="w-full rounded-lg border border-slate-700 py-2 text-xs font-semibold text-slate-300 hover:text-white">Open full scheduled-message composer and history</button>
+          {visibleSchedules.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-700 bg-slate-800/35 px-6 py-10 text-center"><p className="text-white font-semibold">Nothing scheduled yet</p><p className="mt-1 text-sm text-slate-400">Create a one-time or weekly message without leaving the inbox.</p><button onClick={() => router.push('/coach/scheduled-messages')} className="mt-4 rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-700">Schedule your first message</button></div>
-          ) : scheduledMessages.filter(message => message.status !== 'canceled').slice(0, 8).map(message => {
+          ) : visibleSchedules.slice(0, 8).map(message => {
             const active = message.status === 'scheduled' || message.status === 'paused'
             const when = active ? message.next_send_at : message.scheduled_for
             const recipientLabel = message.audience_label || `${message.recipients.length} athlete${message.recipients.length === 1 ? '' : 's'}`
             return <div key={message.id} className="rounded-xl border border-slate-700 bg-slate-800/50 p-4"><div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${message.status === 'scheduled' ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300' : message.status === 'paused' ? 'border-amber-400/30 bg-amber-400/10 text-amber-200' : 'border-slate-600 bg-slate-700 text-slate-300'}`}>{message.status}</span><span className="text-[11px] text-slate-500">{message.recurrence === 'weekly' ? 'Weekly' : 'One-time'} · {recipientLabel}</span></div><p className="mt-2 truncate text-sm text-slate-100">{message.message}</p><p className="mt-1 text-xs text-slate-500">{active ? 'Next send' : 'Last sent'}: {new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(when))}</p></div><button onClick={() => router.push('/coach/scheduled-messages')} className="shrink-0 rounded-lg border border-slate-600 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:border-purple-400 hover:text-white">Manage</button></div></div>
           })}
-          {scheduledMessages.filter(message => message.status !== 'canceled').length > 8 && <button onClick={() => router.push('/coach/scheduled-messages')} className="w-full rounded-lg border border-slate-700 py-2 text-xs font-semibold text-slate-400 hover:text-white">View all scheduled messages</button>}
+          {visibleSchedules.length > 8 && <button onClick={() => router.push('/coach/scheduled-messages')} className="w-full rounded-lg border border-slate-700 py-2 text-xs font-semibold text-slate-400 hover:text-white">View all scheduled messages</button>}
         </div>
       )}
     </div>

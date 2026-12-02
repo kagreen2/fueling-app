@@ -22,17 +22,21 @@ export default function AthleteLayout({
   const isOnboardingWithPayment = pathname === '/athlete/onboarding' && searchParams.get('payment') === 'success'
 
   useEffect(() => {
+    let cancelled = false
+    let pollInterval: ReturnType<typeof setInterval> | undefined
     async function checkAccess() {
       // Restore PWA session from localStorage if cookies are gone
       await restorePwaSession()
 
       const { data: { user } } = await supabase.auth.getUser()
+      if (cancelled) return
 
       if (!user) {
         // If coming back from Stripe payment, retry after a short delay
         if (isOnboardingWithPayment) {
           await new Promise(resolve => setTimeout(resolve, 1500))
           const { data: { user: retryUser } } = await supabase.auth.getUser()
+          if (cancelled) return
           if (!retryUser) {
             router.push('/login')
             return
@@ -50,9 +54,10 @@ export default function AthleteLayout({
     async function handleUser(userId: string) {
       const { data: profile } = await supabase
         .from('profiles')
-        .select('*')
+        .select('role, subscription_status, challenge_access_until')
         .eq('id', userId)
         .single()
+      if (cancelled) return
 
       if (!profile) {
         router.push('/login')
@@ -90,7 +95,7 @@ export default function AthleteLayout({
         // Poll in background to update subscription status (webhook may take a few seconds)
         if (profile.subscription_status !== 'active') {
           let attempts = 0
-          const pollInterval = setInterval(async () => {
+          pollInterval = setInterval(async () => {
             attempts++
             const { data: updated } = await supabase
               .from('profiles')
@@ -98,7 +103,7 @@ export default function AthleteLayout({
               .eq('id', userId)
               .single()
 
-            if (updated?.subscription_status === 'active' || attempts >= 20) {
+            if (cancelled || updated?.subscription_status === 'active' || attempts >= 20) {
               clearInterval(pollInterval)
             }
           }, 2000)
@@ -118,6 +123,10 @@ export default function AthleteLayout({
     }
 
     checkAccess()
+    return () => {
+      cancelled = true
+      if (pollInterval) clearInterval(pollInterval)
+    }
   }, [supabase, router, pathname, isPaymentPage, isOnboardingWithPayment])
 
   if (checking) {

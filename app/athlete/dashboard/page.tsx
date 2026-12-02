@@ -4,15 +4,21 @@ export const dynamic = 'force-dynamic'
 
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import dynamicImport from 'next/dynamic'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/Button'
-import { Card, CardHeader, CardContent } from '@/components/ui/Card'
+import { Card, CardContent } from '@/components/ui/Card'
 import { ProgressRing } from '@/components/ui/ProgressRing'
-import ChatPanel from '@/components/ChatPanel'
+const ChatPanel = dynamicImport(() => import('@/components/ChatPanel'), {
+  loading: () => <p role="status" className="p-4 text-sm text-slate-400">Opening messages...</p>,
+})
 import LightningBolt from '@/components/ui/LightningBolt'
 import WellnessSpotlight from '@/components/WellnessSpotlight'
 import Fuel42LeaderboardCard from '@/components/Fuel42LeaderboardCard'
 import { calculateFuelScore } from '@/lib/fuel-score'
+import { getLocalDateString } from '@/lib/utils/date'
+import { countCheckinStreak, countProteinStreak, createCoalescedTask, offsetCalendarDate, sumMealMacros } from '@/lib/performance/athlete-dashboard'
 
 interface AthleteStats {
   todayCalories: number
@@ -29,6 +35,28 @@ interface AthleteStats {
   fatGoal: number
   waterGoal: number
 }
+
+type DashboardProfile = { id: string; full_name: string | null; role: string }
+type DashboardAthlete = { id: string; created_at: string | null }
+type DashboardRecommendations = {
+  daily_calories: number
+  daily_protein_g: number
+  daily_carbs_g: number
+  daily_fat_g: number
+}
+type DashboardMeal = {
+  id: string
+  meal_title: string | null
+  calories: number | null
+  protein: number | null
+  carbs: number | null
+  fat: number | null
+  confidence: string | null
+  ai_feedback: string | null
+  ai_next_step: string | null
+  created_at: string
+}
+type DashboardCheckin = { date: string; wellness_score: number | null }
 
 interface QuickAction {
   id: string
@@ -108,7 +136,7 @@ export default function AthleteDashboard() {
   const router = useRouter()
   const supabase = createClient()
   const [loading, setLoading] = useState(true)
-  const [profile, setProfile] = useState<any>(null)
+  const [profile, setProfile] = useState<DashboardProfile | null>(null)
   const [stats, setStats] = useState<AthleteStats>({
     todayCalories: 0,
     todayProtein: 0,
@@ -124,12 +152,12 @@ export default function AthleteDashboard() {
     fatGoal: 0,
     waterGoal: 100,
   })
-  const [recentMeals, setRecentMeals] = useState<any[]>([])
-  const [todayCheckin, setTodayCheckin] = useState<any>(null)
+  const [recentMeals, setRecentMeals] = useState<DashboardMeal[]>([])
+  const [todayCheckin, setTodayCheckin] = useState<DashboardCheckin | null>(null)
   const [recentCheckins, setRecentCheckins] = useState<Array<{ date: string; wellness_score: number | null }>>([])
   const [refreshing, setRefreshing] = useState(false)
-  const [recommendations, setRecommendations] = useState<any>(null)
-  const [athlete, setAthlete] = useState<any>(null)
+  const [recommendations, setRecommendations] = useState<DashboardRecommendations | null>(null)
+  const [athlete, setAthlete] = useState<DashboardAthlete | null>(null)
   const [showTutorial, setShowTutorial] = useState(false)
   const [tutorialStep, setTutorialStep] = useState(0)
   const [userId, setUserId] = useState<string>('')
@@ -137,6 +165,7 @@ export default function AthleteDashboard() {
   const [showChat, setShowChat] = useState(false)
   const [unreadMessageCount, setUnreadMessageCount] = useState(0)
   const [showCheckinReminder, setShowCheckinReminder] = useState(false)
+  const [summariesLoading, setSummariesLoading] = useState(true)
   const [checkinStreak, setCheckinStreak] = useState(0)
   const [loadError, setLoadError] = useState(false)
   const [confirmDeleteMeal, setConfirmDeleteMeal] = useState<string | null>(null)
@@ -301,7 +330,17 @@ export default function AthleteDashboard() {
     }
   }, [athlete?.id, debouncedReload])
 
-  async function loadData() {
+  // The coordinator lives only in this mounted dashboard. It prevents focus,
+  // realtime and refresh events from starting overlapping full-dashboard loads.
+  const loadTaskRef = useRef<(() => Promise<void>) | null>(null)
+  if (!loadTaskRef.current) loadTaskRef.current = createCoalescedTask(loadDashboard)
+
+  function loadData() {
+    return loadTaskRef.current!()
+  }
+
+  async function loadDashboard() {
+    let criticalDataShown = false
     try {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) {
@@ -309,315 +348,172 @@ export default function AthleteDashboard() {
         return
       }
 
-      const { getLocalDateString } = await import('@/lib/utils/date')
       const today = getLocalDateString()
-
-      // Fetch profile and athlete in parallel
       const [profileResult, athleteResult] = await Promise.all([
-        supabase.from('profiles').select('*').eq('id', user.id).single(),
-        supabase.from('athletes').select('*').eq('profile_id', user.id).single(),
+        supabase.from('profiles').select('id, full_name, role').eq('id', user.id).single(),
+        supabase.from('athletes').select('id, created_at').eq('profile_id', user.id).maybeSingle(),
       ])
-
-      const profileData = profileResult.data
+      if (profileResult.error) throw profileResult.error
+      if (athleteResult.error) throw athleteResult.error
       const athleteData = athleteResult.data
-
-      setProfile(profileData)
-
       if (!athleteData) {
         router.push('/athlete/onboarding')
         return
       }
-
+      setProfile(profileResult.data)
       setAthlete(athleteData)
       setUserId(user.id)
 
-      const { count: unreadCount, error: unreadError } = await supabase
-        .from('chat_messages')
-        .select('id', { count: 'exact', head: true })
-        .eq('receiver_id', user.id)
-        .eq('read', false)
-      if (unreadError) {
-        console.error('Unable to load unread coach messages:', unreadError)
-      } else {
-        setUnreadMessageCount(unreadCount || 0)
-      }
-
-      // Load coach profile via athlete_coach_assignments
-      // coach_id in assignments is the user/profile ID directly
-      // Falls back to admin if no coach is assigned
-      let foundCoach = false
-      try {
-        const { data: assignment } = await supabase
-          .from('athlete_coach_assignments')
-          .select('coach_id')
-          .eq('athlete_id', athleteData.id)
-          .limit(1)
-          .single()
-
-        if (assignment?.coach_id) {
-          const { data: coachProf } = await supabase
-            .from('profiles')
-            .select('id, full_name, email')
-            .eq('id', assignment.coach_id)
-            .single()
-
-          if (coachProf) {
-            setCoachProfile(coachProf)
-            foundCoach = true
-          }
-        }
-      } catch (e) {
-        // No coach assigned — will fall back to admin
-        console.log('No coach assignment found, falling back to admin')
-      }
-
-      // Fallback: if no coach assigned, route messages to an admin
-      if (!foundCoach) {
-        try {
-          const { data: adminProf } = await supabase
-            .from('profiles')
-            .select('id, full_name, email')
-            .in('role', ['super_admin', 'admin'])
-            .limit(1)
-            .single()
-
-          if (adminProf) {
-            setCoachProfile(adminProf)
-          }
-        } catch (e) {
-          console.log('No admin found for chat fallback')
-        }
-      }
-
-      // Get nutrition recommendations
-      const { data: recsData } = await supabase
+      // Start independent requests eagerly. Secondary summaries and coach lookup
+      // must not delay today's totals, targets or the quick-action buttons.
+      const recommendationsRequest = Promise.resolve(supabase
         .from('nutrition_recommendations')
-        .select('*')
-        .eq('athlete_id', athleteData.id)
-        .single()
+        .select('daily_calories, daily_protein_g, daily_carbs_g, daily_fat_g')
+        .eq('athlete_id', athleteData.id).maybeSingle())
+      const criticalRequest = Promise.all([
+        recommendationsRequest,
+        supabase.from('meal_logs')
+          .select('id, meal_title, calories, protein, carbs, fat, confidence, ai_feedback, ai_next_step, created_at')
+          .eq('athlete_id', athleteData.id).eq('date', today)
+          .order('created_at', { ascending: false }),
+        supabase.from('hydration_logs').select('water_oz')
+          .eq('athlete_id', athleteData.id).eq('date', today).maybeSingle(),
+        supabase.from('daily_checkins').select('*')
+          .eq('athlete_id', athleteData.id).eq('date', today).maybeSingle(),
+      ])
 
-      if (recsData) {
-        setRecommendations(recsData)
-        // Update stats with recommendation goals
-        setStats(prev => ({
-          ...prev,
-          calorieGoal: recsData.daily_calories,
-          proteinGoal: recsData.daily_protein_g,
-          carbsGoal: recsData.daily_carbs_g,
-          fatGoal: recsData.daily_fat_g,
-        }))
+      async function findCoach() {
+        const { data: assignment, error: assignmentError } = await supabase
+          .from('athlete_coach_assignments').select('coach_id')
+          .eq('athlete_id', athleteData!.id).limit(1).maybeSingle()
+        if (assignmentError) console.error('Unable to load coach assignment:', assignmentError)
+        if (assignment?.coach_id) {
+          const { data: coach, error } = await supabase.from('profiles')
+            .select('id, full_name, email').eq('id', assignment.coach_id).maybeSingle()
+          if (error) console.error('Unable to load assigned coach:', error)
+          if (coach) return coach
+        }
+        // Preserve the existing admin fallback if no assigned coach is visible.
+        const { data: admin, error } = await supabase.from('profiles')
+          .select('id, full_name, email').in('role', ['super_admin', 'admin'])
+          .limit(1).maybeSingle()
+        if (error) throw error
+        return admin
       }
 
-      // Get today's meals (use local date to avoid timezone issues)
-      const { data: mealsData } = await supabase
-        .from('meal_logs')
-        .select('*')
-        .eq('athlete_id', athleteData.id)
-        .eq('date', today)
-        .order('created_at', { ascending: false })
+      const lookback = offsetCalendarDate(today, -60)
+      const signupDate = athleteData.created_at
+        ? getLocalDateString(new Date(athleteData.created_at)) : lookback
+      const summaryStart = signupDate > lookback ? signupDate : lookback
+      const secondaryRequest = Promise.allSettled([
+        findCoach(),
+        supabase.from('chat_messages').select('id', { count: 'exact', head: true })
+          .eq('receiver_id', user.id).eq('read', false),
+        supabase.from('daily_checkins').select('date, wellness_score')
+          .eq('athlete_id', athleteData.id).gte('date', summaryStart).lte('date', today)
+          .order('date', { ascending: false }),
+        recommendationsRequest.then(async result => {
+          if (!result.data?.daily_protein_g) return { data: [], error: null }
+          // Only date/protein are needed for the streak; leave full meal records
+          // to the history route rather than transferring them to this screen.
+          return await supabase.from('meal_logs').select('date, protein')
+            .eq('athlete_id', athleteData.id).gte('date', summaryStart).lte('date', today)
+            .order('date', { ascending: false })
+        }),
+      ])
 
-      if (mealsData) {
-        const todayStats = mealsData.reduce((acc, meal) => ({
-          calories: acc.calories + (meal.calories || 0),
-          protein: acc.protein + (meal.protein || 0),
-          carbs: acc.carbs + (meal.carbs || 0),
-          fat: acc.fat + (meal.fat || 0),
-        }), { calories: 0, protein: 0, carbs: 0, fat: 0 })
-
-        setStats(prev => ({
-          ...prev,
-          todayCalories: todayStats.calories,
-          todayProtein: todayStats.protein,
-          todayCarbs: todayStats.carbs,
-          todayFat: todayStats.fat,
-        }))
-        setRecentMeals(mealsData.slice(0, 3))
-        setStats(prev => ({ ...prev, todayMealsCount: mealsData.length }))
+      const [recsResult, mealsResult, hydrationResult, checkinResult] = await criticalRequest
+      for (const result of [recsResult, mealsResult, hydrationResult, checkinResult]) {
+        if (result.error) throw result.error
       }
-
-      // Get today's hydration
-      const { data: hydrationData } = await supabase
-        .from('hydration_logs')
-        .select('water_oz')
-        .eq('athlete_id', athleteData.id)
-        .eq('date', today)
-        .single()
-
-      if (hydrationData) {
-        setStats(prev => ({
-          ...prev,
-          todayWater: hydrationData.water_oz || 0,
-        }))
-      }
-
-      // Get today's check-in
-      const { data: checkinData } = await supabase
-        .from('daily_checkins')
-        .select('*')
-        .eq('athlete_id', athleteData.id)
-        .eq('date', today)
-        .single()
-
+      const recsData = recsResult.data
+      const mealsData = mealsResult.data || []
+      const checkinData = checkinResult.data
+      const totals = sumMealMacros(mealsData)
+      setRecommendations(recsData)
+      setRecentMeals(mealsData.slice(0, 3))
       setTodayCheckin(checkinData || null)
+      if (checkinData) setRecentCheckins([{ date: today, wellness_score: checkinData.wellness_score }])
+      setStats(previous => ({
+        ...previous,
+        todayCalories: totals.calories,
+        todayProtein: totals.protein,
+        todayCarbs: totals.carbs,
+        todayFat: totals.fat,
+        todayWater: hydrationResult.data?.water_oz || 0,
+        todayMealsCount: mealsData.length,
+        calorieGoal: recsData?.daily_calories || 0,
+        proteinGoal: recsData?.daily_protein_g || 0,
+        carbsGoal: recsData?.daily_carbs_g || 0,
+        fatGoal: recsData?.daily_fat_g || 0,
+      }))
+      setShowCheckinReminder(!checkinData && !sessionStorage.getItem('fuel_checkin_reminder_dismissed'))
+      setLoadError(false)
+      setLoading(false)
+      criticalDataShown = true
 
-      // Show check-in reminder pop-up if no check-in today and tutorial isn't showing
-      if (!checkinData) {
-        const reminderDismissed = sessionStorage.getItem('fuel_checkin_reminder_dismissed')
-        if (!reminderDismissed) {
-          setShowCheckinReminder(true)
-        }
-      } else {
-        setShowCheckinReminder(false)
+      const [coachResult, unreadResult, checkinsResult, proteinResult] = await secondaryRequest
+      if (coachResult.status === 'fulfilled') setCoachProfile(coachResult.value)
+      else console.error('Unable to load coach contact:', coachResult.reason)
+      if (unreadResult.status === 'fulfilled' && !unreadResult.value.error) {
+        setUnreadMessageCount(unreadResult.value.count || 0)
       }
-
-      // Calculate check-in streak (consecutive days with a check-in)
-      const { data: streakCheckins } = await supabase
-        .from('daily_checkins')
-        .select('date')
-        .eq('athlete_id', athleteData.id)
-        .order('date', { ascending: false })
-        .limit(60)
-
-      if (streakCheckins && streakCheckins.length > 0) {
-        let streak = 0
-        const todayDate = new Date(today)
-        for (let i = 0; i < streakCheckins.length; i++) {
-          const expectedDate = new Date(todayDate)
-          expectedDate.setDate(todayDate.getDate() - i)
-          const expectedStr = expectedDate.toISOString().split('T')[0]
-          if (streakCheckins[i].date === expectedStr) {
-            streak++
-          } else {
-            break
-          }
-        }
-        setCheckinStreak(streak)
-      } else {
-        setCheckinStreak(0)
+      if (checkinsResult.status !== 'fulfilled' || checkinsResult.value.error) {
+        console.error('Unable to load dashboard summaries')
+        return
       }
-
-      // Live Fuel Score recalculation with nutrition data
-      // If we have a check-in today, recalculate the score including nutrition compliance
-      if (checkinData && mealsData) {
-        const todayMealStats = mealsData.reduce((acc: any, meal: any) => ({
-          calories: acc.calories + (meal.calories || 0),
-          protein: acc.protein + (meal.protein || 0),
-        }), { calories: 0, protein: 0 })
-
-        // Calculate streak for bonus (use streakCheckins if available)
-        let currentStreak = 0
-        if (streakCheckins && streakCheckins.length > 0) {
-          const todayDate2 = new Date(today)
-          for (let i = 0; i < streakCheckins.length; i++) {
-            const expectedDate = new Date(todayDate2)
-            expectedDate.setDate(todayDate2.getDate() - i)
-            const expectedStr = expectedDate.toISOString().split('T')[0]
-            if (streakCheckins[i].date === expectedStr) {
-              currentStreak++
-            } else {
-              break
-            }
-          }
-        }
-
-        const liveFuelScore = calculateFuelScore(
-          {
-            sleep: checkinData.sleep_quality || 5,
-            stress: checkinData.stress || 5,
-            energy: checkinData.energy || 5,
-            soreness: checkinData.soreness || 5,
-            hydration: checkinData.hydration_status || 5,
-            hunger: checkinData.hunger || 5,
-          },
-          recsData ? {
-            mealsLogged: mealsData.length,
-            todayCalories: todayMealStats.calories,
-            todayProtein: todayMealStats.protein,
-            calorieGoal: recsData.daily_calories || 0,
-            proteinGoal: recsData.daily_protein_g || 0,
-          } : null,
-          currentStreak
-        )
-
-        // Update the stored wellness_score if it changed (so coaches see the live score too)
-        if (liveFuelScore !== checkinData.wellness_score) {
-          await supabase
-            .from('daily_checkins')
-            .update({ wellness_score: liveFuelScore })
-            .eq('athlete_id', athleteData.id)
-            .eq('date', today)
-          checkinData.wellness_score = liveFuelScore
-        }
-      }
-
-      // Get last 14 days of check-ins for WellnessSpotlight (clamped to signup date)
-      const twoWeeksAgoDate = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000)
-      const athleteSignupDate = athleteData.created_at ? new Date(athleteData.created_at) : null
-      const checkinStartDate = athleteSignupDate && athleteSignupDate > twoWeeksAgoDate ? athleteSignupDate : twoWeeksAgoDate
-      const twoWeeksAgo = getLocalDateString(checkinStartDate)
-      const { data: recentCheckinData } = await supabase
-        .from('daily_checkins')
-        .select('date, wellness_score')
-        .eq('athlete_id', athleteData.id)
-        .gte('date', twoWeeksAgo)
-        .order('date', { ascending: false })
-      setRecentCheckins(recentCheckinData || [])
-
-      // Get this week stats
-      const weekAgo = getLocalDateString(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000))
-      
-      const { data: weekCheckins } = await supabase
-        .from('daily_checkins')
-        .select('id')
-        .eq('athlete_id', athleteData.id)
-        .gte('date', weekAgo)
-
-      // Calculate protein streak: consecutive days (going back) where daily protein >= protein goal
-      let proteinStreakCount = 0
-      if (recsData?.daily_protein_g) {
-        const streakLookbackDate = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000)
-        const streakStartDate = athleteSignupDate && athleteSignupDate > streakLookbackDate ? athleteSignupDate : streakLookbackDate
-        const { data: recentMealDays } = await supabase
-          .from('meal_logs')
-          .select('date, protein')
-          .eq('athlete_id', athleteData.id)
-          .gte('date', getLocalDateString(streakStartDate))
-          .order('date', { ascending: false })
-
-        if (recentMealDays && recentMealDays.length > 0) {
-          // Group protein by date
-          const proteinByDate: Record<string, number> = {}
-          for (const meal of recentMealDays) {
-            proteinByDate[meal.date] = (proteinByDate[meal.date] || 0) + (meal.protein || 0)
-          }
-
-          // Count consecutive days hitting protein goal (starting from yesterday, skip today since it's in progress)
-          const checkDate = new Date()
-          checkDate.setDate(checkDate.getDate() - 1)
-          while (true) {
-            const dateStr = getLocalDateString(checkDate)
-            const dayProtein = proteinByDate[dateStr] || 0
-            if (dayProtein >= recsData.daily_protein_g) {
-              proteinStreakCount++
-              checkDate.setDate(checkDate.getDate() - 1)
-            } else {
-              break
-            }
-          }
-        }
-      }
-
-      setStats(prev => ({
-        ...prev,
-        thisWeekCheckIns: weekCheckins?.length || 0,
-        proteinStreak: proteinStreakCount,
+      const summaryCheckins = checkinsResult.value.data || []
+      const checkinStreakCount = countCheckinStreak(summaryCheckins.map(row => row.date), today)
+      setCheckinStreak(checkinStreakCount)
+      const spotlightStart = offsetCalendarDate(today, -14)
+      const spotlightCheckins = summaryCheckins.filter(row => row.date >= spotlightStart)
+      const weekStart = offsetCalendarDate(today, -7)
+      const proteinRows = proteinResult.status === 'fulfilled' && !proteinResult.value.error
+        ? proteinResult.value.data || [] : null
+      setStats(previous => ({
+        ...previous,
+        thisWeekCheckIns: summaryCheckins.filter(row => row.date >= weekStart).length,
+        proteinStreak: proteinRows
+          ? countProteinStreak(proteinRows, recsData?.daily_protein_g || 0, today)
+          : previous.proteinStreak,
       }))
 
-      setLoading(false)
+      if (checkinData) {
+        const liveFuelScore = calculateFuelScore({
+          sleep: checkinData.sleep_quality || 5,
+          stress: checkinData.stress || 5,
+          energy: checkinData.energy || 5,
+          soreness: checkinData.soreness || 5,
+          hydration: checkinData.hydration_status || 5,
+          hunger: checkinData.hunger || 5,
+        }, recsData ? {
+          mealsLogged: mealsData.length,
+          todayCalories: totals.calories,
+          todayProtein: totals.protein,
+          calorieGoal: recsData.daily_calories || 0,
+          proteinGoal: recsData.daily_protein_g || 0,
+        } : null, checkinStreakCount)
+        setTodayCheckin({ ...checkinData, wellness_score: liveFuelScore })
+        setRecentCheckins(spotlightCheckins.map(row => row.date === today
+          ? { ...row, wellness_score: liveFuelScore } : row))
+        // Retain score persistence for coaches, but never hold the initial UI
+        // behind this write. Scope the update to the athlete's own record.
+        if (liveFuelScore !== checkinData.wellness_score) {
+          const { error } = await supabase.from('daily_checkins')
+            .update({ wellness_score: liveFuelScore })
+            .eq('athlete_id', athleteData.id).eq('date', today)
+          if (error) console.error('Unable to persist updated Fuel Score:', error)
+        }
+      } else {
+        setRecentCheckins(spotlightCheckins)
+      }
     } catch (error) {
-      console.error('Error loading data:', error)
-      setLoadError(true)
+      console.error('Error loading dashboard:', error)
+      // Keep an already-usable dashboard visible if a secondary request fails.
+      if (!criticalDataShown) setLoadError(true)
       setLoading(false)
+    } finally {
+      setSummariesLoading(false)
     }
   }
 
@@ -714,12 +610,13 @@ export default function AthleteDashboard() {
                 )}
               </button>
             )}
-            <button
-              onClick={() => router.push('/athlete/profile')}
+            <Link
+              href="/athlete/profile"
+              aria-label="Your profile"
               className="w-10 h-10 rounded-full bg-purple-600 hover:bg-purple-700 flex items-center justify-center transition-colors text-white font-bold text-sm"
             >
               {profile?.full_name?.charAt(0)?.toUpperCase() || '?'}
-            </button>
+            </Link>
           </div>
         </div>
       </div>
@@ -731,7 +628,7 @@ export default function AthleteDashboard() {
 
         {/* Today's Progress — rings with goal labels underneath */}
         <div className="mb-6">
-          <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">Today's Progress</h3>
+          <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">Today&apos;s Progress</h3>
           <div className="grid grid-cols-3 gap-2 sm:gap-4">
             <div className="flex flex-col items-center">
               <ProgressRing
@@ -779,14 +676,14 @@ export default function AthleteDashboard() {
         <div className="mb-6">
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
             {QUICK_ACTIONS.map(action => (
-              <button
+              <Link
                 key={action.id}
-                onClick={() => router.push(action.href)}
+                href={action.href}
                 className="bg-slate-800 border border-slate-700 rounded-xl p-3 text-center transition-all duration-200 active:scale-95 hover:border-purple-600/50 hover:bg-slate-700/50"
               >
                 <div className="text-xl mb-1">{action.icon}</div>
                 <h4 className="font-medium text-xs text-white leading-tight">{action.label}</h4>
-              </button>
+              </Link>
             ))}
           </div>
         </div>
@@ -794,21 +691,21 @@ export default function AthleteDashboard() {
         {/* Today's Stats — compact single row */}
         <div className="mb-6">
           <div className="bg-slate-800/50 border border-slate-700 rounded-xl px-4 py-3 flex items-center justify-around">
-            <button
-              onClick={() => router.push('/athlete/meals/history')}
+            <Link
+              href="/athlete/meals/history"
               className="text-center hover:opacity-80 transition-opacity"
             >
               <p className="text-xl font-bold text-white">{stats.todayMealsCount}</p>
-              <p className="text-[10px] text-slate-500 uppercase tracking-wider">Today's Meals</p>
-            </button>
+              <p className="text-[10px] text-slate-500 uppercase tracking-wider">Today&apos;s Meals</p>
+            </Link>
             <div className="w-px h-8 bg-slate-700" />
             <div className="text-center">
-              <p className="text-xl font-bold text-white">{stats.thisWeekCheckIns}</p>
+              <p className="text-xl font-bold text-white">{summariesLoading ? '…' : stats.thisWeekCheckIns}</p>
               <p className="text-[10px] text-slate-500 uppercase tracking-wider">Check-ins</p>
             </div>
             <div className="w-px h-8 bg-slate-700" />
             <div className="text-center">
-              <p className="text-xl font-bold text-white">{stats.proteinStreak}</p>
+              <p className="text-xl font-bold text-white">{summariesLoading ? '…' : stats.proteinStreak}</p>
               <p className="text-[10px] text-slate-500 uppercase tracking-wider">Protein Streak</p>
             </div>
           </div>
@@ -826,7 +723,7 @@ export default function AthleteDashboard() {
               />
               <div className="mt-2 flex items-center gap-2 px-1">
                 <svg className="w-3.5 h-3.5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
-                <span className="text-xs text-slate-500">Today's check-in complete</span>
+                <span className="text-xs text-slate-500">Today&apos;s check-in complete</span>
               </div>
             </div>
           ) : (
@@ -908,12 +805,12 @@ export default function AthleteDashboard() {
           <div className="mb-6">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold text-slate-400">Recent Meals</h3>
-              <button
-                onClick={() => router.push('/athlete/meals/history')}
+              <Link
+                href="/athlete/meals/history"
                 className="text-[10px] text-purple-400 hover:text-purple-300 transition-colors"
               >
                 View All →
-              </button>
+              </Link>
             </div>
             <div className="space-y-4">
               {recentMeals.map((meal, i) => {
@@ -989,7 +886,7 @@ export default function AthleteDashboard() {
                         {/* AI feedback */}
                         {meal.ai_feedback && (
                           <div className="bg-purple-500/10 border border-purple-500/20 rounded-lg p-3">
-                            <p className="text-xs text-purple-300 font-medium mb-1">💡 Coach's Feedback</p>
+                            <p className="text-xs text-purple-300 font-medium mb-1">💡 Coach&apos;s Feedback</p>
                             <p className="text-sm text-slate-300">{meal.ai_feedback}</p>
                           </div>
                         )}
@@ -1076,9 +973,9 @@ export default function AthleteDashboard() {
               <div className="w-16 h-16 mx-auto mb-4 bg-purple-600/20 rounded-full flex items-center justify-center">
                 <span className="text-3xl">⚡</span>
               </div>
-              <h2 className="text-xl font-bold text-white mb-2">You haven't checked in yet!</h2>
+              <h2 className="text-xl font-bold text-white mb-2">You haven&apos;t checked in yet!</h2>
               <p className="text-slate-400 text-sm leading-relaxed">
-                Your Fuel Score is waiting. It only takes 60 seconds to check in and let your coach know how you're feeling today.
+                Your Fuel Score is waiting. It only takes 60 seconds to check in and let your coach know how you&apos;re feeling today.
               </p>
             </div>
             <div className="px-6 pb-6 pt-4 flex flex-col gap-2">
@@ -1099,7 +996,7 @@ export default function AthleteDashboard() {
                 }}
                 className="w-full py-2.5 text-slate-400 hover:text-slate-300 text-sm font-medium transition-colors"
               >
-                I'll do it later
+                I&apos;ll do it later
               </button>
             </div>
           </div>
