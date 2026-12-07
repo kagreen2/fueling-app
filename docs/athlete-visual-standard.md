@@ -1,8 +1,10 @@
 # Fuel Different light-page visual standard
 
-Kelly’s approved reference is the bold, bright three-card dashboard concept, not a subdued dashboard variation. Use that hierarchy consistently as the app’s pages are updated. The first implementation pass covers the athlete dashboard and Daily Check-in; the rest of the app must not be described as converted until implemented and verified.
+Kelly’s approved reference is the bold, bright three-card dashboard concept, not a subdued dashboard variation. Use that hierarchy consistently as the app’s pages are updated. The dashboard, Daily Check-in, and all sixteen remaining athlete/member screens are now implemented locally. Offline component and preservation checks are separate from authenticated preview and production-release verification.
 
 Rollout scope confirmed December 7, 2026: all athlete/member pages first. Leave coach and admin pages unchanged in this phase. Continue page by page from Daily Check-in using the same standard and behavior-preservation checks.
+
+The completed local rollout includes meal logging/history/saved meals, Meal Assistant, hydration, Fuel Journal, progress, biometrics, supplements, profile, onboarding, membership access, challenge/intake, resource library/articles, and athlete-only appearances for shared loading, coach messages, and notification controls. Shared components retain their original non-athlete defaults. No production deployment or current-preview update is implied by local completion.
 
 ## Typography and readability
 

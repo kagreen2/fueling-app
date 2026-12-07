@@ -131,8 +131,8 @@ export default function AthleteLayout({
 
   if (checking) {
     return (
-      <main className={`min-h-screen flex items-center justify-center ${pathname.startsWith('/athlete/dashboard') || pathname.startsWith('/athlete/checkin') ? 'bg-[#f6f7fa] text-slate-600' : 'bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 text-slate-400'}`}>
-        <div className="text-sm" role="status">Loading...</div>
+      <main style={{ fontFamily: 'var(--font-geist-sans), sans-serif', colorScheme: 'light' }} className="min-h-screen flex items-center justify-center bg-[#f6f7fa] px-4 text-slate-700">
+        <div className="text-base font-semibold" role="status">Loading...</div>
       </main>
     )
   }
@@ -141,5 +141,5 @@ export default function AthleteLayout({
     return null
   }
 
-  return <>{children}</>
+  return <div style={{ fontFamily: 'var(--font-geist-sans), sans-serif', colorScheme: 'light' }} className="min-h-screen bg-[#f6f7fa] text-slate-950">{children}</div>
 }

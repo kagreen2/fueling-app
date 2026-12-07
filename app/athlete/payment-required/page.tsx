@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/Button'
+import { Button, Card, athletePageStyle, athleteFocusStyle } from '@/components/athlete-ui'
 import Link from 'next/link'
 import LightningBolt from '@/components/ui/LightningBolt'
 
@@ -100,107 +100,141 @@ export default function PaymentRequiredPage( ) {
 
   if (checkingAuth) {
     return (
-      <main className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 flex items-center justify-center">
-        <div className="text-slate-400">Checking account status...</div>
+      <main style={athletePageStyle} className="flex min-h-screen items-center justify-center bg-[#f6f7fa] px-4 py-10 text-slate-950">
+        <Card className="w-full max-w-md text-center">
+          <div role="status" aria-live="polite" className="flex flex-col items-center gap-4">
+            <span aria-hidden="true" className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-purple-600 motion-reduce:animate-none" />
+            <p className="text-lg font-bold text-slate-950">Checking account status...</p>
+          </div>
+        </Card>
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 flex flex-col items-center justify-center p-6">
-      {/* Background decoration */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-purple-600/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-72 h-72 bg-purple-600/10 rounded-full blur-3xl" />
-      </div>
-
-      <div className="w-full max-w-md relative z-10">
-        <div className="text-center mb-8">
-          <LightningBolt className="w-12 h-12 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-white mb-2">Complete Your Subscription</h1>
-          <p className="text-slate-400">
-            {wasCanceled
-              ? 'Your payment was canceled. You can try again below.'
-              : 'One more step — activate your account to start fueling your performance.'}
-          </p>
-        </div>
-
-        <div className="bg-slate-800/50 border border-slate-700 rounded-2xl p-8 backdrop-blur">
-          {/* Plan details */}
-          <div className="mb-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="text-white font-semibold text-lg">Fuel Different</h3>
-                <p className="text-slate-400 text-sm">Monthly athlete plan</p>
-              </div>
-              <div className="text-right">
-                <div className="text-2xl font-bold text-white">$25</div>
-                <div className="text-slate-400 text-sm">/month</div>
-              </div>
-            </div>
-
-            <div className="border-t border-slate-700 pt-4 space-y-2">
-              <div className="flex items-center gap-2 text-sm text-slate-300">
-                <span className="text-green-400">✓</span> AI-powered meal photo analysis
-              </div>
-              <div className="flex items-center gap-2 text-sm text-slate-300">
-                <span className="text-green-400">✓</span> Personalized nutrition targets
-              </div>
-              <div className="flex items-center gap-2 text-sm text-slate-300">
-                <span className="text-green-400">✓</span> Daily wellness check-ins
-              </div>
-              <div className="flex items-center gap-2 text-sm text-slate-300">
-                <span className="text-green-400">✓</span> Progress tracking & insights
-              </div>
-              <div className="flex items-center gap-2 text-sm text-slate-300">
-                <span className="text-green-400">✓</span> Coach accountability integration
-              </div>
+    <main style={athletePageStyle} className="min-h-screen bg-[#f6f7fa] px-4 pb-10 pt-4 text-slate-950 sm:px-6 sm:pb-16 sm:pt-6">
+      <div className="mx-auto w-full max-w-5xl">
+        <header className="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-slate-200 pb-4 sm:mb-12">
+          <div className="flex min-w-0 items-center gap-3">
+            <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-purple-600/10">
+              <LightningBolt className="h-8 w-5" />
+            </span>
+            <div>
+              <p className="text-lg font-black tracking-tight text-purple-600">Fuel Different</p>
+              <p className="text-sm font-semibold text-slate-700">Membership access</p>
             </div>
           </div>
+          <Link href="/athlete/dashboard" className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-purple-600 hover:bg-purple-600/10 ${athleteFocusStyle}`}>
+            <span aria-hidden="true">←</span> Back to dashboard
+          </Link>
+        </header>
 
-          {/* Promo code note */}
-          <div className="bg-purple-500/5 border border-purple-500/20 rounded-xl px-4 py-3 mb-6">
-            <p className="text-sm text-purple-300/80">
-              🎟️ Have a promo code from your coach or club? You can enter it on the next page at checkout.
+        <div className="mb-7 max-w-3xl sm:mb-9">
+          <h1 className="mb-4 text-[32px] font-black leading-[1.08] tracking-tight text-slate-950 sm:text-5xl">Complete Your Subscription</h1>
+          {wasCanceled ? (
+            <p role="status" className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-base font-medium leading-relaxed text-amber-800">
+              Your payment was canceled. You can try again below.
             </p>
-          </div>
-
-          {error && (
-            <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-xl mb-4">
-              {error}
-            </div>
+          ) : (
+            <p className="text-base leading-relaxed text-slate-700 sm:text-lg">
+              One more step — activate your account to start fueling your performance.
+            </p>
           )}
-
-          <Button
-            onClick={handleCheckout}
-            disabled={loading}
-            className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-purple-600/50 text-white font-semibold py-3 rounded-xl text-lg transition-colors"
-          >
-            {loading ? 'Preparing checkout...' : 'Subscribe — $25/month'}
-          </Button>
-
-          <p className="text-xs text-slate-500 text-center mt-3">
-            Cancel anytime. Secure payment powered by Stripe.
-          </p>
         </div>
 
-        {/* Footer */}
-        <div className="mt-6 text-center space-y-2">
-          <p className="text-slate-500 text-sm">
-            Signed in as <span className="text-slate-400">{userEmail}</span>
-          </p>
-          <button
-            onClick={handleSignOut}
-            className="text-slate-500 text-sm hover:text-slate-400 transition"
-          >
-            Sign out
-          </button>
-          <a
-            href="mailto:kelly@crossfitironflag.com?subject=Fuel Different — Payment Help"
-            className="text-slate-500 text-sm hover:text-slate-400 transition block mt-1"
-          >
-            Having trouble? Contact support
-          </a>
+        <div className="grid min-w-0 items-start gap-5 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-6">
+          <section aria-labelledby="membership-plan-title" className="min-w-0">
+            <Card className="p-5 sm:p-8">
+              {/* Plan details */}
+              <div className="mb-6">
+                <div className="mb-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+                  <div className="min-w-0">
+                    <h2 id="membership-plan-title" className="text-2xl font-extrabold tracking-tight text-slate-950">Fuel Different</h2>
+                    <p className="mt-1 text-base text-slate-700">Monthly athlete plan</p>
+                  </div>
+                  <div>
+                    <div className="text-5xl font-black leading-none tracking-tight text-purple-600">$25</div>
+                    <div className="mt-2 text-sm font-semibold text-slate-700">/month</div>
+                  </div>
+                </div>
+
+                <ul className="space-y-4 border-t border-slate-200 pt-6 text-base leading-relaxed text-slate-800">
+                  <li className="flex items-start gap-3">
+                    <span aria-hidden="true" className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-50 text-sm font-bold text-green-800">✓</span>
+                    <span>AI-powered meal photo analysis</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span aria-hidden="true" className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-50 text-sm font-bold text-green-800">✓</span>
+                    <span>Personalized nutrition targets</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span aria-hidden="true" className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-50 text-sm font-bold text-green-800">✓</span>
+                    <span>Daily wellness check-ins</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span aria-hidden="true" className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-50 text-sm font-bold text-green-800">✓</span>
+                    <span>Progress tracking &amp; insights</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span aria-hidden="true" className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-50 text-sm font-bold text-green-800">✓</span>
+                    <span>Coach accountability integration</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Promo code note */}
+              <div id="checkout-promo-note" className="mb-6 rounded-xl border border-purple-600/20 bg-purple-600/5 px-4 py-3">
+                <p className="text-sm leading-relaxed text-slate-800">
+                  <span className="font-bold text-purple-600">Have a promo code from your coach or club?</span> You can enter it on the next page at checkout.
+                </p>
+              </div>
+
+              {error && (
+                <div role="alert" className="mb-4 break-words rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium leading-relaxed text-red-800">
+                  {error}
+                </div>
+              )}
+
+              <Button
+                onClick={handleCheckout}
+                disabled={loading}
+                aria-busy={loading}
+                aria-describedby="checkout-promo-note checkout-payment-note"
+                size="lg"
+                className="whitespace-normal"
+              >
+                <span aria-live="polite">{loading ? 'Preparing checkout...' : 'Subscribe — $25/month'}</span>
+              </Button>
+
+              <p id="checkout-payment-note" className="mt-4 text-center text-sm leading-relaxed text-slate-700">
+                Cancel anytime. Secure payment powered by Stripe.
+              </p>
+            </Card>
+          </section>
+
+          {/* Account and support */}
+          <aside aria-labelledby="membership-account-title" className="min-w-0">
+            <Card className="p-5 sm:p-6">
+              <h2 id="membership-account-title" className="mb-4 text-xl font-extrabold tracking-tight text-slate-950">Your account</h2>
+              <p className="text-sm leading-relaxed text-slate-700">
+                Signed in as <span className="mt-1 block break-words font-bold text-slate-950 [overflow-wrap:anywhere]">{userEmail}</span>
+              </p>
+              <button
+                onClick={handleSignOut}
+                className={`mt-3 inline-flex min-h-11 items-center rounded-xl px-3 py-2 text-sm font-bold text-purple-600 transition-colors hover:bg-purple-600/10 ${athleteFocusStyle}`}
+              >
+                Sign out
+              </button>
+              <div className="mt-4 border-t border-slate-200 pt-4">
+                <a
+                  href="mailto:kelly@crossfitironflag.com?subject=Fuel Different — Payment Help"
+                  className={`inline-flex min-h-11 items-center rounded-xl px-3 py-2 text-sm font-bold leading-relaxed text-purple-600 transition-colors hover:bg-purple-600/10 ${athleteFocusStyle}`}
+                >
+                  Having trouble? Contact support
+                </a>
+              </div>
+            </Card>
+          </aside>
         </div>
       </div>
     </main>

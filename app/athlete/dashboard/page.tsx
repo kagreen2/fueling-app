@@ -440,14 +440,15 @@ export default function AthleteDashboard() {
 
       {showChat && (
         <DashboardDialog titleId="dashboard-chat-title" onClose={() => setShowChat(false)} className="h-[min(48rem,calc(100dvh_-_2rem))] max-w-3xl">
-          <div className="flex h-full flex-col bg-slate-900 text-white">
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-800 px-4 py-3">
-              <h2 id="dashboard-chat-title" className="text-lg font-semibold">{coachProfile ? `Chat with ${coachProfile.full_name?.split(' ')[0] || 'Coach'}` : 'Coach messages'}</h2>
-              <button type="button" onClick={() => setShowChat(false)} aria-label="Close coach messages" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-800 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"><X aria-hidden="true" className="h-5 w-5" /></button>
+          <div className="flex h-full flex-col bg-white text-slate-950">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+              <h2 id="dashboard-chat-title" className="text-lg font-extrabold">{coachProfile ? `Chat with ${coachProfile.full_name?.split(' ')[0] || 'Coach'}` : 'Coach messages'}</h2>
+              <button type="button" onClick={() => setShowChat(false)} aria-label="Close coach messages" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"><X aria-hidden="true" className="h-5 w-5" /></button>
             </div>
             <div className="min-h-0 flex-1 overflow-hidden">
               {athlete && userId && coachProfile ? (
                 <ChatPanel
+                  appearance="light"
                   athleteId={athlete.id}
                   currentUserId={userId}
                   otherUserId={coachProfile.id}
@@ -459,7 +460,7 @@ export default function AthleteDashboard() {
                   onMessagesRead={() => setUnreadMessageCount(0)}
                 />
               ) : (
-                <p role="status" className="p-6 text-sm leading-relaxed text-slate-300">{summariesLoading ? 'Finding your coach contact…' : 'Your coach contact isn’t available yet. Please check back soon.'}</p>
+                <p role="status" className="p-6 text-sm leading-relaxed text-slate-700">{summariesLoading ? 'Finding your coach contact…' : 'Your coach contact isn’t available yet. Please check back soon.'}</p>
               )}
             </div>
           </div>

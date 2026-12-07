@@ -3,8 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Card, CardHeader, CardContent } from '@/components/ui/Card'
-import { Button } from '@/components/ui/Button'
+import { Card, CardContent, Button, athletePageStyle, athleteFocusStyle } from '@/components/athlete-ui'
 import { getZoneInfo } from '@/lib/fuel-score'
 
 interface JournalEntry {
@@ -112,25 +111,25 @@ export default function FuelJournalPage() {
   }
 
   function getZoneColor(score: number | null): string {
-    if (score === null) return 'bg-slate-700 text-slate-300'
-    if (score >= 85) return 'bg-green-500/20 text-green-300 border-green-500/30'
-    if (score >= 70) return 'bg-blue-500/20 text-blue-300 border-blue-500/30'
-    if (score >= 50) return 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30'
-    return 'bg-red-500/20 text-red-300 border-red-500/30'
+    if (score === null) return 'bg-slate-100 text-slate-700 border-slate-200'
+    if (score >= 85) return 'bg-green-50 text-green-800 border-green-200'
+    if (score >= 70) return 'bg-blue-50 text-blue-800 border-blue-200'
+    if (score >= 50) return 'bg-amber-50 text-amber-800 border-amber-200'
+    return 'bg-red-50 text-red-800 border-red-200'
   }
 
   function getMetricColor(value: number | null, inverted: boolean = false): string {
-    if (value === null) return 'text-slate-400'
+    if (value === null) return 'text-slate-700'
     if (inverted) {
       // Low is good (green), high is bad (red)
-      if (value <= 3) return 'text-green-400'
-      if (value <= 6) return 'text-yellow-400'
-      return 'text-red-400'
+      if (value <= 3) return 'text-green-800'
+      if (value <= 6) return 'text-amber-800'
+      return 'text-red-800'
     } else {
       // High is good (green), low is bad (red)
-      if (value >= 7) return 'text-green-400'
-      if (value >= 5) return 'text-yellow-400'
-      return 'text-red-400'
+      if (value >= 7) return 'text-green-800'
+      if (value >= 5) return 'text-amber-800'
+      return 'text-red-800'
     }
   }
 
@@ -149,32 +148,40 @@ export default function FuelJournalPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-900">
-        <div className="max-w-2xl mx-auto px-4 py-6">
-          <div className="text-center py-12">
-            <p className="text-slate-400">Loading your journal...</p>
-          </div>
+      <main className="min-h-screen min-w-0 bg-[#f6f7fa] text-slate-950" style={athletePageStyle}>
+        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+          <p className="mb-3 text-sm font-extrabold tracking-wide text-purple-600">FUEL DIFFERENT</p>
+          <h1 className="mb-6 text-[32px] font-black leading-tight tracking-tight sm:text-5xl">Fuel Journal</h1>
+          <Card>
+            <CardContent>
+              <p role="status" aria-live="polite" className="py-8 text-center font-semibold text-slate-700">Loading your journal...</p>
+            </CardContent>
+          </Card>
         </div>
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-slate-900">
-      <div className="max-w-2xl mx-auto px-4 py-6 pb-20">
+    <main className="min-h-screen min-w-0 bg-[#f6f7fa] text-slate-950" style={athletePageStyle}>
+      <div className="mx-auto max-w-3xl px-4 py-6 pb-12 sm:px-6 sm:py-10">
         {/* Header */}
-        <div className="mb-6">
-          <button
-            onClick={() => router.back()}
-            className="text-purple-400 hover:text-purple-300 text-sm font-medium mb-3 transition-colors"
-          >
-            ← Back
-          </button>
-          <h1 className="text-3xl font-bold text-white mb-2">📔 Fuel Journal</h1>
-          <p className="text-slate-400">
+        <header className="mb-8">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <p className="text-sm font-extrabold tracking-wide text-purple-600">FUEL DIFFERENT</p>
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className={`inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-bold text-purple-600 transition-colors hover:bg-purple-600/10 ${athleteFocusStyle}`}
+            >
+              ← Back
+            </button>
+          </div>
+          <h1 className="mb-3 text-[32px] font-black leading-tight tracking-tight text-slate-950 sm:text-5xl">Fuel Journal</h1>
+          <p className="max-w-2xl text-base leading-relaxed text-slate-700">
             Your personal wellness reflections. Track patterns and see how your daily habits impact your Fuel Score.
           </p>
-        </div>
+        </header>
 
         {/* Month Filter */}
         {entries.length > 0 && (() => {
@@ -186,25 +193,27 @@ export default function FuelJournalPage() {
           const sortedMonths = Array.from(months).sort().reverse()
 
           return (
-            <div className="mb-6 flex gap-2 overflow-x-auto pb-2">
+            <nav aria-label="Journal month" className="mb-6 flex flex-wrap gap-2">
               {sortedMonths.map(month => {
                 const [year, monthNum] = month.split('-')
                 const monthName = new Date(parseInt(year), parseInt(monthNum) - 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
                 return (
                   <button
                     key={month}
+                    type="button"
+                    aria-pressed={selectedMonth === month}
                     onClick={() => setSelectedMonth(month)}
-                    className={`px-4 py-2 rounded-lg whitespace-nowrap text-sm font-medium transition-all ${
+                    className={`min-h-11 rounded-xl border px-4 py-2 text-sm font-bold transition-colors ${athleteFocusStyle} ${
                       selectedMonth === month
-                        ? 'bg-purple-600 text-white'
-                        : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                        ? 'border-purple-600 bg-white text-purple-600 ring-1 ring-purple-600'
+                        : 'border-slate-300 bg-white text-slate-700 hover:border-purple-600 hover:text-purple-600'
                     }`}
                   >
                     {monthName}
                   </button>
                 )
               })}
-            </div>
+            </nav>
           )
         })()}
 
@@ -212,14 +221,14 @@ export default function FuelJournalPage() {
         {entries.length === 0 ? (
           <Card>
             <CardContent>
-              <div className="text-center py-12">
-                <p className="text-slate-400 mb-4">No journal entries yet.</p>
-                <p className="text-slate-500 text-sm mb-6">
+              <div className="py-8 text-center sm:py-12">
+                <h2 className="mb-3 text-2xl font-extrabold tracking-tight text-slate-950">No journal entries yet.</h2>
+                <p className="mx-auto mb-6 max-w-sm text-base leading-relaxed text-slate-700">
                   Start by completing your daily check-in to create your first journal entry.
                 </p>
                 <Button
                   onClick={() => router.push('/athlete/checkin')}
-                  className="bg-purple-600 hover:bg-purple-700"
+                  className="w-full sm:w-auto"
                 >
                   Start Check-in
                 </Button>
@@ -227,7 +236,7 @@ export default function FuelJournalPage() {
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-4">
             {entries
               .filter(entry => {
                 const [year, month] = entry.date.split('-')
@@ -246,27 +255,31 @@ export default function FuelJournalPage() {
               })
 
               return (
-                <div key={entry.date} id={`entry-${entry.date}`}>
+                <div key={entry.date} id={`entry-${entry.date}`} className="min-w-0 scroll-mt-6">
                   <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    aria-controls={`details-${entry.date}`}
                     onClick={() => setExpandedDate(isExpanded ? null : entry.date)}
-                    className="w-full"
+                    className={`group w-full min-w-0 rounded-2xl text-left ${athleteFocusStyle}`}
                   >
-                    <Card className="hover:border-purple-500/40 transition-all active:scale-[0.98]">
+                    <Card className={`transition-colors group-hover:border-purple-600 ${isExpanded ? 'border-purple-600' : ''}`}>
                       <CardContent>
-                        <div className="flex items-center justify-between">
-                          <div className="flex-1 text-left">
-                            <p className="text-sm font-semibold text-white">{dateStr}</p>
-                            <p className="text-xs text-slate-400 mt-1">
+                        <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="min-w-0 flex-1 text-left">
+                            <p className="text-lg font-extrabold tracking-tight text-slate-950">{dateStr}</p>
+                            <p className="mt-2 break-words text-sm leading-relaxed text-slate-700">
                               {entry.notes && entry.notes.length > 0
                                 ? entry.notes.substring(0, 60) + (entry.notes.length > 60 ? '...' : '')
                                 : 'No notes'}
                             </p>
                           </div>
-                          <div className="flex items-center gap-3 ml-4">
-                            <div className={`px-3 py-1.5 rounded-lg border text-xs font-semibold ${zoneColor}`}>
-                              {entry.wellness_score !== null ? entry.wellness_score : '—'} {zoneLabel}
+                          <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
+                            <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border px-3 py-2 ${zoneColor}`}>
+                              <span className="text-3xl font-black leading-none tracking-tight">{entry.wellness_score !== null ? entry.wellness_score : '—'}</span>
+                              <span className="text-sm font-bold">{zoneLabel}</span>
                             </div>
-                            <span className={`text-lg transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
+                            <span aria-hidden="true" className={`text-sm text-purple-600 transition-transform motion-reduce:transition-none ${isExpanded ? 'rotate-180' : ''}`}>
                               ▼
                             </span>
                           </div>
@@ -277,76 +290,76 @@ export default function FuelJournalPage() {
 
                   {/* Expanded Details */}
                   {isExpanded && (
-                    <div className="mt-2 p-4 rounded-xl border border-slate-700 bg-slate-800/30 space-y-4">
+                    <div id={`details-${entry.date}`} className="mt-3 space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
                       {/* Metrics Grid */}
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="bg-slate-700/50 rounded-lg p-3">
-                          <p className="text-xs text-slate-400 mb-1">Sleep Quality</p>
-                          <div className="flex items-center gap-2">
-                            <span className={`text-lg ${getMetricColor(entry.sleep_quality, false)}`}>
+                      <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3">
+                        <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                          <p className="mb-2 text-sm font-bold text-slate-700">Sleep Quality</p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span aria-hidden="true" className={`text-base ${getMetricColor(entry.sleep_quality, false)}`}>
                               {getMetricEmoji(entry.sleep_quality, false)}
                             </span>
-                            <span className="text-sm font-semibold text-white">
+                            <span className={`text-2xl font-black tracking-tight ${getMetricColor(entry.sleep_quality, false)}`}>
                               {entry.sleep_quality !== null ? `${entry.sleep_quality}/10` : '—'}
                             </span>
                           </div>
                         </div>
 
-                        <div className="bg-slate-700/50 rounded-lg p-3">
-                          <p className="text-xs text-slate-400 mb-1">Energy</p>
-                          <div className="flex items-center gap-2">
-                            <span className={`text-lg ${getMetricColor(entry.energy, false)}`}>
+                        <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                          <p className="mb-2 text-sm font-bold text-slate-700">Energy</p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span aria-hidden="true" className={`text-base ${getMetricColor(entry.energy, false)}`}>
                               {getMetricEmoji(entry.energy, false)}
                             </span>
-                            <span className="text-sm font-semibold text-white">
+                            <span className={`text-2xl font-black tracking-tight ${getMetricColor(entry.energy, false)}`}>
                               {entry.energy !== null ? `${entry.energy}/10` : '—'}
                             </span>
                           </div>
                         </div>
 
-                        <div className="bg-slate-700/50 rounded-lg p-3">
-                          <p className="text-xs text-slate-400 mb-1">Stress</p>
-                          <div className="flex items-center gap-2">
-                            <span className={`text-lg ${getMetricColor(entry.stress, true)}`}>
+                        <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                          <p className="mb-2 text-sm font-bold text-slate-700">Stress</p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span aria-hidden="true" className={`text-base ${getMetricColor(entry.stress, true)}`}>
                               {getMetricEmoji(entry.stress, true)}
                             </span>
-                            <span className="text-sm font-semibold text-white">
+                            <span className={`text-2xl font-black tracking-tight ${getMetricColor(entry.stress, true)}`}>
                               {entry.stress !== null ? `${entry.stress}/10` : '—'}
                             </span>
                           </div>
                         </div>
 
-                        <div className="bg-slate-700/50 rounded-lg p-3">
-                          <p className="text-xs text-slate-400 mb-1">Soreness</p>
-                          <div className="flex items-center gap-2">
-                            <span className={`text-lg ${getMetricColor(entry.soreness, true)}`}>
+                        <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                          <p className="mb-2 text-sm font-bold text-slate-700">Soreness</p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span aria-hidden="true" className={`text-base ${getMetricColor(entry.soreness, true)}`}>
                               {getMetricEmoji(entry.soreness, true)}
                             </span>
-                            <span className="text-sm font-semibold text-white">
+                            <span className={`text-2xl font-black tracking-tight ${getMetricColor(entry.soreness, true)}`}>
                               {entry.soreness !== null ? `${entry.soreness}/10` : '—'}
                             </span>
                           </div>
                         </div>
 
-                        <div className="bg-slate-700/50 rounded-lg p-3">
-                          <p className="text-xs text-slate-400 mb-1">Hydration</p>
-                          <div className="flex items-center gap-2">
-                            <span className={`text-lg ${getMetricColor(entry.hydration_status, false)}`}>
+                        <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                          <p className="mb-2 text-sm font-bold text-slate-700">Hydration</p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span aria-hidden="true" className={`text-base ${getMetricColor(entry.hydration_status, false)}`}>
                               {getMetricEmoji(entry.hydration_status, false)}
                             </span>
-                            <span className="text-sm font-semibold text-white">
+                            <span className={`text-2xl font-black tracking-tight ${getMetricColor(entry.hydration_status, false)}`}>
                               {entry.hydration_status !== null ? `${entry.hydration_status}/10` : '—'}
                             </span>
                           </div>
                         </div>
 
-                        <div className="bg-slate-700/50 rounded-lg p-3">
-                          <p className="text-xs text-slate-400 mb-1">Hunger</p>
-                          <div className="flex items-center gap-2">
-                            <span className={`text-lg ${getMetricColor(entry.hunger, true)}`}>
+                        <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                          <p className="mb-2 text-sm font-bold text-slate-700">Hunger</p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span aria-hidden="true" className={`text-base ${getMetricColor(entry.hunger, true)}`}>
                               {getMetricEmoji(entry.hunger, true)}
                             </span>
-                            <span className="text-sm font-semibold text-white">
+                            <span className={`text-2xl font-black tracking-tight ${getMetricColor(entry.hunger, true)}`}>
                               {entry.hunger !== null ? `${entry.hunger}/10` : '—'}
                             </span>
                           </div>
@@ -355,17 +368,17 @@ export default function FuelJournalPage() {
 
                       {/* Training Type */}
                       {entry.training_type && (
-                        <div className="bg-slate-700/50 rounded-lg p-3">
-                          <p className="text-xs text-slate-400 mb-1">Training Type</p>
-                          <p className="text-sm font-semibold text-white capitalize">{entry.training_type}</p>
+                        <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                          <p className="mb-2 text-sm font-bold text-slate-700">Training Type</p>
+                          <p className="break-words text-base font-bold capitalize text-slate-950">{entry.training_type}</p>
                         </div>
                       )}
 
                       {/* Journal Notes */}
                       {entry.notes && entry.notes.length > 0 && (
-                        <div className="bg-slate-700/50 rounded-lg p-3">
-                          <p className="text-xs text-slate-400 mb-2">Your Notes</p>
-                          <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
+                        <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                          <p className="mb-2 text-sm font-bold text-slate-700">Your Notes</p>
+                          <p className="whitespace-pre-wrap break-words text-base leading-relaxed text-slate-800">
                             {entry.notes}
                           </p>
                         </div>
@@ -386,7 +399,7 @@ export default function FuelJournalPage() {
           <Card>
             <CardContent>
               <div className="text-center py-8">
-                <p className="text-slate-400">No entries for this month.</p>
+                <p role="status" className="font-semibold text-slate-700">No entries for this month.</p>
               </div>
             </CardContent>
           </Card>

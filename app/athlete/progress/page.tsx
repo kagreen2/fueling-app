@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
+import { Button, Card, athleteFocusStyle, athletePageStyle } from '@/components/athlete-ui'
 
 interface BodyScan {
   id: string
@@ -55,12 +56,12 @@ function formatDate(dateStr: string): string {
 
 // Accent color mapping using Tailwind classes
 const ACCENT_CLASSES: Record<string, { border: string; text: string }> = {
-  purple: { border: 'border-l-purple-500', text: 'text-purple-400' },
-  red: { border: 'border-l-red-500', text: 'text-red-400' },
-  green: { border: 'border-l-green-500', text: 'text-green-400' },
-  blue: { border: 'border-l-blue-500', text: 'text-blue-400' },
-  cyan: { border: 'border-l-cyan-500', text: 'text-cyan-400' },
-  slate: { border: 'border-l-slate-500', text: 'text-slate-400' },
+  purple: { border: 'border-l-purple-600', text: 'text-purple-600' },
+  red: { border: 'border-l-red-700', text: 'text-red-800' },
+  green: { border: 'border-l-green-700', text: 'text-green-800' },
+  blue: { border: 'border-l-blue-700', text: 'text-blue-800' },
+  cyan: { border: 'border-l-cyan-700', text: 'text-cyan-800' },
+  slate: { border: 'border-l-slate-500', text: 'text-slate-800' },
 }
 
 function MetricCard({
@@ -77,21 +78,21 @@ function MetricCard({
   const accentClasses = ACCENT_CLASSES[accent] || ACCENT_CLASSES.purple
 
   return (
-    <div className={`bg-slate-800/60 border border-slate-700 border-l-[3px] ${accentClasses.border} rounded-xl p-4 relative`}>
-      <p className="text-[11px] text-slate-500 uppercase tracking-wider mb-2">{label}</p>
-      <div className="flex items-baseline gap-1">
-        <span className="text-2xl font-bold text-white tabular-nums">{value}</span>
-        {unit && <span className="text-xs text-slate-500">{unit}</span>}
+    <Card className={`relative h-full border-l-4 ${accentClasses.border}`}>
+      <p className="mb-3 text-sm font-bold leading-snug text-slate-800">{label}</p>
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span className={`break-words text-4xl font-black tracking-tight tabular-nums sm:text-5xl ${accentClasses.text}`}>{value}</span>
+        {unit && <span className="text-sm font-semibold text-slate-700">{unit}</span>}
       </div>
       {change && change.dir !== 'flat' && (
-        <p className={`text-xs mt-1.5 ${isGood ? 'text-green-400' : 'text-red-400'}`}>
+        <p className={`mt-3 inline-block rounded-lg px-2.5 py-1.5 text-sm font-semibold leading-relaxed ${isGood ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>
           {change.dir === 'up' ? '▲' : '▼'} {change.value} {unit} from last scan
         </p>
       )}
       {change && change.dir === 'flat' && (
-        <p className="text-xs mt-1.5 text-slate-500">No change</p>
+        <p className="mt-3 text-sm font-medium text-slate-700">No change</p>
       )}
-    </div>
+    </Card>
   )
 }
 
@@ -103,9 +104,13 @@ function TrendBar({ scans, field, label, color }: { scans: BodyScan[]; field: ke
   const range = max - min || 1
 
   return (
-    <div className="mb-5">
-      <p className="text-[11px] text-slate-500 uppercase tracking-wider mb-2">{label}</p>
-      <div className="flex items-end gap-1 h-12">
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <p className="mb-4 text-sm font-bold text-slate-800">{label}</p>
+      <div
+        role="img"
+        aria-label={`${label}, oldest to newest: ${values.map((v) => v.toFixed(1)).join(', ')}`}
+        className="flex h-12 items-end gap-1 border-b border-slate-300"
+      >
         {values.map((v, i) => (
           <div
             key={i}
@@ -118,10 +123,10 @@ function TrendBar({ scans, field, label, color }: { scans: BodyScan[]; field: ke
           />
         ))}
       </div>
-      <div className="flex justify-between mt-1">
-        <span className="text-[10px] text-slate-600">{formatDate(scans[0].scan_date)}</span>
-        <span className="text-[10px] text-slate-400 font-semibold tabular-nums">{values[values.length - 1].toFixed(1)}</span>
-        <span className="text-[10px] text-slate-600">{formatDate(scans[scans.length - 1].scan_date)}</span>
+      <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-start gap-2 text-xs leading-relaxed text-slate-700">
+        <span>{formatDate(scans[0].scan_date)}</span>
+        <span className="font-extrabold tabular-nums text-slate-950"><span className="sr-only">Latest value: </span>{values[values.length - 1].toFixed(1)}</span>
+        <span className="text-right">{formatDate(scans[scans.length - 1].scan_date)}</span>
       </div>
     </div>
   )
@@ -131,50 +136,54 @@ function ScanRow({ scan, prev, isLatest }: { scan: BodyScan; prev: BodyScan | nu
   const [expanded, setExpanded] = useState(false)
 
   return (
-    <div className={`border rounded-xl overflow-hidden mb-2 transition-all ${
+    <div className={`mb-3 min-w-0 rounded-2xl border bg-white transition-colors ${
       isLatest
-        ? 'border-purple-500/30 bg-purple-500/5'
-        : 'border-slate-700 bg-slate-800/40'
+        ? 'border-purple-600/40'
+        : 'border-slate-200'
     }`}>
-      <div
+      <button
+        type="button"
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center justify-between px-4 py-3.5 cursor-pointer select-none hover:bg-slate-700/20 transition-colors"
+        aria-expanded={expanded}
+        aria-controls={`scan-details-${scan.id}`}
+        className={`flex min-h-11 w-full flex-col items-start justify-between gap-4 rounded-2xl p-4 text-left transition-colors hover:bg-slate-50 sm:flex-row sm:items-center sm:p-5 ${athleteFocusStyle}`}
       >
-        <div className="flex items-center gap-3">
+        <span className="flex min-w-0 flex-wrap items-center gap-2">
+          <span className="sr-only">{expanded ? 'Collapse' : 'Expand'} scan details for </span>
           {isLatest && (
-            <span className="text-[10px] font-semibold bg-purple-500/20 text-purple-400 px-2 py-0.5 rounded-full">
+            <span className="rounded-full bg-purple-600/10 px-2.5 py-1 text-xs font-bold text-purple-600">
               Latest
             </span>
           )}
-          <span className="text-white font-semibold text-sm">{formatDate(scan.scan_date)}</span>
+          <span className="text-base font-extrabold text-slate-950">{formatDate(scan.scan_date)}</span>
           {scan.source && (
-            <span className="text-[11px] text-slate-500 bg-slate-700/50 px-2 py-0.5 rounded-full">{scan.source}</span>
+            <span className="break-all rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">{scan.source}</span>
           )}
-        </div>
-        <div className="flex items-center gap-5">
+        </span>
+        <span className="flex w-full flex-wrap items-center gap-5 sm:w-auto sm:shrink-0">
           {scan.inbody_score !== null && (
-            <div className="text-right">
-              <p className="text-[10px] text-slate-500">Score</p>
-              <p className="text-lg font-bold text-purple-400 tabular-nums">{scan.inbody_score}</p>
-            </div>
+            <span>
+              <span className="block text-xs font-semibold text-slate-700">Score</span>
+              <span className="block text-2xl font-black text-purple-600 tabular-nums">{scan.inbody_score}</span>
+            </span>
           )}
           {scan.weight_lbs !== null && (
-            <div className="text-right">
-              <p className="text-[10px] text-slate-500">Weight</p>
-              <p className="text-lg font-bold text-white tabular-nums">
-                {fmt(scan.weight_lbs)} <span className="text-xs text-slate-500">lbs</span>
-              </p>
-            </div>
+            <span>
+              <span className="block text-xs font-semibold text-slate-700">Weight</span>
+              <span className="block text-2xl font-black text-slate-950 tabular-nums">
+                {fmt(scan.weight_lbs)} <span className="text-sm font-semibold text-slate-700">lbs</span>
+              </span>
+            </span>
           )}
-          <span className={`text-slate-500 text-lg transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}>
+          <span aria-hidden="true" className={`ml-auto text-xl font-bold text-purple-600 transition-transform duration-200 motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`}>
             ↓
           </span>
-        </div>
-      </div>
+        </span>
+      </button>
 
       {expanded && (
-        <div className="px-4 pb-4 border-t border-slate-700/50">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mt-4">
+        <div id={`scan-details-${scan.id}`} className="border-t border-slate-200 px-4 pb-4 sm:px-5 sm:pb-5">
+          <div className="mt-4 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 md:grid-cols-3">
             {[
               { label: 'Body Fat %', value: fmt(scan.body_fat_percent), unit: '%', change: delta(scan.body_fat_percent, prev?.body_fat_percent ?? null), lowerIsBetter: true, accent: 'red' },
               { label: 'Muscle Mass', value: fmt(scan.skeletal_muscle_mass_lbs), unit: 'lbs', change: delta(scan.skeletal_muscle_mass_lbs, prev?.skeletal_muscle_mass_lbs ?? null), accent: 'green' },
@@ -189,9 +198,9 @@ function ScanRow({ scan, prev, isLatest }: { scan: BodyScan; prev: BodyScan | nu
             ].map((s) => <MetricCard key={s.label} {...s} />)}
           </div>
           {scan.notes && (
-            <div className="mt-4 bg-purple-500/5 border border-purple-500/20 rounded-lg p-3">
-              <p className="text-[11px] text-slate-500 uppercase tracking-wider mb-1">Coach Notes</p>
-              <p className="text-sm text-slate-300 leading-relaxed">{scan.notes}</p>
+            <div className="mt-4 rounded-xl border border-purple-600/20 bg-purple-600/5 p-4">
+              <p className="mb-2 text-sm font-extrabold text-purple-600">Coach Notes</p>
+              <p className="break-words text-base leading-relaxed text-slate-800">{scan.notes}</p>
             </div>
           )}
         </div>
@@ -249,86 +258,90 @@ export default function ProgressPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-slate-400 text-sm">Loading scan data...</p>
-        </div>
+      <main style={athletePageStyle} className="flex min-h-screen items-center justify-center bg-[#f6f7fa] p-4 text-slate-950">
+        <Card className="w-full max-w-md text-center">
+          <div role="status" aria-live="polite">
+            <div aria-hidden="true" className="mx-auto mb-4 h-9 w-9 animate-spin rounded-full border-2 border-purple-600 border-t-transparent motion-reduce:animate-none" />
+            <p className="text-lg font-bold text-slate-800">Loading scan data...</p>
+          </div>
+        </Card>
       </main>
     )
   }
 
   if (error) {
     return (
-      <main className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-red-400 mb-4">Error: {error}</p>
-          <button
+      <main style={athletePageStyle} className="flex min-h-screen items-center justify-center bg-[#f6f7fa] p-4 text-slate-950">
+        <Card className="w-full max-w-md text-center">
+          <h1 className="mb-4 text-[32px] font-black leading-tight tracking-tight">Unable to load scans</h1>
+          <p role="alert" className="mb-5 break-words rounded-xl border border-red-200 bg-red-50 p-4 text-base leading-relaxed text-red-800">Error: {error}</p>
+          <Button
             onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm transition-colors"
+            className="w-full"
           >
             Retry
-          </button>
-        </div>
+          </Button>
+        </Card>
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-slate-900 text-white">
+    <main style={athletePageStyle} className="min-h-screen bg-[#f6f7fa] text-slate-950">
       {/* Header */}
-      <div className="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <button
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-3 sm:px-6">
+            <Button
+              variant="ghost"
               onClick={() => router.push('/athlete/dashboard')}
-              className="text-slate-400 hover:text-white transition-colors text-xl"
+              className="-ml-3"
             >
-              ←
-            </button>
-            <div>
-              <h1 className="text-xl font-bold">Body Composition</h1>
-              <p className="text-xs text-slate-400">
+              <span aria-hidden="true">←</span> Dashboard
+            </Button>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <p className="text-sm font-extrabold text-purple-600">Body Composition</p>
+              <p className="text-sm font-semibold text-slate-700">
                 {scans.length === 0 ? 'No scans recorded' : `${scans.length} scan${scans.length > 1 ? 's' : ''}`}
               </p>
             </div>
-          </div>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-4xl mx-auto px-4 py-6 pb-20">
+      <div className="mx-auto max-w-5xl px-4 py-8 pb-16 sm:px-6 sm:py-10">
 
         {/* Page Title */}
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-white mb-1">
+        <div className="mb-8 min-w-0 sm:mb-10">
+          <p className="mb-2 text-sm font-extrabold uppercase tracking-wider text-purple-600">Body composition</p>
+          <h1 className="mb-3 break-words text-[32px] font-black leading-[1.08] tracking-tight sm:text-5xl">
             {athleteName ? `${athleteName}'s` : 'Your'} Progress
-          </h2>
+          </h1>
           {scans.length > 1 && (
-            <p className="text-sm text-slate-400">
+            <p className="text-base leading-relaxed text-slate-700">
               Tracking since {formatDate(scans[0].scan_date)}
             </p>
           )}
         </div>
 
         {scans.length === 0 ? (
-          <div className="bg-slate-800/50 border border-slate-700 border-dashed rounded-2xl p-12 text-center">
-            <div className="w-16 h-16 bg-purple-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <Card className="py-10 text-center sm:p-12">
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-600/10">
+              <svg aria-hidden="true" className="h-8 w-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
               </svg>
             </div>
-            <p className="text-white font-semibold mb-1">No body scans on file yet</p>
-            <p className="text-slate-500 text-sm">Your coach will add scans after your body composition assessment.</p>
-          </div>
+            <h2 className="mb-3 text-2xl font-extrabold tracking-tight text-slate-950">No body scans on file yet</h2>
+            <p className="mx-auto max-w-md text-base leading-relaxed text-slate-700">Your coach will add scans after your body composition assessment.</p>
+          </Card>
         ) : (
           <>
             {/* Latest Snapshot */}
             {latest && (
-              <div className="mb-8">
-                <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
-                  Latest Snapshot · {formatDate(latest.scan_date)}
-                </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <section aria-labelledby="latest-snapshot-heading" className="mb-10">
+                <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+                  <h2 id="latest-snapshot-heading" className="text-2xl font-extrabold tracking-tight text-slate-950">Latest Snapshot</h2>
+                  <p className="text-sm font-semibold text-slate-700">{formatDate(latest.scan_date)}</p>
+                </div>
+                <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 md:grid-cols-3">
                   <MetricCard label="Weight" value={fmt(latest.weight_lbs)} unit="lbs" change={delta(latest.weight_lbs, previous?.weight_lbs ?? null)} accent="purple" />
                   <MetricCard label="Body Fat %" value={fmt(latest.body_fat_percent)} unit="%" change={delta(latest.body_fat_percent, previous?.body_fat_percent ?? null)} lowerIsBetter accent="red" />
                   <MetricCard label="Muscle Mass" value={fmt(latest.skeletal_muscle_mass_lbs)} unit="lbs" change={delta(latest.skeletal_muscle_mass_lbs, previous?.skeletal_muscle_mass_lbs ?? null)} accent="green" />
@@ -336,35 +349,35 @@ export default function ProgressPage() {
                   <MetricCard label="BMR" value={fmt(latest.bmr_calories, 0)} unit="kcal" change={null} accent="blue" />
                   <MetricCard label="Visceral Fat" value={latest.visceral_fat_level?.toString() ?? '—'} unit="" change={delta(latest.visceral_fat_level, previous?.visceral_fat_level ?? null)} lowerIsBetter accent="red" />
                 </div>
-              </div>
+              </section>
             )}
 
             {/* Trends */}
             {scans.length >= 2 && (
-              <div className="mb-8">
-                <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
+              <section aria-labelledby="scan-trends-heading" className="mb-10">
+                <h2 id="scan-trends-heading" className="mb-4 text-2xl font-extrabold tracking-tight text-slate-950">
                   Trends Over Time
-                </h3>
-                <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
+                </h2>
+                <Card>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
                     <TrendBar scans={scans} field="weight_lbs" label="Weight (lbs)" color="#9333EA" />
                     <TrendBar scans={scans} field="body_fat_percent" label="Body Fat %" color="#ef4444" />
                     <TrendBar scans={scans} field="skeletal_muscle_mass_lbs" label="Muscle Mass (lbs)" color="#22c55e" />
                     <TrendBar scans={scans} field="inbody_score" label="Body Comp Score" color="#9333EA" />
                   </div>
-                </div>
-              </div>
+                </Card>
+              </section>
             )}
 
             {/* Scan History */}
-            <div>
-              <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">
+            <section aria-labelledby="scan-history-heading">
+              <h2 id="scan-history-heading" className="mb-4 text-2xl font-extrabold tracking-tight text-slate-950">
                 Scan History
-              </h3>
+              </h2>
               {[...scans].reverse().map((scan, i) => (
                 <ScanRow key={scan.id} scan={scan} prev={scans[scans.length - 2 - i] ?? null} isLatest={i === 0} />
               ))}
-            </div>
+            </section>
           </>
         )}
       </div>

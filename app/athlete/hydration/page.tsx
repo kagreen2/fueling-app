@@ -3,10 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/Button'
-import { Card, CardHeader, CardContent } from '@/components/ui/Card'
-import { ProgressRing } from '@/components/ui/ProgressRing'
-import { Input } from '@/components/ui/Input'
+import { Button, Card, CardHeader, CardContent, ProgressRing, Input, TextArea, athletePageStyle, athleteFocusStyle } from '@/components/athlete-ui'
 import { getLocalDateString } from '@/lib/utils/date'
 
 const URINE_COLORS = [
@@ -81,11 +78,11 @@ export default function HydrationPage() {
 
   const hydrationStatus = () => {
     const oz = form.waterOz
-    if (oz >= 100) return { label: 'Excellent', color: 'text-green-400', emoji: '💧' }
-    if (oz >= 80) return { label: 'Good', color: 'text-green-400', emoji: '💧' }
-    if (oz >= 60) return { label: 'Moderate', color: 'text-yellow-400', emoji: '⚠️' }
-    if (oz >= 40) return { label: 'Low', color: 'text-amber-400', emoji: '⚠️' }
-    return { label: 'Critical', color: 'text-red-400', emoji: '🚨' }
+    if (oz >= 100) return { label: 'Excellent', color: 'border-green-200 bg-green-50 text-green-800', emoji: '💧' }
+    if (oz >= 80) return { label: 'Good', color: 'border-green-200 bg-green-50 text-green-800', emoji: '💧' }
+    if (oz >= 60) return { label: 'Moderate', color: 'border-amber-200 bg-amber-50 text-amber-800', emoji: '⚠️' }
+    if (oz >= 40) return { label: 'Low', color: 'border-amber-200 bg-amber-50 text-amber-800', emoji: '⚠️' }
+    return { label: 'Critical', color: 'border-red-200 bg-red-50 text-red-800', emoji: '🚨' }
   }
 
   const status = hydrationStatus()
@@ -133,218 +130,233 @@ export default function HydrationPage() {
 
   if (saved) {
     return (
-      <main className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-6xl mb-4 animate-bounce">💧</div>
-          <h2 className="text-2xl font-bold text-white">Hydration logged!</h2>
-          <p className="text-slate-400 text-sm mt-2">Great work staying hydrated!</p>
+      <main className="flex min-h-screen items-center justify-center bg-[#f6f7fa] px-4 py-8 text-slate-950" style={athletePageStyle}>
+        <div role="status" className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-10">
+          <div aria-hidden="true" className="mb-5 text-6xl motion-safe:animate-bounce">💧</div>
+          <h2 className="text-[32px] font-black leading-tight tracking-tight text-purple-600 sm:text-4xl">Hydration logged!</h2>
+          <p className="mt-3 text-base text-slate-700">Great work staying hydrated!</p>
         </div>
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-slate-900 text-white">
-      {/* Header */}
-      <div className="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800">
-        <div className="max-w-lg mx-auto px-4 py-4 flex items-center gap-4">
+    <main className="min-h-screen bg-[#f6f7fa] text-slate-950" style={athletePageStyle}>
+      {/* Compact task header */}
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-8">
           <button
             onClick={() => router.push('/athlete/dashboard')}
-            className="text-slate-400 hover:text-white transition-colors text-xl"
+            className={`mb-4 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-purple-600 transition-colors hover:bg-purple-600/10 ${athleteFocusStyle}`}
           >
-            ←
+            <span aria-hidden="true">←</span> Dashboard
           </button>
-          <div>
-            <h1 className="text-2xl font-bold">Hydration</h1>
-            <p className="text-xs text-slate-400">
+          <div className="flex min-w-0 flex-wrap items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="mb-2 text-sm font-extrabold tracking-wide text-purple-600">Fuel Different</p>
+              <h1 className="text-[32px] font-black leading-tight tracking-tight sm:text-5xl">Hydration</h1>
+            </div>
+            <p className="text-sm font-medium text-slate-700 sm:pb-1 sm:text-base">
               {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
             </p>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Content */}
-      <div className="max-w-lg mx-auto px-4 py-6 pb-20">
-        
-        {/* Water Tracker */}
-        <Card className="mb-6">
-          <CardHeader
-            title="Water Intake"
-            action={
-              <span className={`text-sm font-medium ${status.color}`}>
-                {status.emoji} {status.label}
-              </span>
-            }
-          />
-          <CardContent>
-            {/* Progress Ring */}
-            <div className="flex justify-center mb-6">
-              <ProgressRing
-                percentage={Math.min((form.waterOz / 100) * 100, 100)}
-                size={140}
-                color="#3B82F6"
-                value={form.waterOz}
-                unit="oz"
-                label="Today"
+      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+        <div className="grid min-w-0 gap-5 md:grid-cols-2 md:items-start sm:gap-6">
+          <div className="min-w-0 space-y-5 sm:space-y-6">
+            {/* Water Tracker */}
+            <Card>
+              <CardHeader
+                title="Water Intake"
+                action={
+                  <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-bold ${status.color}`}>
+                    <span aria-hidden="true">{status.emoji}</span> {status.label}
+                  </span>
+                }
               />
-            </div>
+              <CardContent>
+                <div className="mb-5 flex justify-center" role="img" aria-label={`${form.waterOz} ounces of water logged today. Goal: 100 ounces.`}>
+                  <ProgressRing
+                    percentage={Math.min((form.waterOz / 100) * 100, 100)}
+                    size={184}
+                    color="#2563EB"
+                    value={form.waterOz}
+                    unit="oz"
+                    label="Today"
+                  />
+                </div>
 
-            {/* Goal indicator */}
-            <p className="text-center text-xs text-slate-400 mb-6">
-              Goal: 100+ oz | {form.waterOz >= 100 ? '✅ Goal reached!' : `${100 - form.waterOz} oz to go`}
-            </p>
+                <p className={`mb-6 rounded-xl border px-3 py-3 text-center text-sm font-semibold ${form.waterOz >= 100 ? 'border-green-200 bg-green-50 text-green-800' : 'border-blue-200 bg-blue-50 text-blue-800'}`}>
+                  Goal: 100+ oz <span className="px-1" aria-hidden="true">|</span> {form.waterOz >= 100 ? '✅ Goal reached!' : `${100 - form.waterOz} oz to go`}
+                </p>
 
-            {/* Quick add buttons */}
-            <p className="text-xs text-slate-500 mb-2">Add</p>
-            <div className="grid grid-cols-4 gap-2 mb-3">
-              {[8, 16, 20, 32].map(oz => (
-                <button
-                  key={oz}
-                  onClick={() => addWater(oz)}
-                  className="bg-purple-600/20 hover:bg-purple-600/30 border border-purple-600/50 text-purple-400 py-2 rounded-lg text-xs font-semibold transition-all active:scale-95"
-                >
-                  +{oz}oz
-                </button>
-              ))}
-            </div>
-            {/* Quick subtract buttons */}
-            <p className="text-xs text-slate-500 mb-2">Remove</p>
-            <div className="grid grid-cols-4 gap-2 mb-4">
-              {[8, 16, 20, 32].map(oz => (
-                <button
-                  key={oz}
-                  onClick={() => addWater(-oz)}
-                  disabled={form.waterOz < oz}
-                  className={`py-2 rounded-lg text-xs font-semibold transition-all active:scale-95 ${
-                    form.waterOz >= oz
-                      ? 'bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400'
-                      : 'bg-slate-800/50 border border-slate-700/50 text-slate-600 cursor-not-allowed'
-                  }`}
-                >
-                  -{oz}oz
-                </button>
-              ))}
-            </div>
+                <p className="mb-2 text-sm font-bold text-slate-800">Add water</p>
+                <div className="mb-4 grid grid-cols-2 gap-2 min-[400px]:grid-cols-4" role="group" aria-label="Add water">
+                  {[8, 16, 20, 32].map(oz => (
+                    <button
+                      key={oz}
+                      onClick={() => addWater(oz)}
+                      aria-label={`Add ${oz} ounces of water`}
+                      className={`min-h-11 rounded-xl border border-purple-600/30 bg-purple-600/5 px-1 py-3 text-sm font-bold text-purple-600 transition-colors hover:bg-purple-600/10 ${athleteFocusStyle}`}
+                    >
+                      +{oz} oz
+                    </button>
+                  ))}
+                </div>
+                <p className="mb-2 text-sm font-bold text-slate-800">Remove water</p>
+                <div className="mb-5 grid grid-cols-2 gap-2 min-[400px]:grid-cols-4" role="group" aria-label="Remove water">
+                  {[8, 16, 20, 32].map(oz => (
+                    <button
+                      key={oz}
+                      onClick={() => addWater(-oz)}
+                      disabled={form.waterOz < oz}
+                      aria-label={`Remove ${oz} ounces of water`}
+                      className={`min-h-11 rounded-xl border px-1 py-3 text-sm font-bold transition-colors ${athleteFocusStyle} ${
+                        form.waterOz >= oz
+                          ? 'border-red-200 bg-red-50 text-red-800 hover:bg-red-100'
+                          : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      −{oz} oz
+                    </button>
+                  ))}
+                </div>
 
-            {/* Manual input */}
-            <Input
-              type="number"
-              value={form.waterOz || ''}
-              onChange={e => update('waterOz', parseInt(e.target.value) || 0)}
-              placeholder="Enter total oz"
-              label="Manual Entry"
-            />
-          </CardContent>
-        </Card>
+                <Input
+                  id="hydration-water-total"
+                  type="number"
+                  value={form.waterOz || ''}
+                  onChange={e => update('waterOz', parseInt(e.target.value) || 0)}
+                  placeholder="Enter total oz"
+                  label="Manual Entry (oz)"
+                />
+              </CardContent>
+            </Card>
 
-        {/* Electrolytes */}
-        <Card className="mb-6">
-          <CardHeader title="Electrolytes" />
-          <CardContent>
-            <p className="text-xs text-slate-500 mb-2">Add</p>
-            <div className="grid grid-cols-4 gap-2 mb-3">
-              {[8, 12, 16, 20].map(oz => (
-                <button
-                  key={oz}
-                  onClick={() => addElectrolyte(oz)}
-                  className="bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/50 text-yellow-300 py-2 rounded-lg text-xs font-semibold transition-all active:scale-95"
-                >
-                  +{oz}
-                </button>
-              ))}
-            </div>
-            <p className="text-xs text-slate-500 mb-2">Remove</p>
-            <div className="grid grid-cols-4 gap-2 mb-4">
-              {[8, 12, 16, 20].map(oz => (
-                <button
-                  key={oz}
-                  onClick={() => addElectrolyte(-oz)}
-                  disabled={form.electrolyteOz < oz}
-                  className={`py-2 rounded-lg text-xs font-semibold transition-all active:scale-95 ${
-                    form.electrolyteOz >= oz
-                      ? 'bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400'
-                      : 'bg-slate-800/50 border border-slate-700/50 text-slate-600 cursor-not-allowed'
-                  }`}
-                >
-                  -{oz}
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-slate-400">Total:</span>
-              <span className="text-lg font-bold text-white">{form.electrolyteOz} oz</span>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Urine Color Check */}
-        <Card className="mb-6">
-          <CardHeader title="Urine Color Check" />
-          <CardContent>
-            <p className="text-xs text-slate-400 mb-4">
-              Tap the color that matches most closely
-            </p>
-            <div className="grid grid-cols-4 gap-2 mb-4">
-              {URINE_COLORS.map(c => (
-                <button
-                  key={c.level}
-                  onClick={() => update('urineColor', c.level)}
-                  className={`rounded-lg p-3 text-center border-2 transition-all ${
-                    form.urineColor === c.level
-                      ? 'border-white scale-105 ring-2 ring-white/20'
-                      : 'border-transparent'
-                  }`}
-                  style={{ backgroundColor: c.color }}
-                  title={c.label}
-                >
-                  <div className="text-xs font-medium text-slate-900">{c.label}</div>
-                </button>
-              ))}
-            </div>
-            {form.urineColor > 0 && (
-              <div className={`text-sm text-center p-3 rounded-lg ${
-                form.urineColor <= 3 ? 'bg-green-500/10 text-green-400' :
-                form.urineColor <= 5 ? 'bg-yellow-500/10 text-yellow-400' : 'bg-red-500/10 text-red-400'
-              }`}>
-                {form.urineColor <= 2 ? '✅ Well hydrated' :
-                 form.urineColor <= 3 ? '✅ Good hydration' :
-                 form.urineColor <= 5 ? '⚠️ Drink more water' :
-                 '🚨 Significantly dehydrated — drink water now'}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Notes */}
-        <Card className="mb-6">
-          <CardHeader title="Notes" />
-          <CardContent>
-              <textarea
-                value={form.notes}
-                onChange={e => update('notes', e.target.value)}
-                placeholder="Hot practice today, sweated a lot..."
-                rows={3}
-                className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 placeholder-slate-400 focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-600/20 transition-all resize-none"
-              />
-          </CardContent>
-        </Card>
-
-        {/* Error Message */}
-        {error && (
-          <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3 mb-4">
-            <p className="text-red-400 text-sm text-center">{error}</p>
+            {/* Electrolytes */}
+            <Card>
+              <CardHeader title="Electrolytes" />
+              <CardContent>
+                <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+                  <span className="text-sm font-bold text-amber-800">Total today</span>
+                  <span className="text-4xl font-black tracking-tight text-amber-800">{form.electrolyteOz} <span className="text-base font-semibold">oz</span></span>
+                </div>
+                <p className="mb-2 text-sm font-bold text-slate-800">Add electrolytes</p>
+                <div className="mb-4 grid grid-cols-2 gap-2 min-[400px]:grid-cols-4" role="group" aria-label="Add electrolytes">
+                  {[8, 12, 16, 20].map(oz => (
+                    <button
+                      key={oz}
+                      onClick={() => addElectrolyte(oz)}
+                      aria-label={`Add ${oz} ounces of electrolytes`}
+                      className={`min-h-11 rounded-xl border border-amber-200 bg-amber-50 px-1 py-3 text-sm font-bold text-amber-800 transition-colors hover:bg-amber-100 ${athleteFocusStyle}`}
+                    >
+                      +{oz} oz
+                    </button>
+                  ))}
+                </div>
+                <p className="mb-2 text-sm font-bold text-slate-800">Remove electrolytes</p>
+                <div className="grid grid-cols-2 gap-2 min-[400px]:grid-cols-4" role="group" aria-label="Remove electrolytes">
+                  {[8, 12, 16, 20].map(oz => (
+                    <button
+                      key={oz}
+                      onClick={() => addElectrolyte(-oz)}
+                      disabled={form.electrolyteOz < oz}
+                      aria-label={`Remove ${oz} ounces of electrolytes`}
+                      className={`min-h-11 rounded-xl border px-1 py-3 text-sm font-bold transition-colors ${athleteFocusStyle} ${
+                        form.electrolyteOz >= oz
+                          ? 'border-red-200 bg-red-50 text-red-800 hover:bg-red-100'
+                          : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      −{oz} oz
+                    </button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
           </div>
-        )}
 
-        {/* Submit Button */}
-        <Button
-          onClick={() => { setError(null); handleSubmit(); }}
-          isLoading={loading}
-          size="lg"
-          className="bg-purple-600 hover:bg-purple-700"
-        >
-          Save Hydration Log
-        </Button>
+          <div className="min-w-0 space-y-5 sm:space-y-6">
+            {/* Urine Color Check */}
+            <Card>
+              <CardHeader title="Urine Color Check" />
+              <CardContent>
+                <p id="hydration-color-help" className="mb-4 text-base leading-relaxed text-slate-700">
+                  Tap the color that matches most closely
+                </p>
+                <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-4" role="group" aria-label="Urine color check" aria-describedby="hydration-color-help">
+                  {URINE_COLORS.map(c => (
+                    <button
+                      key={c.level}
+                      onClick={() => update('urineColor', c.level)}
+                      aria-pressed={form.urineColor === c.level}
+                      aria-label={`Urine color level ${c.level}: ${c.label}`}
+                      className={`min-h-11 min-w-0 rounded-xl border-2 bg-white p-2 text-center transition-colors ${athleteFocusStyle} ${
+                        form.urineColor === c.level
+                          ? 'border-purple-600 bg-purple-600/5'
+                          : 'border-slate-200 hover:border-slate-400'
+                      }`}
+                      title={c.label}
+                    >
+                      <span aria-hidden="true" className="mb-2 block h-11 rounded-lg border border-slate-900/10" style={{ backgroundColor: c.color }} />
+                      <span className="block text-sm font-bold leading-snug text-slate-950">{c.label}</span>
+                      <span className={`mt-1 block text-xs font-semibold ${form.urineColor === c.level ? 'text-purple-600' : 'text-slate-600'}`}>
+                        {form.urineColor === c.level ? 'Selected' : `Level ${c.level}`}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                {form.urineColor === 0 && (
+                  <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-700">No color selected. This check is optional.</p>
+                )}
+                {form.urineColor > 0 && (
+                  <div role="status" className={`rounded-xl border p-3 text-center text-sm font-bold leading-relaxed ${
+                    form.urineColor <= 3 ? 'border-green-200 bg-green-50 text-green-800' :
+                    form.urineColor <= 5 ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-red-200 bg-red-50 text-red-800'
+                  }`}>
+                    {form.urineColor <= 2 ? '✅ Well hydrated' :
+                     form.urineColor <= 3 ? '✅ Good hydration' :
+                     form.urineColor <= 5 ? '⚠️ Drink more water' :
+                     '🚨 Significantly dehydrated — drink water now'}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Notes */}
+            <Card>
+              <CardHeader title="Notes" />
+              <CardContent>
+                <TextArea
+                  id="hydration-notes"
+                  label="Practice, weather, or other details (optional)"
+                  value={form.notes}
+                  onChange={e => update('notes', e.target.value)}
+                  placeholder="Hot practice today, sweated a lot..."
+                  rows={3}
+                />
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Save feedback and action stay in normal document flow */}
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          {error && (
+            <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4">
+              <p className="text-sm font-semibold leading-relaxed text-red-800">{error}</p>
+            </div>
+          )}
+          <Button
+            onClick={() => { setError(null); handleSubmit(); }}
+            isLoading={loading}
+            size="lg"
+          >
+            Save Hydration Log
+          </Button>
+        </div>
       </div>
     </main>
   )
