@@ -387,7 +387,7 @@ export default function AthleteDashboard() {
 
   if (loadError) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f6f7fa] px-4 text-slate-950">
+      <main style={{ fontFamily: 'var(--font-geist-sans), sans-serif' }} className="flex min-h-screen items-center justify-center bg-[#f6f7fa] px-4 text-slate-950">
         <div className="text-center" role="alert">
           <h1 className="mb-2 text-xl font-bold">Unable to load your dashboard</h1>
           <p className="mb-6 text-sm text-slate-600">Check your connection and try again.</p>
@@ -399,7 +399,7 @@ export default function AthleteDashboard() {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f6f7fa] text-slate-950">
+      <main style={{ fontFamily: 'var(--font-geist-sans), sans-serif' }} className="flex min-h-screen items-center justify-center bg-[#f6f7fa] text-slate-950">
         <div className="text-center" role="status">
           <span aria-hidden="true"><LightningBolt className="mx-auto mb-4 h-10 w-10 animate-pulse" /></span>
           <p className="text-slate-600">Loading your dashboard…</p>
@@ -411,6 +411,7 @@ export default function AthleteDashboard() {
   return (
     <main
       ref={mainRef}
+      style={{ fontFamily: 'var(--font-geist-sans), sans-serif' }}
       className="h-[100dvh] min-w-0 overflow-x-hidden overflow-y-auto bg-[#f6f7fa] text-slate-950"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}

@@ -131,7 +131,7 @@ export default function AthleteLayout({
 
   if (checking) {
     return (
-      <main className={`min-h-screen flex items-center justify-center ${pathname.startsWith('/athlete/dashboard') ? 'bg-[#f6f7fa] text-slate-600' : 'bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 text-slate-400'}`}>
+      <main className={`min-h-screen flex items-center justify-center ${pathname.startsWith('/athlete/dashboard') || pathname.startsWith('/athlete/checkin') ? 'bg-[#f6f7fa] text-slate-600' : 'bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 text-slate-400'}`}>
         <div className="text-sm" role="status">Loading...</div>
       </main>
     )

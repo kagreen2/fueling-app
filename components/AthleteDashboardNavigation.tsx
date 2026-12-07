@@ -46,8 +46,8 @@ export function AthleteDashboardBrand({ compact = false }: { compact?: boolean }
         <span aria-hidden="true"><LightningBolt className={compact ? 'h-8 w-6' : 'h-12 w-8'} /></span>
       )}
       <span className="min-w-0">
-        <span className={`block break-words font-black leading-tight tracking-tight text-slate-950 ${compact ? 'text-base sm:text-lg' : 'text-xl'}`}>{isDefault ? 'FUEL DIFFERENT' : org.name}</span>
-        {!compact && <span className="mt-1 block text-[10px] font-medium uppercase tracking-[0.16em] text-slate-600">Athlete nutrition</span>}
+        <span className={`block break-words font-black leading-[1.05] tracking-[-0.04em] text-slate-950 ${compact ? 'text-lg sm:text-xl' : 'text-[22px]'}`}>{isDefault ? 'FUEL DIFFERENT' : org.name}</span>
+        {!compact && <span className="mt-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-600">Athlete nutrition</span>}
       </span>
     </Link>
   )
@@ -80,7 +80,7 @@ export function DashboardDialog({ children, titleId, onClose, className = '' }: 
       aria-labelledby={titleId}
       aria-modal="true"
       onCancel={event => { event.preventDefault(); onClose() }}
-      className={`fixed inset-0 m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] overflow-y-auto overscroll-contain rounded-3xl border border-slate-200 bg-white p-0 text-slate-950 shadow-2xl backdrop:bg-slate-950/45 backdrop:backdrop-blur-sm ${className || 'max-w-lg'}`}
+      className={`fixed inset-0 m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] overflow-y-auto overscroll-contain rounded-[20px] border border-slate-200 bg-white p-0 text-slate-950 shadow-2xl backdrop:bg-slate-950/45 backdrop:backdrop-blur-sm ${className || 'max-w-lg'}`}
     >
       {children}
     </dialog>
@@ -100,7 +100,7 @@ export default function AthleteDashboardNavigation({ fullName, unreadMessageCoun
   const [signingOut, setSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState(false)
   const unreadLabel = unreadMessageCount > 0 ? `, ${unreadMessageCount} unread messages` : ''
-  const linkClass = `flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors hover:bg-slate-100 ${focusStyle}`
+  const linkClass = `flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-base font-semibold leading-snug transition-colors hover:bg-purple-50 ${focusStyle}`
 
   async function signOut() {
     setSigningOut(true)
@@ -122,9 +122,9 @@ export default function AthleteDashboardNavigation({ fullName, unreadMessageCoun
   function messageButton() {
     return (
       <button type="button" onClick={messages} aria-label={`Coach messages${unreadLabel}`} className={`w-full text-left ${linkClass}`}>
-        <MessageCircle aria-hidden="true" className="h-5 w-5 shrink-0" />
-        <span className="flex-1">Coach messages</span>
-        {unreadMessageCount > 0 && <span aria-hidden="true" className="rounded-full bg-purple-600 px-2 py-0.5 text-xs font-bold text-white">{unreadMessageCount > 99 ? '99+' : unreadMessageCount}</span>}
+        <MessageCircle aria-hidden="true" className="h-[22px] w-[22px] shrink-0" />
+        <span className="min-w-0 flex-1">Coach messages</span>
+        {unreadMessageCount > 0 && <span aria-hidden="true" className="shrink-0 rounded-full bg-purple-600 px-2 py-0.5 text-xs font-bold text-white">{unreadMessageCount > 99 ? '99+' : unreadMessageCount}</span>}
       </button>
     )
   }
@@ -135,32 +135,32 @@ export default function AthleteDashboardNavigation({ fullName, unreadMessageCoun
         <AthleteDashboardBrand />
         <nav aria-label="Athlete navigation" className="mt-8 space-y-1">
           {[...primaryLinks, ...extraLinks.slice(0, 3)].map(({ label, href, icon: Icon }) => (
-            <Link key={href} href={href} aria-current={href === '/athlete/dashboard' ? 'page' : undefined} className={`${linkClass} ${href === '/athlete/dashboard' ? 'bg-purple-600/10 text-purple-600' : 'text-slate-700'}`}>
-              <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />{label}
+            <Link key={href} href={href} aria-current={href === '/athlete/dashboard' ? 'page' : undefined} className={`${linkClass} ${href === '/athlete/dashboard' ? 'bg-purple-600/10 font-extrabold text-purple-600 hover:bg-purple-600/10' : 'text-slate-900'}`}>
+              <Icon aria-hidden="true" strokeWidth={href === '/athlete/dashboard' ? 2.75 : 2.25} className="h-[22px] w-[22px] shrink-0" />{label}
             </Link>
           ))}
           {messageButton()}
-          <button type="button" onClick={() => setShowMore(true)} aria-haspopup="dialog" aria-expanded={showMore} className={`w-full text-left text-slate-700 ${linkClass}`}>
-            <MoreHorizontal aria-hidden="true" className="h-5 w-5" />More
+          <button type="button" onClick={() => setShowMore(true)} aria-haspopup="dialog" aria-expanded={showMore} className={`w-full text-left text-slate-900 ${linkClass}`}>
+            <MoreHorizontal aria-hidden="true" className="h-[22px] w-[22px] shrink-0" />More
           </button>
         </nav>
         <div className="mt-auto pt-8">
           <Link href="/athlete/profile" className={`flex min-h-14 items-center gap-3 rounded-xl border-t border-slate-200 px-2 pt-4 ${focusStyle}`}>
-            <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 font-semibold">{fullName?.charAt(0)?.toUpperCase() || <UserRound className="h-5 w-5" />}</span>
-            <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{fullName || 'Your profile'}</span><span className="text-xs text-slate-600">Athlete</span></span>
-            <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-500" />
+            <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-lg font-bold">{fullName?.charAt(0)?.toUpperCase() || <UserRound className="h-6 w-6" />}</span>
+            <span className="min-w-0 flex-1"><span className="block truncate text-base font-bold">{fullName || 'Your profile'}</span><span className="text-sm text-slate-600">Athlete</span></span>
+            <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-slate-600" />
           </Link>
         </div>
       </aside>
 
       <nav aria-label="Mobile athlete navigation" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-slate-200 bg-white/95 px-2 pt-1 backdrop-blur lg:hidden" style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}>
         {primaryLinks.map(({ label, href, icon: Icon }) => (
-          <Link key={href} href={href} aria-current={href === '/athlete/dashboard' ? 'page' : undefined} className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium ${focusStyle} ${href === '/athlete/dashboard' ? 'text-purple-600' : 'text-slate-600'}`}>
-            <Icon aria-hidden="true" className="h-5 w-5" />{label}
+          <Link key={href} href={href} aria-current={href === '/athlete/dashboard' ? 'page' : undefined} className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-[13px] font-bold ${focusStyle} ${href === '/athlete/dashboard' ? 'bg-purple-600/10 text-purple-600' : 'text-slate-700'}`}>
+            <Icon aria-hidden="true" strokeWidth={href === '/athlete/dashboard' ? 2.75 : 2.25} className="h-6 w-6" />{label}
           </Link>
         ))}
-        <button type="button" onClick={() => setShowMore(true)} aria-haspopup="dialog" aria-expanded={showMore} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium text-slate-600 ${focusStyle}`}>
-          <span className="relative"><MoreHorizontal aria-hidden="true" className="h-5 w-5" />{unreadMessageCount > 0 && <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-purple-600" />}</span>
+        <button type="button" onClick={() => setShowMore(true)} aria-haspopup="dialog" aria-expanded={showMore} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-[13px] font-bold text-slate-700 ${focusStyle}`}>
+          <span className="relative"><MoreHorizontal aria-hidden="true" className="h-6 w-6" />{unreadMessageCount > 0 && <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-purple-600" />}</span>
           <span>More<span className="sr-only">{unreadLabel}</span></span>
         </button>
       </nav>
@@ -168,17 +168,17 @@ export default function AthleteDashboardNavigation({ fullName, unreadMessageCoun
       {showMore && (
         <DashboardDialog titleId="dashboard-more-title" onClose={() => setShowMore(false)}>
           <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-            <h2 id="dashboard-more-title" className="text-xl font-bold">More</h2>
-            <button type="button" onClick={() => setShowMore(false)} aria-label="Close More menu" className={`flex h-11 w-11 items-center justify-center rounded-full hover:bg-slate-100 ${focusStyle}`}><X aria-hidden="true" className="h-5 w-5" /></button>
+            <h2 id="dashboard-more-title" className="text-2xl font-black tracking-tight">More</h2>
+            <button type="button" onClick={() => setShowMore(false)} aria-label="Close More menu" className={`flex h-11 w-11 items-center justify-center rounded-full hover:bg-slate-100 ${focusStyle}`}><X aria-hidden="true" className="h-6 w-6" /></button>
           </div>
           <nav aria-label="More athlete features" className="space-y-1 p-4">
             {messageButton()}
-            {!coachAvailable && <p className="px-3 pb-2 text-xs text-slate-600">Coach contact is not available yet. Check back soon.</p>}
+            {!coachAvailable && <p className="px-3 pb-2 text-sm text-slate-600">Coach contact is not available yet. Check back soon.</p>}
             {extraLinks.map(({ label, href, icon: Icon }) => (
-              <Link key={href} href={href} onClick={() => setShowMore(false)} className={`${linkClass} text-slate-700`}><Icon aria-hidden="true" className="h-5 w-5 shrink-0" />{label}</Link>
+              <Link key={href} href={href} onClick={() => setShowMore(false)} className={`${linkClass} text-slate-900`}><Icon aria-hidden="true" className="h-[22px] w-[22px] shrink-0" />{label}</Link>
             ))}
             <div className="border-t border-slate-200 pt-2">
-              <button type="button" onClick={signOut} disabled={signingOut} className={`w-full text-left text-slate-700 disabled:opacity-60 ${linkClass}`}><LogOut aria-hidden="true" className="h-5 w-5" />{signingOut ? 'Signing out…' : 'Sign out'}</button>
+              <button type="button" onClick={signOut} disabled={signingOut} className={`w-full text-left text-slate-900 disabled:opacity-60 ${linkClass}`}><LogOut aria-hidden="true" className="h-[22px] w-[22px] shrink-0" />{signingOut ? 'Signing out…' : 'Sign out'}</button>
               {signOutError && <p role="alert" className="px-3 py-2 text-sm text-red-700">Could not sign out. Please try again.</p>}
             </div>
           </nav>
