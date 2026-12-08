@@ -3,8 +3,8 @@
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
+import Link from 'next/link'
+import { Button, athletePageStyle, athleteFocusStyle } from '@/components/athlete-ui'
 import { getLocalDateString } from '@/lib/utils/date'
 
 type Fuel42Status = {
@@ -39,6 +39,9 @@ const FUEL42_STEPS = [
   'Goals',
   'Training',
 ]
+
+const fieldStyle = `w-full min-w-0 min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 placeholder:text-slate-500 transition-colors ${athleteFocusStyle}`
+const choiceStyle = `min-h-11 rounded-xl border text-left transition-colors ${athleteFocusStyle}`
 
 export default function OnboardingPage() {
   const router = useRouter()
@@ -552,43 +555,43 @@ export default function OnboardingPage() {
 
   if (fuel42StatusLoading) {
     return (
-      <main className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 flex items-center justify-center p-6">
-        <div className="text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
-          <p className="mt-4 text-sm text-slate-400">Checking your program access…</p>
+      <main style={athletePageStyle} className="flex min-h-screen items-center justify-center bg-[#f6f7fa] p-4 text-slate-950 sm:p-6">
+        <div role="status" className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+          <div aria-hidden="true" className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-purple-600 border-t-transparent motion-reduce:animate-none" />
+          <p className="mt-4 text-base font-semibold text-slate-700">Checking your program access…</p>
         </div>
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 flex flex-col items-center justify-center p-6">
-      {/* Background decoration */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-purple-600/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-72 h-72 bg-purple-600/10 rounded-full blur-3xl" />
-      </div>
-
-      <div className="w-full max-w-md relative z-10">
+    <main style={athletePageStyle} className="min-h-screen bg-[#f6f7fa] px-4 py-6 text-slate-950 sm:px-6 sm:py-10">
+      <div className="mx-auto w-full min-w-0 max-w-2xl">
+        <header className="mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="text-lg font-black tracking-tight text-purple-600">FUEL DIFFERENT</p>
+          <Link href="/athlete/dashboard" className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-purple-600 hover:bg-purple-600/10 ${athleteFocusStyle}`}>
+            <span aria-hidden="true">←</span> Dashboard
+          </Link>
+        </header>
         {isFuel42 && (
-          <div className="mb-5 border border-emerald-400/40 bg-emerald-400/10 p-4">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">FUEL 42 Purchase Verified</p>
-            <p className="mt-2 text-sm leading-6 text-slate-200">Your challenge access is included. Complete this regular intake with Kelly, then you’ll continue to your private FUEL 42 goals—no additional payment is required.</p>
+          <div role="status" className="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+            <p className="text-sm font-extrabold uppercase tracking-wider text-emerald-800">FUEL 42 Purchase Verified</p>
+            <p className="mt-2 text-sm leading-6 text-slate-800">Your challenge access is included. Complete this regular intake with Kelly, then you’ll continue to your private FUEL 42 goals—no additional payment is required.</p>
           </div>
         )}
 
         {fuel42StatusError && (
-          <div className="mb-5 border border-amber-400/40 bg-amber-400/10 p-4 text-sm leading-6 text-amber-100">
+          <div role="alert" className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-800">
             {fuel42StatusError}
           </div>
         )}
 
         {/* Welcome-back nudge for returning users */}
         {step === 0 && (
-          <div className="mb-4 bg-green-500/10 border border-green-500/30 rounded-xl p-4 flex items-start gap-3 animate-in fade-in duration-500">
-            <span className="text-xl flex-shrink-0">👋</span>
+          <div className="mb-6 flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 p-4">
+            <span aria-hidden="true" className="text-xl flex-shrink-0">👋</span>
             <div>
-              <p className="text-green-400/70 text-sm mt-0.5">
+              <p className="text-green-800 text-sm leading-relaxed mt-0.5">
                 You're almost there — just a few quick steps to unlock your personalized nutrition plan.
               </p>
             </div>
@@ -596,57 +599,62 @@ export default function OnboardingPage() {
         )}
 
         {/* Header */}
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-white mb-2">{isFuel42 ? 'Build Your FUEL 42 Foundation' : "Let's Get Started"}</h1>
-          <p className="text-slate-400">{isFuel42 ? 'A few quick details will personalize your 42-day challenge.' : 'Complete your profile to unlock personalized fueling insights'}</p>
+        <div className="mb-7">
+          <h1 className="mb-3 text-[2rem] font-black leading-[1.08] tracking-tight text-slate-950 sm:text-5xl">{isFuel42 ? 'Build Your FUEL 42 Foundation' : "Let's Get Started"}</h1>
+          <p className="text-base leading-relaxed text-slate-700">{isFuel42 ? 'A few quick details will personalize your 42-day challenge.' : 'Complete your profile to unlock personalized fueling insights'}</p>
         </div>
 
         {/* Progress bar */}
-        <div className="mb-8 bg-slate-800/50 border border-slate-700 rounded-2xl p-6 backdrop-blur">
-          <div className="flex justify-between mb-3">
-            {STEPS.map((s, i) => (
-              <div
-                key={s}
-                className={`text-xs font-medium transition-colors ${i <= step ? 'text-purple-400' : 'text-slate-600'}`}
-              >
-                {i + 1}
-              </div>
-            ))}
+        <section aria-label="Profile setup progress" className="mb-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-sm font-bold text-slate-700">Step <span className="text-2xl font-black text-purple-600">{step + 1}</span> of {STEPS.length}</p>
+            <p className="text-base font-extrabold text-slate-950" aria-live="polite">{STEPS[step]}</p>
           </div>
-          <div className="w-full bg-slate-700 rounded-full h-2">
+          <ol className="mb-3 flex justify-between gap-2" aria-label="Setup steps">
+            {STEPS.map((s, i) => (
+              <li
+                key={s}
+                aria-current={i === step ? 'step' : undefined}
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${i <= step ? 'bg-purple-600/10 text-purple-600' : 'bg-slate-100 text-slate-600'}`}
+              >
+                <span className="sr-only">{s}: step </span>{i + 1}
+              </li>
+            ))}
+          </ol>
+          <div role="progressbar" aria-label="Profile setup" aria-valuemin={0} aria-valuemax={STEPS.length} aria-valuenow={step + 1} aria-valuetext={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`} className="h-2 w-full rounded-full bg-slate-200">
             <div
-              className="bg-gradient-to-r from-purple-500 to-purple-600 h-2 rounded-full transition-all duration-300"
+              className="h-2 rounded-full bg-purple-600 transition-all duration-300 motion-reduce:transition-none"
               style={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
             />
           </div>
-          <p className="text-slate-300 text-sm mt-3 font-medium">{STEPS[step]}</p>
-        </div>
+        </section>
 
         {/* Form Container */}
-        <div className="bg-slate-800/50 border border-slate-700 rounded-2xl p-8 backdrop-blur">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
           
           {/* Step: User Type Selection */}
           {currentStepName === 'User type' && (
-            <div className="flex flex-col gap-4">
-              <h2 className="text-2xl font-bold text-white mb-2">Welcome to Fuel Different</h2>
-              <p className="text-slate-400 text-sm">How would you like to use the app?</p>
+            <div className="flex min-w-0 flex-col gap-5">
+              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 mb-1 sm:text-3xl">Welcome to Fuel Different</h2>
+              <p className="text-slate-700 text-sm">How would you like to use the app?</p>
               
               <button
                 type="button"
                 onClick={() => { update('userType', 'athlete'); next() }}
-                className={`w-full text-left px-5 py-5 rounded-xl border transition-all ${
+                aria-pressed={form.userType === 'athlete'}
+                className={`${choiceStyle} w-full px-4 py-5 sm:px-5 ${
                   form.userType === 'athlete'
-                    ? 'border-purple-600 bg-purple-600/10 text-white'
-                    : 'border-slate-600 bg-slate-700/50 text-slate-300 hover:border-slate-500 hover:bg-slate-700'
+                    ? 'border-purple-600 bg-purple-600/10 text-purple-600'
+                    : 'border-slate-300 bg-white text-slate-950 hover:border-purple-600 hover:bg-slate-50'
                 }`}
               >
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-purple-600/20 flex items-center justify-center text-2xl">
+                <div className="flex items-start gap-3 sm:gap-4">
+                  <div className="w-11 h-11 shrink-0 rounded-xl bg-purple-600/10 flex items-center justify-center text-2xl">
                     🏆
                   </div>
                   <div>
-                    <div className="font-semibold text-lg">Athlete</div>
-                    <div className="text-sm text-slate-400">I play a sport and want sport-specific nutrition guidance</div>
+                    <div className="font-extrabold text-lg">Athlete</div>
+                    <div className="text-sm text-slate-700">I play a sport and want sport-specific nutrition guidance</div>
                   </div>
                 </div>
               </button>
@@ -654,19 +662,20 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => { update('userType', 'member'); next() }}
-                className={`w-full text-left px-5 py-5 rounded-xl border transition-all ${
+                aria-pressed={form.userType === 'member'}
+                className={`${choiceStyle} w-full px-4 py-5 sm:px-5 ${
                   form.userType === 'member'
-                    ? 'border-purple-600 bg-purple-600/10 text-white'
-                    : 'border-slate-600 bg-slate-700/50 text-slate-300 hover:border-slate-500 hover:bg-slate-700'
+                    ? 'border-purple-600 bg-purple-600/10 text-purple-600'
+                    : 'border-slate-300 bg-white text-slate-950 hover:border-purple-600 hover:bg-slate-50'
                 }`}
               >
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-purple-600/20 flex items-center justify-center text-2xl">
+                <div className="flex items-start gap-3 sm:gap-4">
+                  <div className="w-11 h-11 shrink-0 rounded-xl bg-purple-600/10 flex items-center justify-center text-2xl">
                     💪
                   </div>
                   <div>
-                    <div className="font-semibold text-lg">General Fitness</div>
-                    <div className="text-sm text-slate-400">I train at the gym and want personalized nutrition coaching</div>
+                    <div className="font-extrabold text-lg">General Fitness</div>
+                    <div className="text-sm text-slate-700">I train at the gym and want personalized nutrition coaching</div>
                   </div>
                 </div>
               </button>
@@ -675,17 +684,17 @@ export default function OnboardingPage() {
 
           {/* Step: Personal info */}
           {currentStepName === 'Personal info' && (
-            <div className="flex flex-col gap-4">
-              <h2 className="text-2xl font-bold text-white mb-2">Personal info</h2>
+            <div className="flex min-w-0 flex-col gap-5">
+              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 mb-1 sm:text-3xl">Personal info</h2>
               
               <div>
-                <label className="text-slate-300 text-sm font-medium mb-2 block">Date of birth</label>
-                <input type="date" value={form.dob} onChange={e => update('dob', e.target.value)} min="1920-01-01" max="2020-12-31" className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-purple-600 transition-colors" required />
+                <label htmlFor="onboarding-dob" className="text-slate-950 text-base font-bold mb-2 block">Date of birth</label>
+                <input id="onboarding-dob" type="date" value={form.dob} onChange={e => update('dob', e.target.value)} min="1920-01-01" max="2020-12-31" className={fieldStyle} required />
               </div>
 
               <div>
-                <label className="text-slate-300 text-sm font-medium mb-2 block">Sex</label>
-                <select value={form.sex} onChange={e => update('sex', e.target.value)} className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-purple-600 transition-colors appearance-none">
+                <label htmlFor="onboarding-sex" className="text-slate-950 text-base font-bold mb-2 block">Sex</label>
+                <select id="onboarding-sex" value={form.sex} onChange={e => update('sex', e.target.value)} className={fieldStyle}>
                   <option value="">Select...</option>
                   <option value="male">Male</option>
                   <option value="female">Female</option>
@@ -694,21 +703,21 @@ export default function OnboardingPage() {
               </div>
 
               <div>
-                <label className="text-slate-300 text-sm font-medium mb-2 block">Phone number</label>
-                <input type="tel" value={form.phone} onChange={e => update('phone', e.target.value)} placeholder="(555) 123-4567" className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-purple-600 transition-colors placeholder-slate-500" />
-                <p className="text-slate-500 text-xs mt-1">Used for account recovery and optional reminders</p>
+                <label htmlFor="onboarding-phone" className="text-slate-950 text-base font-bold mb-2 block">Phone number</label>
+                <input id="onboarding-phone" type="tel" value={form.phone} onChange={e => update('phone', e.target.value)} placeholder="(555) 123-4567" className={fieldStyle} />
+                <p className="text-slate-600 text-sm mt-1">Used for account recovery and optional reminders</p>
               </div>
 
               {form.userType === 'athlete' && (
                 <>
                   <div>
-                    <label className="text-slate-300 text-sm font-medium mb-2 block">School</label>
-                    <input type="text" value={form.school} onChange={e => update('school', e.target.value)} placeholder="School name" className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-purple-600 transition-colors placeholder-slate-500" />
+                    <label htmlFor="onboarding-school" className="text-slate-950 text-base font-bold mb-2 block">School</label>
+                    <input id="onboarding-school" type="text" value={form.school} onChange={e => update('school', e.target.value)} placeholder="School name" className={fieldStyle} />
                   </div>
 
                   <div>
-                    <label className="text-slate-300 text-sm font-medium mb-2 block">Grade</label>
-                    <select value={form.grade} onChange={e => update('grade', e.target.value)} className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-purple-600 transition-colors appearance-none">
+                    <label htmlFor="onboarding-grade" className="text-slate-950 text-base font-bold mb-2 block">Grade</label>
+                    <select id="onboarding-grade" value={form.grade} onChange={e => update('grade', e.target.value)} className={fieldStyle}>
                       <option value="">Select...</option>
                       {['7th','8th','Freshman','Sophomore','Junior','Senior','College Freshman','College Sophomore','College Junior','College Senior'].map(g => (
                         <option key={g} value={g}>{g}</option>
@@ -719,15 +728,15 @@ export default function OnboardingPage() {
               )}
 
               {/* SMS & Email Consent */}
-              <div className="mt-2 bg-slate-700/50 border border-slate-600 rounded-lg p-4">
-                <label className="flex items-start gap-3 cursor-pointer">
+              <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <label className="flex min-h-11 items-start gap-3 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={form.smsEmailConsent}
                     onChange={e => setForm(prev => ({ ...prev, smsEmailConsent: e.target.checked }))}
-                    className="mt-1 h-4 w-4 rounded border-slate-500 bg-slate-600 text-purple-600 focus:ring-purple-500 focus:ring-offset-0 flex-shrink-0"
+                    className={`mt-1 h-5 w-5 shrink-0 rounded border-slate-300 accent-purple-600 ${athleteFocusStyle}`}
                   />
-                  <span className="text-xs text-slate-400 leading-relaxed">
+                  <span className="text-sm text-slate-700 leading-relaxed">
                     I agree to receive text (SMS) and email messages from Fuel Different, including nutrition reminders, check-in nudges, and program updates. Message frequency varies. Message & data rates may apply. Reply STOP to unsubscribe at any time.
                   </span>
                 </label>
@@ -737,12 +746,12 @@ export default function OnboardingPage() {
 
           {/* Step: Sport & team (athletes only) */}
           {currentStepName === 'Sport & team' && (
-            <div className="flex flex-col gap-4">
-              <h2 className="text-2xl font-bold text-white mb-2">Sport & team</h2>
+            <div className="flex min-w-0 flex-col gap-5">
+              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 mb-1 sm:text-3xl">Sport & team</h2>
               
               <div>
-                <label className="text-slate-300 text-sm font-medium mb-2 block">Sport</label>
-                <select value={form.sport} onChange={e => update('sport', e.target.value)} className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-purple-600 transition-colors appearance-none">
+                <label htmlFor="onboarding-sport" className="text-slate-950 text-base font-bold mb-2 block">Sport</label>
+                <select id="onboarding-sport" value={form.sport} onChange={e => update('sport', e.target.value)} className={fieldStyle}>
                   <option value="">Select sport...</option>
                   <option value="baseball">Baseball</option>
                   <option value="basketball">Basketball</option>
@@ -762,13 +771,13 @@ export default function OnboardingPage() {
               </div>
 
               <div>
-                <label className="text-slate-300 text-sm font-medium mb-2 block">Position</label>
-                <input type="text" value={form.position} onChange={e => update('position', e.target.value)} placeholder="e.g. Quarterback, Forward..." className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-purple-600 transition-colors placeholder-slate-500" />
+                <label htmlFor="onboarding-position" className="text-slate-950 text-base font-bold mb-2 block">Position</label>
+                <input id="onboarding-position" type="text" value={form.position} onChange={e => update('position', e.target.value)} placeholder="e.g. Quarterback, Forward..." className={fieldStyle} />
               </div>
 
               <div>
-                <label className="text-slate-300 text-sm font-medium mb-2 block">Team level</label>
-                <select value={form.teamLevel} onChange={e => update('teamLevel', e.target.value)} className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-purple-600 transition-colors appearance-none">
+                <label htmlFor="onboarding-teamLevel" className="text-slate-950 text-base font-bold mb-2 block">Team level</label>
+                <select id="onboarding-teamLevel" value={form.teamLevel} onChange={e => update('teamLevel', e.target.value)} className={fieldStyle}>
                   <option value="">Select...</option>
                   <option value="youth">Youth</option>
                   <option value="middle_school">Middle School</option>
@@ -779,8 +788,8 @@ export default function OnboardingPage() {
               </div>
 
               <div>
-                <label className="text-slate-300 text-sm font-medium mb-2 block">Season phase</label>
-                <select value={form.seasonPhase} onChange={e => update('seasonPhase', e.target.value)} className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-purple-600 transition-colors appearance-none">
+                <label htmlFor="onboarding-seasonPhase" className="text-slate-950 text-base font-bold mb-2 block">Season phase</label>
+                <select id="onboarding-seasonPhase" value={form.seasonPhase} onChange={e => update('seasonPhase', e.target.value)} className={fieldStyle}>
                   <option value="">Select...</option>
                   <option value="offseason">Offseason</option>
                   <option value="preseason">Preseason</option>
@@ -791,35 +800,35 @@ export default function OnboardingPage() {
               </div>
 
               {/* Team Invite Code */}
-              <div className="mt-2 pt-4 border-t border-slate-700">
-                <label className="text-slate-300 text-sm font-medium mb-1 block">Team invite code <span className="text-slate-500">(optional)</span></label>
-                <p className="text-slate-500 text-xs mb-2">If your coach gave you a team code, enter it here to join their team.</p>
-                <div className="flex gap-2">
-                  <input
+              <div className="mt-2 pt-5 border-t border-slate-200">
+                <label htmlFor="onboarding-inviteCode" className="text-slate-950 text-base font-bold mb-1 block">Team invite code <span className="text-slate-600">(optional)</span></label>
+                <p className="text-slate-600 text-sm mb-2">If your coach gave you a team code, enter it here to join their team.</p>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input id="onboarding-inviteCode"
                     type="text"
                     value={form.inviteCode}
                     onChange={e => update('inviteCode', e.target.value.toUpperCase())}
                     placeholder="e.g. TEAM-ABC123"
                     maxLength={20}
-                    className="flex-1 bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-purple-600 transition-colors placeholder-slate-500 uppercase tracking-wider font-mono"
+                    className={`${fieldStyle} flex-1 uppercase tracking-wider font-mono`}
                   />
-                  <button
+                  <Button
                     type="button"
                     onClick={lookupTeam}
                     disabled={!form.inviteCode.trim()}
-                    className="px-4 py-3 bg-purple-600 hover:bg-purple-700 disabled:bg-slate-700 disabled:text-slate-500 text-white text-sm font-medium rounded-lg transition-colors"
+                    variant="secondary" className="shrink-0"
                   >
                     Verify
-                  </button>
+                  </Button>
                 </div>
                 {teamLookup && (
-                  <div className="mt-2 flex items-center gap-2 bg-green-500/10 border border-green-500/30 text-green-400 text-sm px-3 py-2 rounded-lg">
+                  <div role="status" className="mt-2 flex items-center gap-2 bg-green-50 border border-green-200 text-green-800 text-sm px-3 py-2 rounded-lg">
                     <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
                     <span>Joining <strong>{teamLookup.name}</strong>{teamLookup.sport ? ` — ${teamLookup.sport.replace(/_/g, ' ')}` : ''}</span>
                   </div>
                 )}
                 {teamLookupError && (
-                  <div className="mt-2 text-red-400 text-sm px-1">
+                  <div role="alert" className="mt-2 text-red-800 text-sm leading-relaxed px-1">
                     {teamLookupError}
                   </div>
                 )}
@@ -829,85 +838,85 @@ export default function OnboardingPage() {
 
           {/* Step: Body stats */}
           {currentStepName === 'Body stats' && (
-            <div className="flex flex-col gap-4">
-              <h2 className="text-2xl font-bold text-white mb-2">Body stats</h2>
-              <p className="text-slate-400 text-sm">Used to calculate your personal fueling targets.</p>
+            <div className="flex min-w-0 flex-col gap-5">
+              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 mb-1 sm:text-3xl">Body stats</h2>
+              <p className="text-slate-700 text-sm">Used to calculate your personal fueling targets.</p>
 
               {/* InBody scan upload — optional */}
-              <div className="bg-slate-800/60 border border-slate-700 rounded-xl p-4">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
                 <div className="flex items-start gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-lg bg-purple-600/20 flex items-center justify-center text-lg flex-shrink-0">📊</div>
+                  <div className="w-10 h-10 rounded-xl bg-purple-600/10 flex items-center justify-center text-lg flex-shrink-0">📊</div>
                   <div>
-                    <p className="text-white font-medium text-sm">Have an InBody scan?</p>
-                    <p className="text-slate-400 text-xs mt-0.5">Upload a photo of your InBody printout for the most accurate macro targets. This is optional — you can skip and enter your stats manually.</p>
-                    <p className="text-slate-500 text-[10px] mt-1.5 leading-snug">By uploading your InBody scan, you consent to Fuel Different collecting, processing, and securely storing your body composition data to provide personalized nutrition recommendations. This data is shared only with your assigned coach and is never sold to third parties. You may request deletion at any time. <a href="/privacy" target="_blank" className="text-purple-400 underline">Privacy Policy</a></p>
+                    <p className="text-slate-950 font-extrabold text-lg">Have an InBody scan?</p>
+                    <p className="text-slate-700 text-sm leading-relaxed mt-1">Upload a photo of your InBody printout for the most accurate macro targets. This is optional — you can skip and enter your stats manually.</p>
+                    <p className="text-slate-700 text-sm mt-3 leading-relaxed">By uploading your InBody scan, you consent to Fuel Different collecting, processing, and securely storing your body composition data to provide personalized nutrition recommendations. This data is shared only with your assigned coach and is never sold to third parties. You may request deletion at any time. <a href="/privacy" target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center rounded text-purple-600 font-semibold underline underline-offset-4 ${athleteFocusStyle}`}>Privacy Policy</a></p>
                   </div>
                 </div>
 
                 {!inbodyScanPreview && !inbodyData && (
-                  <div className="flex gap-2">
-                    <label className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-slate-700/50 hover:bg-slate-700 border border-dashed border-slate-600 hover:border-purple-500/50 rounded-lg cursor-pointer transition-all">
-                      <svg className="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                      <span className="text-sm text-slate-300 font-medium">Take Photo</span>
-                      <input type="file" accept="image/*" capture="environment" onChange={handleInBodyUpload} className="hidden" />
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <label className="relative flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white px-3 py-3 transition-colors hover:border-purple-600 hover:bg-purple-600/5 focus-within:ring-2 focus-within:ring-purple-600 focus-within:ring-offset-2 focus-within:ring-offset-white">
+                      <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                      <span className="text-sm text-slate-800 font-medium">Take Photo</span>
+                      <input type="file" accept="image/*" capture="environment" onChange={handleInBodyUpload} className="sr-only" />
                     </label>
-                    <label className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-slate-700/50 hover:bg-slate-700 border border-dashed border-slate-600 hover:border-purple-500/50 rounded-lg cursor-pointer transition-all">
-                      <svg className="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                      <span className="text-sm text-slate-300 font-medium">Photo Library</span>
-                      <input type="file" accept="image/*" onChange={handleInBodyUpload} className="hidden" />
+                    <label className="relative flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white px-3 py-3 transition-colors hover:border-purple-600 hover:bg-purple-600/5 focus-within:ring-2 focus-within:ring-purple-600 focus-within:ring-offset-2 focus-within:ring-offset-white">
+                      <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                      <span className="text-sm text-slate-800 font-medium">Photo Library</span>
+                      <input type="file" accept="image/*" onChange={handleInBodyUpload} className="sr-only" />
                     </label>
                   </div>
                 )}
 
                 {inbodyScanning && (
-                  <div className="flex items-center justify-center gap-2 py-3 text-purple-400">
-                    <div className="animate-spin h-4 w-4 border-2 border-purple-400 border-t-transparent rounded-full"></div>
+                  <div role="status" className="flex items-center justify-center gap-2 py-3 text-purple-600">
+                    <div className="animate-spin h-4 w-4 shrink-0 border-2 border-purple-600 border-t-transparent rounded-full motion-reduce:animate-none"></div>
                     <span className="text-sm">Reading your InBody scan...</span>
                   </div>
                 )}
 
                 {inbodyScanError && (
-                  <div className="mt-2 bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-3 py-2 rounded-lg">
+                  <div role="alert" className="mt-2 bg-red-50 border border-red-200 text-red-800 text-sm px-3 py-2 rounded-lg">
                     {inbodyScanError}
                   </div>
                 )}
 
                 {inbodyData && !inbodyScanning && (
                   <div className="mt-2">
-                    <div className="flex items-center gap-2 bg-green-500/10 border border-green-500/30 text-green-400 text-sm px-3 py-2 rounded-lg mb-3">
+                    <div role="status" className="flex items-center gap-2 bg-green-50 border border-green-200 text-green-800 text-sm px-3 py-2 rounded-lg mb-3">
                       <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
                       <span>InBody data extracted successfully!</span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 text-sm">
+                    <div className="grid grid-cols-1 gap-3 text-sm min-[400px]:grid-cols-2">
                       {inbodyData.weight_lbs && (
-                        <div className="bg-slate-700/50 rounded-lg px-3 py-2">
-                          <div className="text-slate-500 text-xs">Weight</div>
-                          <div className="text-white font-medium">{Math.round(inbodyData.weight_lbs)} lbs</div>
+                        <div className="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3">
+                          <div className="text-slate-600 text-xs">Weight</div>
+                          <div className="text-purple-600 text-2xl font-black tracking-tight">{Math.round(inbodyData.weight_lbs)} lbs</div>
                         </div>
                       )}
                       {inbodyData.percent_body_fat && (
-                        <div className="bg-slate-700/50 rounded-lg px-3 py-2">
-                          <div className="text-slate-500 text-xs">Body Fat</div>
-                          <div className="text-white font-medium">{inbodyData.percent_body_fat}%</div>
+                        <div className="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3">
+                          <div className="text-slate-600 text-xs">Body Fat</div>
+                          <div className="text-purple-600 text-2xl font-black tracking-tight">{inbodyData.percent_body_fat}%</div>
                         </div>
                       )}
                       {inbodyData.skeletal_muscle_mass_lbs && (
-                        <div className="bg-slate-700/50 rounded-lg px-3 py-2">
-                          <div className="text-slate-500 text-xs">Skeletal Muscle</div>
-                          <div className="text-white font-medium">{Math.round(inbodyData.skeletal_muscle_mass_lbs * 10) / 10} lbs</div>
+                        <div className="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3">
+                          <div className="text-slate-600 text-xs">Skeletal Muscle</div>
+                          <div className="text-purple-600 text-2xl font-black tracking-tight">{Math.round(inbodyData.skeletal_muscle_mass_lbs * 10) / 10} lbs</div>
                         </div>
                       )}
                       {inbodyData.fat_free_mass_lbs && (
-                        <div className="bg-slate-700/50 rounded-lg px-3 py-2">
-                          <div className="text-slate-500 text-xs">Fat-Free Mass</div>
-                          <div className="text-white font-medium">{Math.round(inbodyData.fat_free_mass_lbs * 10) / 10} lbs</div>
+                        <div className="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-3">
+                          <div className="text-slate-600 text-xs">Fat-Free Mass</div>
+                          <div className="text-purple-600 text-2xl font-black tracking-tight">{Math.round(inbodyData.fat_free_mass_lbs * 10) / 10} lbs</div>
                         </div>
                       )}
                     </div>
                     <button
                       type="button"
                       onClick={() => { setInbodyData(null); setInbodyScanFile(null); setInbodyScanPreview(null); setInbodyScanError(null) }}
-                      className="mt-2 text-xs text-slate-500 hover:text-slate-400 transition-colors"
+                      className={`mt-3 min-h-11 rounded-xl px-2 py-2 text-sm font-bold text-purple-600 underline underline-offset-4 hover:bg-purple-600/10 ${athleteFocusStyle}`}
                     >
                       Remove scan &amp; enter manually
                     </button>
@@ -916,33 +925,35 @@ export default function OnboardingPage() {
               </div>
 
               {/* Manual entry fields — always shown */}
-              <div>
-                <label className="text-slate-300 text-sm font-medium mb-2 block">Height</label>
-                <div className="flex gap-3">
+              <fieldset className="min-w-0">
+                <legend className="mb-2 text-base font-bold text-slate-950">Height</legend>
+                <div className="grid grid-cols-2 gap-3">
                   <div className="flex-1">
-                    <input type="number" value={form.heightFt} onChange={e => update('heightFt', e.target.value)} placeholder="Ft" className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-purple-600 transition-colors placeholder-slate-500" />
+                    <label htmlFor="onboarding-heightFt" className="mb-2 block text-sm font-semibold text-slate-700">Feet</label>
+                    <input id="onboarding-heightFt" type="number" value={form.heightFt} onChange={e => update('heightFt', e.target.value)} placeholder="Ft" className={fieldStyle} />
                   </div>
                   <div className="flex-1">
-                    <input type="number" value={form.heightIn} onChange={e => update('heightIn', e.target.value)} placeholder="In" className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-purple-600 transition-colors placeholder-slate-500" />
+                    <label htmlFor="onboarding-heightIn" className="mb-2 block text-sm font-semibold text-slate-700">Inches</label>
+                    <input id="onboarding-heightIn" type="number" value={form.heightIn} onChange={e => update('heightIn', e.target.value)} placeholder="In" className={fieldStyle} />
                   </div>
                 </div>
-              </div>
+              </fieldset>
 
               <div>
-                <label className="text-slate-300 text-sm font-medium mb-2 block">Current weight (lbs){inbodyData?.weight_lbs ? ' — auto-filled from InBody' : ''}</label>
-                <input type="number" value={form.weightLbs} onChange={e => update('weightLbs', e.target.value)} placeholder="185" className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-purple-600 transition-colors placeholder-slate-500" />
+                <label htmlFor="onboarding-weightLbs" className="text-slate-950 text-base font-bold mb-2 block">Current weight (lbs){inbodyData?.weight_lbs ? ' — auto-filled from InBody' : ''}</label>
+                <input id="onboarding-weightLbs" type="number" value={form.weightLbs} onChange={e => update('weightLbs', e.target.value)} placeholder="185" className={fieldStyle} />
               </div>
             </div>
           )}
 
           {/* Step: Goals */}
           {currentStepName === 'Goals' && (
-            <div className="flex flex-col gap-4">
-              <h2 className="text-2xl font-bold text-white mb-2">Your goal</h2>
+            <div className="flex min-w-0 flex-col gap-5">
+              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 mb-1 sm:text-3xl">Your goal</h2>
               
               <div>
-                <label className="text-slate-300 text-sm font-medium mb-3 block">Primary goal</label>
-                <div className="flex flex-col gap-2">
+                <p id="onboarding-primary-goal" className="text-slate-950 text-base font-bold mb-3 block">Primary goal</p>
+                <div role="group" aria-labelledby="onboarding-primary-goal" className="flex flex-col gap-2">
                   {form.userType === 'athlete' ? (
                     // Athlete goals
                     [
@@ -956,14 +967,15 @@ export default function OnboardingPage() {
                         key={g.value}
                         type="button"
                         onClick={() => update('goalPhase', g.value)}
-                        className={`w-full text-left px-4 py-3 rounded-lg border transition-colors ${
+                        aria-pressed={form.goalPhase === g.value}
+                        className={`${choiceStyle} w-full px-4 py-3 ${
                           form.goalPhase === g.value
-                            ? 'border-purple-600 bg-purple-600/10 text-white'
-                            : 'border-slate-600 bg-slate-700 text-slate-300 hover:border-slate-500'
+                            ? 'border-purple-600 bg-purple-600/10 text-purple-600'
+                            : 'border-slate-300 bg-white text-slate-950 hover:border-purple-600 hover:bg-slate-50'
                         }`}
                       >
-                        <div className="font-medium">{g.label}</div>
-                        <div className="text-sm text-slate-500">{g.desc}</div>
+                        <div className="font-bold">{g.label}</div>
+                        <div className="text-sm text-slate-600">{g.desc}</div>
                       </button>
                     ))
                   ) : (
@@ -978,14 +990,15 @@ export default function OnboardingPage() {
                         key={g.value}
                         type="button"
                         onClick={() => update('goalPhase', g.value)}
-                        className={`w-full text-left px-4 py-3 rounded-lg border transition-colors ${
+                        aria-pressed={form.goalPhase === g.value}
+                        className={`${choiceStyle} w-full px-4 py-3 ${
                           form.goalPhase === g.value
-                            ? 'border-purple-600 bg-purple-600/10 text-white'
-                            : 'border-slate-600 bg-slate-700 text-slate-300 hover:border-slate-500'
+                            ? 'border-purple-600 bg-purple-600/10 text-purple-600'
+                            : 'border-slate-300 bg-white text-slate-950 hover:border-purple-600 hover:bg-slate-50'
                         }`}
                       >
-                        <div className="font-medium">{g.label}</div>
-                        <div className="text-sm text-slate-500">{g.desc}</div>
+                        <div className="font-bold">{g.label}</div>
+                        <div className="text-sm text-slate-600">{g.desc}</div>
                       </button>
                     ))
                   )}
@@ -994,80 +1007,86 @@ export default function OnboardingPage() {
 
               {form.userType === 'member' && (
                 <div>
-                  <label className="text-slate-300 text-sm font-medium mb-2 block">Goal weight (lbs) <span className="text-slate-500">(optional)</span></label>
-                  <input type="number" value={form.goalWeight} onChange={e => update('goalWeight', e.target.value)} placeholder="e.g. 165" className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-purple-600 transition-colors placeholder-slate-500" />
-                  <p className="text-slate-500 text-xs mt-1">We'll track your progress toward this weight in your Body Comp tab.</p>
+                  <label htmlFor="onboarding-goalWeight" className="text-slate-950 text-base font-bold mb-2 block">Goal weight (lbs) <span className="text-slate-600">(optional)</span></label>
+                  <input id="onboarding-goalWeight" type="number" value={form.goalWeight} onChange={e => update('goalWeight', e.target.value)} placeholder="e.g. 165" className={fieldStyle} />
+                  <p className="text-slate-600 text-sm mt-1">We'll track your progress toward this weight in your Body Comp tab.</p>
                 </div>
               )}
 
               {/* Cycle Tracking Opt-in — Female users only */}
               {form.sex === 'female' && (
-                <div className="bg-purple-500/5 border border-purple-500/20 rounded-xl p-4 space-y-3">
+                <div className="rounded-xl border border-purple-600/20 bg-purple-600/5 p-4 space-y-4">
                   <div className="flex items-start gap-3">
                     <button
                       type="button"
                       onClick={() => update('cycleTrackingEnabled', !form.cycleTrackingEnabled)}
-                      className={`mt-0.5 w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors ${
+                      role="switch"
+                      aria-checked={form.cycleTrackingEnabled}
+                      aria-labelledby="onboarding-cycleTrackingEnabled-label"
+                      className={`${athleteFocusStyle} min-h-11 w-11 rounded-xl border-2 flex items-center justify-center shrink-0 transition-colors ${
                         form.cycleTrackingEnabled
-                          ? 'bg-purple-600 border-purple-600'
-                          : 'border-slate-500 bg-slate-700'
+                          ? 'bg-[#AAFF00] border-slate-950'
+                          : 'border-slate-300 bg-white'
                       }`}
                     >
                       {form.cycleTrackingEnabled && (
-                        <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                        <svg className="w-5 h-5 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                         </svg>
                       )}
                     </button>
                     <div>
-                      <p className="text-white text-sm font-medium">Enable cycle-based nutrition tracking</p>
-                      <p className="text-slate-400 text-xs mt-1 leading-relaxed">
-                        Your menstrual cycle affects your metabolism, energy, and macro needs. We can optimize your nutrition recommendations based on your cycle phase. <span className="text-purple-400">This data is private and only visible to you unless you choose to share it.</span>
+                      <p id="onboarding-cycleTrackingEnabled-label" className="text-slate-950 text-base font-bold">Enable cycle-based nutrition tracking</p>
+                      <p className="text-slate-700 text-sm mt-1 leading-relaxed">
+                        Your menstrual cycle affects your metabolism, energy, and macro needs. We can optimize your nutrition recommendations based on your cycle phase. <span className="text-purple-600">This data is private and only visible to you unless you choose to share it.</span>
                       </p>
                     </div>
                   </div>
                   {form.cycleTrackingEnabled && (
-                    <div className="space-y-3 pt-2 border-t border-purple-500/20">
+                    <div className="space-y-3 pt-2 border-t border-purple-600/20">
                       <div>
-                        <label className="text-slate-300 text-xs font-medium mb-1 block">When did your last period start?</label>
-                        <input
+                        <label htmlFor="onboarding-lastPeriodStart" className="text-slate-950 text-sm font-bold mb-1 block">When did your last period start?</label>
+                        <input id="onboarding-lastPeriodStart"
                           type="date"
                           value={form.lastPeriodStart}
                           onChange={e => update('lastPeriodStart', e.target.value)}
-                          className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-purple-600 transition-colors"
+                          className={fieldStyle}
                         />
                       </div>
                       <div>
-                        <label className="text-slate-300 text-xs font-medium mb-1 block">Average cycle length (days)</label>
-                        <input
+                        <label htmlFor="onboarding-avgCycleLength" className="text-slate-950 text-sm font-bold mb-1 block">Average cycle length (days)</label>
+                        <input id="onboarding-avgCycleLength"
                           type="number"
                           value={form.avgCycleLength}
                           onChange={e => update('avgCycleLength', e.target.value)}
                           placeholder="28"
                           min="21"
                           max="40"
-                          className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-purple-600 transition-colors placeholder-slate-500"
+                          className={fieldStyle}
                         />
-                        <p className="text-slate-500 text-xs mt-1">Most cycles are 24-35 days. Default is 28.</p>
+                        <p className="text-slate-600 text-sm mt-1">Most cycles are 24-35 days. Default is 28.</p>
                       </div>
                       <div className="flex items-start gap-3">
                         <button
                           type="button"
                           onClick={() => update('cycleShareWithCoach', !form.cycleShareWithCoach)}
-                          className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-colors ${
+                          role="switch"
+                          aria-checked={form.cycleShareWithCoach}
+                          aria-labelledby="onboarding-cycleShareWithCoach-label"
+                          className={`${athleteFocusStyle} min-h-11 w-11 rounded-xl border-2 flex items-center justify-center shrink-0 transition-colors ${
                             form.cycleShareWithCoach
-                              ? 'bg-purple-600 border-purple-600'
-                              : 'border-slate-500 bg-slate-700'
+                              ? 'bg-[#AAFF00] border-slate-950'
+                              : 'border-slate-300 bg-white'
                           }`}
                         >
                           {form.cycleShareWithCoach && (
-                            <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                            <svg className="w-5 h-5 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                             </svg>
                           )}
                         </button>
-                        <p className="text-slate-400 text-xs leading-relaxed">
-                          Share cycle phase with my coach <span className="text-slate-500">(optional — helps them understand energy fluctuations)</span>
+                        <p id="onboarding-cycleShareWithCoach-label" className="text-slate-700 text-sm leading-relaxed">
+                          Share cycle phase with my coach <span className="text-slate-600">(optional — helps them understand energy fluctuations)</span>
                         </p>
                       </div>
                     </div>
@@ -1076,27 +1095,27 @@ export default function OnboardingPage() {
               )}
 
               <div>
-                <label className="text-slate-300 text-sm font-medium mb-2 block">Allergies <span className="text-slate-500">(comma separated)</span></label>
-                <input type="text" value={form.allergies} onChange={e => update('allergies', e.target.value)} placeholder="e.g. peanuts, shellfish" className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-purple-600 transition-colors placeholder-slate-500" />
+                <label htmlFor="onboarding-allergies" className="text-slate-950 text-base font-bold mb-2 block">Allergies <span className="text-slate-600">(comma separated)</span></label>
+                <input id="onboarding-allergies" type="text" value={form.allergies} onChange={e => update('allergies', e.target.value)} placeholder="e.g. peanuts, shellfish" className={fieldStyle} />
               </div>
 
               <div>
-                <label className="text-slate-300 text-sm font-medium mb-2 block">Dietary restrictions <span className="text-slate-500">(comma separated)</span></label>
-                <input type="text" value={form.dietaryRestrictions} onChange={e => update('dietaryRestrictions', e.target.value)} placeholder="e.g. vegetarian, gluten-free" className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-purple-600 transition-colors placeholder-slate-500" />
+                <label htmlFor="onboarding-dietaryRestrictions" className="text-slate-950 text-base font-bold mb-2 block">Dietary restrictions <span className="text-slate-600">(comma separated)</span></label>
+                <input id="onboarding-dietaryRestrictions" type="text" value={form.dietaryRestrictions} onChange={e => update('dietaryRestrictions', e.target.value)} placeholder="e.g. vegetarian, gluten-free" className={fieldStyle} />
               </div>
             </div>
           )}
 
           {/* Step: Training */}
           {currentStepName === 'Training' && (
-            <div className="flex flex-col gap-4">
-              <h2 className="text-2xl font-bold text-white mb-2">Training</h2>
+            <div className="flex min-w-0 flex-col gap-5">
+              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 mb-1 sm:text-3xl">Training</h2>
 
               {form.userType === 'member' && (
                 <>
                   <div>
-                    <label className="text-slate-300 text-sm font-medium mb-3 block">Activity level</label>
-                    <div className="flex flex-col gap-2">
+                    <p id="onboarding-activity-level" className="text-slate-950 text-base font-bold mb-3 block">Activity level</p>
+                    <div role="group" aria-labelledby="onboarding-activity-level" className="flex flex-col gap-2">
                       {[
                         { value: 'sedentary', label: 'Sedentary', desc: 'Desk job, little to no exercise' },
                         { value: 'lightly_active', label: 'Lightly active', desc: 'Light exercise 1-3 days/week' },
@@ -1108,22 +1127,23 @@ export default function OnboardingPage() {
                           key={a.value}
                           type="button"
                           onClick={() => update('activityLevel', a.value)}
-                          className={`w-full text-left px-4 py-3 rounded-lg border transition-colors ${
+                          aria-pressed={form.activityLevel === a.value}
+                          className={`${choiceStyle} w-full px-4 py-3 ${
                             form.activityLevel === a.value
-                              ? 'border-purple-600 bg-purple-600/10 text-white'
-                              : 'border-slate-600 bg-slate-700 text-slate-300 hover:border-slate-500'
+                              ? 'border-purple-600 bg-purple-600/10 text-purple-600'
+                              : 'border-slate-300 bg-white text-slate-950 hover:border-purple-600 hover:bg-slate-50'
                           }`}
                         >
-                          <div className="font-medium">{a.label}</div>
-                          <div className="text-sm text-slate-500">{a.desc}</div>
+                          <div className="font-bold">{a.label}</div>
+                          <div className="text-sm text-slate-600">{a.desc}</div>
                         </button>
                       ))}
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-slate-300 text-sm font-medium mb-3 block">Training style <span className="text-slate-500 font-normal">(select all that apply)</span></label>
-                    <div className="flex flex-col gap-2">
+                    <p id="onboarding-training-style" className="text-slate-950 text-base font-bold mb-3 block">Training style <span className="text-slate-600 font-normal">(select all that apply)</span></p>
+                    <div role="group" aria-labelledby="onboarding-training-style" className="flex flex-col gap-2">
                       {[
                         { value: 'strength', label: 'Strength Training', desc: 'Weightlifting, powerlifting, bodybuilding' },
                         { value: 'crossfit', label: 'High Intensity Interval Training (HIIT)', desc: 'CrossFit, bootcamps, functional fitness' },
@@ -1136,14 +1156,15 @@ export default function OnboardingPage() {
                           key={t.value}
                           type="button"
                           onClick={() => toggleTrainingStyle(t.value)}
-                          className={`w-full text-left px-4 py-3 rounded-lg border transition-colors ${
+                          aria-pressed={(form.trainingStyle as unknown as string[]).includes(t.value)}
+                          className={`${choiceStyle} w-full px-4 py-3 ${
                             (form.trainingStyle as unknown as string[]).includes(t.value)
-                              ? 'border-purple-600 bg-purple-600/10 text-white'
-                              : 'border-slate-600 bg-slate-700 text-slate-300 hover:border-slate-500'
+                              ? 'border-purple-600 bg-purple-600/10 text-purple-600'
+                              : 'border-slate-300 bg-white text-slate-950 hover:border-purple-600 hover:bg-slate-50'
                           }`}
                         >
-                          <div className="font-medium">{t.label}</div>
-                          <div className="text-sm text-slate-500">{t.desc}</div>
+                          <div className="font-bold">{t.label}</div>
+                          <div className="text-sm text-slate-600">{t.desc}</div>
                         </button>
                       ))}
                     </div>
@@ -1152,18 +1173,19 @@ export default function OnboardingPage() {
               )}
 
               <div>
-                <label className="text-slate-300 text-sm font-medium mb-3 block">Training frequency</label>
-                <p className="text-slate-400 text-sm mb-3">How many days per week do you train?</p>
-                <div className="grid grid-cols-4 gap-2">
+                <p id="onboarding-training-frequency" className="text-slate-950 text-base font-bold mb-3 block">Training frequency</p>
+                <p className="text-slate-700 text-sm mb-3">How many days per week do you train?</p>
+                <div role="group" aria-labelledby="onboarding-training-frequency" className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                   {(form.userType === 'member' ? ['1', '2', '3', '4', '5', '6', '7'] : ['3', '4', '5', '6', '7']).map(days => (
                     <button
                       key={days}
                       type="button"
                       onClick={() => update('trainingSchedule', days)}
-                      className={`py-3 rounded-lg border font-medium transition-colors ${
+                      aria-pressed={form.trainingSchedule === days}
+                      className={`${athleteFocusStyle} min-h-11 py-3 rounded-xl border text-xl font-black transition-colors ${
                         form.trainingSchedule === days
-                          ? 'border-purple-600 bg-purple-600 text-white'
-                          : 'border-slate-600 bg-slate-700 text-slate-300 hover:border-slate-500'
+                          ? 'border-purple-600 bg-purple-600/10 text-purple-600'
+                          : 'border-slate-300 bg-white text-slate-950 hover:border-purple-600 hover:bg-slate-50'
                       }`}
                     >
                       {days}x
@@ -1176,13 +1198,13 @@ export default function OnboardingPage() {
 
           {/* Error message */}
           {error && (
-            <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-lg mt-4">
+            <div role="alert" className="bg-red-50 border border-red-200 text-red-800 text-sm px-4 py-3 rounded-lg mt-4">
               {error}
             </div>
           )}
 
           {/* Navigation buttons */}
-          <div className="flex gap-3 mt-8">
+          <div className="mt-8 flex flex-wrap gap-3 border-t border-slate-200 pt-5">
             {step > 0 && currentStepName !== 'User type' && (
               <Button
                 variant="secondary"
@@ -1196,7 +1218,7 @@ export default function OnboardingPage() {
               step < STEPS.length - 1 ? (
                 <Button
                   onClick={next}
-                  className="flex-1 bg-purple-600 hover:bg-purple-700"
+                  className="min-w-0 flex-1 basis-36"
                 >
                   Next
                 </Button>
@@ -1204,7 +1226,8 @@ export default function OnboardingPage() {
                 <Button
                   onClick={handleSubmit}
                   disabled={loading}
-                  className="flex-1 bg-purple-600 hover:bg-purple-700"
+                  aria-busy={loading}
+                  className="min-w-0 flex-1 basis-36"
                 >
                   {loading ? 'Completing...' : 'Complete Profile'}
                 </Button>

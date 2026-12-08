@@ -3,9 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/Button'
-import { Card, CardHeader, CardContent } from '@/components/ui/Card'
-import { Input, Select } from '@/components/ui/Input'
+import { Button, Card, CardHeader, CardContent, Input, Select, athletePageStyle, athleteFocusStyle } from '@/components/athlete-ui'
 
 interface Supplement {
   id: string
@@ -54,9 +52,9 @@ const SUPPLEMENT_CATEGORIES = [
 const THORNE_DISPENSARY = 'https://www.thorne.com/u/IronFlagAthlete'
 
 const PRIORITY_CONFIG: Record<string, { icon: string; label: string; bg: string; text: string; border: string }> = {
-  essential: { icon: '🔴', label: 'Essential', bg: 'bg-red-500/10', text: 'text-red-400', border: 'border-red-500/30' },
-  recommended: { icon: '🟣', label: 'Recommended', bg: 'bg-purple-500/10', text: 'text-purple-400', border: 'border-purple-500/30' },
-  optional: { icon: '⚪', label: 'Optional', bg: 'bg-slate-500/10', text: 'text-slate-400', border: 'border-slate-500/30' },
+  essential: { icon: '🔴', label: 'Essential', bg: 'bg-red-50', text: 'text-red-800', border: 'border-red-200' },
+  recommended: { icon: '🟣', label: 'Recommended', bg: 'bg-purple-600/10', text: 'text-purple-600', border: 'border-slate-200' },
+  optional: { icon: '⚪', label: 'Optional', bg: 'bg-slate-100', text: 'text-slate-700', border: 'border-slate-200' },
 }
 
 export default function SupplementsPage() {
@@ -292,17 +290,17 @@ export default function SupplementsPage() {
   }
 
   const statusStyles: any = {
-    pending: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
-    approved: 'bg-green-500/10 text-green-400 border-green-500/20',
-    denied: 'bg-red-500/10 text-red-400 border-red-500/20',
-    needs_info: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+    pending: 'bg-amber-50 text-amber-800 border-amber-200',
+    approved: 'bg-green-50 text-green-800 border-green-200',
+    denied: 'bg-red-50 text-red-800 border-red-200',
+    needs_info: 'bg-blue-50 text-blue-800 border-blue-200',
   }
 
   const riskStyles: any = {
-    low: 'text-green-400',
-    moderate: 'text-yellow-400',
-    high: 'text-red-400',
-    banned: 'text-red-500 font-bold',
+    low: 'text-green-800',
+    moderate: 'text-amber-800',
+    high: 'text-red-800',
+    banned: 'text-red-800 font-bold',
   }
 
   // Group recommendations by priority
@@ -311,62 +309,61 @@ export default function SupplementsPage() {
   const optionalRecs = recommendations.filter(r => r.priority === 'optional')
 
   return (
-    <main className="min-h-screen bg-slate-900 text-white">
+    <main className="min-h-screen min-w-0 bg-[#f6f7fa] text-slate-950 [overflow-wrap:anywhere]" style={athletePageStyle}>
       {/* Header */}
-      <div className="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800">
-        <div className="max-w-lg mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => router.push('/athlete/dashboard')}
-              className="text-slate-400 hover:text-white transition-colors text-xl"
-            >
-              ←
-            </button>
-            <div>
-              <h1 className="text-2xl font-bold">Supplements</h1>
-              <p className="text-xs text-slate-400">Coach recommendations & safety reviews</p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <header className="mx-auto max-w-4xl px-4 pb-6 pt-5 sm:px-6 sm:pt-8">
+        <button
+          onClick={() => router.push('/athlete/dashboard')}
+          className={`mb-5 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-purple-600 transition-colors hover:bg-purple-600/10 ${athleteFocusStyle}`}
+        >
+          <span aria-hidden="true">←</span> Dashboard
+        </button>
+        <p className="mb-2 text-sm font-extrabold uppercase tracking-widest text-purple-600">Fuel Different</p>
+        <h1 className="text-[32px] font-black leading-tight tracking-tight text-slate-950 sm:text-5xl">Supplements</h1>
+        <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-700">Coach recommendations & safety reviews</p>
+      </header>
 
       {/* Thorne Banner */}
-      <div className="max-w-lg mx-auto px-4 pt-4">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6">
         <a
           href={THORNE_DISPENSARY}
           target="_blank"
           rel="noopener noreferrer"
-          className="block w-full bg-gradient-to-r from-green-600/20 to-emerald-600/20 border border-green-500/30 rounded-xl p-4 hover:border-green-500/50 transition-all group"
+          className={`group block w-full rounded-2xl border border-green-200 bg-green-50 p-5 text-green-800 transition-colors hover:border-green-700 hover:bg-green-100 ${athleteFocusStyle}`}
         >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-green-400 font-semibold text-sm">Shop Thorne Supplements</p>
-              <p className="text-green-300/70 text-xs mt-0.5">10-15% off with our team dispensary link</p>
+          <div className="flex min-w-0 items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-base font-extrabold">Shop Thorne Supplements</p>
+              <p className="mt-1 text-sm leading-relaxed">10-15% off with our team dispensary link</p>
             </div>
-            <span className="text-green-400 text-lg group-hover:translate-x-1 transition-transform">→</span>
+            <span aria-hidden="true" className="shrink-0 text-2xl transition-transform group-hover:translate-x-1 motion-reduce:transform-none">→</span>
           </div>
         </a>
       </div>
 
       {/* Tabs */}
-      <div className="max-w-lg mx-auto px-4 pt-4">
-        <div className="flex bg-slate-800 border border-slate-700 rounded-lg p-1 mb-4">
+      <div className="mx-auto max-w-4xl px-4 pt-6 sm:px-6">
+        <div role="group" aria-label="Supplement views" className="mb-6 grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-1.5">
           <button
             onClick={() => setActiveTab('recommended')}
-            className={`flex-1 px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+            aria-pressed={activeTab === 'recommended'}
+            aria-controls="supplement-content"
+            className={`min-h-12 min-w-0 rounded-xl px-2 py-3 text-sm font-extrabold transition-colors sm:px-4 sm:text-base ${athleteFocusStyle} ${
               activeTab === 'recommended'
-                ? 'bg-purple-600 text-white'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-purple-600/10 text-purple-600 ring-1 ring-inset ring-purple-600'
+                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
             }`}
           >
             Coach Picks {recommendations.length > 0 && `(${recommendations.length})`}
           </button>
           <button
             onClick={() => setActiveTab('my_supplements')}
-            className={`flex-1 px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+            aria-pressed={activeTab === 'my_supplements'}
+            aria-controls="supplement-content"
+            className={`min-h-12 min-w-0 rounded-xl px-2 py-3 text-sm font-extrabold transition-colors sm:px-4 sm:text-base ${athleteFocusStyle} ${
               activeTab === 'my_supplements'
-                ? 'bg-purple-600 text-white'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-purple-600/10 text-purple-600 ring-1 ring-inset ring-purple-600'
+                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950'
             }`}
           >
             Safety Reviews {supplements.filter(s => s.status === 'pending').length > 0 && `(${supplements.filter(s => s.status === 'pending').length} pending)`}
@@ -375,25 +372,31 @@ export default function SupplementsPage() {
       </div>
 
       {/* Content */}
-      <div className="max-w-lg mx-auto px-4 pb-20">
+      <div id="supplement-content" className="mx-auto max-w-4xl px-4 pb-12 sm:px-6 sm:pb-16">
+        {loading && !showForm && (
+          <div role="status" className="mb-4 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-sm font-semibold text-slate-700">
+            <span aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-slate-200 border-t-purple-600 motion-reduce:animate-none" />
+            Loading supplements…
+          </div>
+        )}
 
         {/* ========== COACH RECOMMENDATIONS TAB ========== */}
         {activeTab === 'recommended' && (
           <div>
-            {recommendations.length === 0 ? (
+            {recommendations.length === 0 ? !loading && (
               <Card>
                 <CardContent>
-                  <div className="text-center py-12">
-                    <div className="text-5xl mb-4">💊</div>
-                    <p className="text-slate-400 font-medium">No supplement recommendations yet</p>
-                    <p className="text-slate-500 text-sm mt-2">
+                  <div className="mx-auto max-w-md py-8 text-center sm:py-12">
+                    <div aria-hidden="true" className="mb-4 text-5xl">💊</div>
+                    <h2 className="text-xl font-extrabold tracking-tight text-slate-950">No supplement recommendations yet</h2>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-700">
                       Your coach will add recommendations here when they have suggestions for you.
                     </p>
                     <a
                       href={THORNE_DISPENSARY}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-block mt-4 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium transition-colors"
+                      className={`mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#AAFF00] px-4 py-3 text-sm font-bold text-slate-950 transition-colors hover:bg-[#9aeb00] ${athleteFocusStyle}`}
                     >
                       Browse Thorne Dispensary →
                     </a>
@@ -411,41 +414,43 @@ export default function SupplementsPage() {
                   const config = PRIORITY_CONFIG[group.priority]
                   return (
                     <div key={group.priority}>
-                      <div className="flex items-center gap-2 mb-3">
-                        <span>{config.icon}</span>
-                        <h3 className={`text-sm font-semibold uppercase tracking-wider ${config.text}`}>
-                          {config.label}
-                        </h3>
-                        <span className="text-xs text-slate-600">({group.recs.length})</span>
+                      <div className="mb-3 flex flex-wrap items-center gap-3">
+                        <h2 className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-extrabold uppercase tracking-wider ${config.bg} ${config.text}`}>
+                          <span aria-hidden="true">{config.icon}</span> {config.label}
+                        </h2>
+                        <span className="text-2xl font-black tracking-tight text-slate-950">{group.recs.length}<span className="sr-only"> supplements</span></span>
                       </div>
-                      <div className="space-y-3">
+                      <div className="grid min-w-0 gap-4 md:grid-cols-2">
                         {group.recs.map(rec => (
                           <div
                             key={rec.id}
-                            className={`${config.bg} border ${config.border} rounded-xl p-4 transition-all`}
+                            className={`min-w-0 rounded-2xl border ${config.border} bg-white p-5 sm:p-6`}
                           >
-                            <div className="flex items-start justify-between gap-3 mb-2">
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2">
-                                  <h4 className="font-semibold text-white">{rec.supplement_name}</h4>
+                            <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                              <div className="min-w-0 flex-1 basis-36">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <h3 className="text-xl font-extrabold leading-tight tracking-tight text-slate-950">{rec.supplement_name}</h3>
                                   {rec.nsf_certified && (
-                                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-green-500/15 text-green-400 border border-green-500/30">
+                                    <span className="rounded-md border border-green-200 bg-green-50 px-2 py-1 text-xs font-bold text-green-800">
                                       NSF
                                     </span>
                                   )}
                                 </div>
                                 {rec.timing && (
-                                  <p className="text-xs text-slate-500 mt-0.5">⏰ {rec.timing}</p>
+                                  <p className="mt-2 text-sm leading-relaxed text-slate-700">⏰ {rec.timing}</p>
                                 )}
                               </div>
                               {/* Taking toggle */}
                               <button
                                 onClick={() => toggleTaking(rec)}
                                 disabled={togglingId === rec.id}
-                                className={`flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all active:scale-95 ${
+                                aria-pressed={rec.is_taking}
+                                aria-busy={togglingId === rec.id || undefined}
+                                aria-label={`${rec.supplement_name}: ${rec.is_taking ? 'Taking' : 'Not Taking'}`}
+                                className={`min-h-11 max-w-full shrink-0 rounded-xl border px-3 py-2 text-sm font-bold transition-colors disabled:cursor-wait disabled:opacity-60 ${athleteFocusStyle} ${
                                   rec.is_taking
-                                    ? 'bg-green-500/20 text-green-400 border border-green-500/30 hover:bg-green-500/30'
-                                    : 'bg-slate-700/50 text-slate-400 border border-slate-600 hover:text-white hover:border-slate-500'
+                                    ? 'border-green-200 bg-green-50 text-green-800 hover:bg-green-100'
+                                    : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100'
                                 }`}
                               >
                                 {togglingId === rec.id ? '...' : rec.is_taking ? '✅ Taking' : 'Not Taking'}
@@ -454,16 +459,16 @@ export default function SupplementsPage() {
 
                             {/* Description */}
                             {rec.supplement_description && (
-                              <p className="text-sm text-slate-400 leading-relaxed mb-2">
+                              <p className="mb-3 text-sm leading-relaxed text-slate-700">
                                 {rec.supplement_description}
                               </p>
                             )}
 
                             {/* Coach Note */}
                             {rec.coach_note && (
-                              <div className="bg-slate-800/50 rounded-lg p-3 mb-2">
-                                <p className="text-xs text-slate-500 font-medium mb-1">From {rec.coach_name}:</p>
-                                <p className="text-sm text-slate-300">{rec.coach_note}</p>
+                              <div className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                                <p className="mb-1 text-sm font-bold text-slate-950">From {rec.coach_name}:</p>
+                                <p className="text-sm leading-relaxed text-slate-700">{rec.coach_note}</p>
                               </div>
                             )}
 
@@ -473,7 +478,7 @@ export default function SupplementsPage() {
                                 href={rec.thorne_product_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 text-xs text-green-400 hover:text-green-300 font-medium transition-colors mt-1"
+                                className={`mt-1 inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-lg px-2 text-sm font-bold text-purple-600 underline decoration-purple-600/30 underline-offset-4 transition-colors hover:bg-purple-600/10 ${athleteFocusStyle}`}
                               >
                                 🛒 Order on Thorne →
                               </a>
@@ -493,35 +498,40 @@ export default function SupplementsPage() {
         {activeTab === 'my_supplements' && (
           <div>
             {/* Add Button */}
-            <div className="flex justify-end mb-4">
-              <button
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950">Your safety reviews</h2>
+              <Button
                 onClick={() => setShowForm(!showForm)}
-                className="bg-green-500 hover:bg-green-600 text-black font-semibold px-4 py-2 rounded-lg transition-colors text-sm"
+                aria-expanded={showForm}
+                aria-controls="supplement-review-form"
               >
                 + Request Review
-              </button>
+              </Button>
             </div>
 
             {/* Add Form */}
             {showForm && (
               <Card className="mb-6">
                 <CardHeader title="New Supplement Review" />
-                <CardContent>
-                  <div className="space-y-4 mb-4">
+                <CardContent className="min-w-0">
+                  <div id="supplement-review-form" className="mb-5 grid min-w-0 gap-5 sm:grid-cols-2">
                     <Input
                       label="Supplement Name"
+                      id="supplement-name"
                       value={form.name}
                       onChange={e => update('name', e.target.value)}
                       placeholder="e.g. Creatine Monohydrate"
                     />
                     <Input
                       label="Brand (optional)"
+                      id="supplement-brand"
                       value={form.brand}
                       onChange={e => update('brand', e.target.value)}
                       placeholder="e.g. Optimum Nutrition"
                     />
                     <Select
-                      label="Category"
+                      label="Category (optional)"
+                      id="supplement-category"
                       value={form.category}
                       onChange={e => update('category', e.target.value)}
                       options={SUPPLEMENT_CATEGORIES}
@@ -529,41 +539,41 @@ export default function SupplementsPage() {
                   </div>
 
                   {error && (
-                    <Card className="mb-4 bg-red-500/10 border-red-500/20">
+                    <Card className="mb-4 border-red-200 bg-red-50">
                       <CardContent>
-                        <p className="text-sm text-red-400">{error}</p>
+                        <p role="alert" className="text-sm font-semibold leading-relaxed text-red-800">{error}</p>
                       </CardContent>
                     </Card>
                   )}
 
                   {analysis && (
                     <Card className={`mb-4 ${
-                      analysis.riskLevel === 'low' ? 'bg-green-500/10 border-green-500/20' :
-                      analysis.riskLevel === 'moderate' ? 'bg-yellow-500/10 border-yellow-500/20' :
-                      'bg-red-500/10 border-red-500/20'
+                      analysis.riskLevel === 'low' ? 'bg-green-50 border-green-200' :
+                      analysis.riskLevel === 'moderate' ? 'bg-amber-50 border-amber-200' :
+                      'bg-red-50 border-red-200'
                     }`}>
                       <CardHeader
                         title="AI Safety Review"
                         action={
-                          <span className={`text-xs font-bold uppercase ${riskStyles[analysis.riskLevel]}`}>
+                          <span className={`text-sm font-extrabold uppercase ${riskStyles[analysis.riskLevel]}`}>
                             {analysis.riskLevel} risk
                           </span>
                         }
                       />
                       <CardContent>
-                        <p className="text-sm text-slate-300 leading-relaxed mb-3">
+                        <p className="mb-3 text-sm leading-relaxed text-slate-800">
                           {analysis.explanation}
                         </p>
                         {analysis.requiresParentApproval && (
-                          <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-3 mb-3">
-                            <p className="text-yellow-400 text-xs font-medium">
+                          <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                            <p className="text-sm font-bold leading-relaxed text-amber-800">
                               ⚠️ Parent/guardian approval required
                             </p>
                           </div>
                         )}
                         {analysis.bannedWarning && (
-                          <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3">
-                            <p className="text-red-400 text-xs font-medium">
+                          <div className="rounded-xl border border-red-200 bg-red-50 p-3">
+                            <p className="text-sm font-bold leading-relaxed text-red-800">
                               🚫 {analysis.bannedWarning}
                             </p>
                           </div>
@@ -572,13 +582,12 @@ export default function SupplementsPage() {
                     </Card>
                   )}
 
-                  <div className="flex gap-3">
+                  <div className="flex flex-col gap-3 sm:flex-row">
                     {!analysis ? (
                       <Button
                         onClick={analyzeSupplements}
                         isLoading={analyzing}
                         disabled={analyzing || !form.name}
-                        variant="secondary"
                         size="lg"
                       >
                         {analyzing ? 'Analyzing...' : 'AI Safety Check'}
@@ -589,7 +598,6 @@ export default function SupplementsPage() {
                         isLoading={loading}
                         disabled={loading || analysis.riskLevel === 'banned'}
                         size="lg"
-                        className="bg-green-500 hover:bg-green-600"
                       >
                         {loading ? 'Submitting...' : analysis.riskLevel === 'banned' ? 'Cannot submit — banned substance' : 'Submit for approval'}
                       </Button>
@@ -611,55 +619,55 @@ export default function SupplementsPage() {
             )}
 
             {/* Supplements List */}
-            {supplements.length === 0 && !showForm ? (
+            {supplements.length === 0 && !showForm ? !loading && (
               <Card>
                 <CardContent>
-                  <div className="text-center py-12">
-                    <div className="text-5xl mb-4">🔬</div>
-                    <p className="text-slate-400 font-medium">No supplement reviews yet</p>
-                    <p className="text-slate-500 text-sm mt-2">
+                  <div className="mx-auto max-w-md py-8 text-center sm:py-12">
+                    <div aria-hidden="true" className="mb-4 text-5xl">🔬</div>
+                    <h3 className="text-xl font-extrabold tracking-tight text-slate-950">No supplement reviews yet</h3>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-700">
                       Taking a supplement not recommended by your coach? Submit it for an AI safety review.
                     </p>
                   </div>
                 </CardContent>
               </Card>
             ) : (
-              <div className="space-y-3">
+              <div className="grid min-w-0 gap-4 md:grid-cols-2">
                 {supplements.map(s => (
                   <Card key={s.id}>
                     <CardContent>
-                      <div className="flex items-start justify-between mb-3">
-                        <div>
-                          <h3 className="font-semibold text-white">{s.name}</h3>
+                      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1 basis-36">
+                          <h3 className="text-xl font-extrabold leading-tight tracking-tight text-slate-950">{s.name}</h3>
                           {s.brand && (
-                            <p className="text-slate-400 text-sm">{s.brand}</p>
+                            <p className="mt-1 text-sm text-slate-700">{s.brand}</p>
                           )}
                           {s.category && (
-                            <p className="text-slate-500 text-xs mt-1 capitalize">
+                            <p className="mt-2 text-sm capitalize text-slate-700">
                               {s.category.replace('_', ' ')}
                             </p>
                           )}
                         </div>
                         <div className="flex flex-col items-end gap-2">
-                          <span className={`text-xs px-3 py-1 rounded-full border capitalize ${statusStyles[s.status]}`}>
+                          <span className={`rounded-full border px-3 py-1 text-sm font-bold capitalize ${statusStyles[s.status]}`}>
                             {s.status.replace('_', ' ')}
                           </span>
                           {s.risk_level && (
-                            <span className={`text-xs capitalize ${riskStyles[s.risk_level]}`}>
+                            <span className={`text-sm font-bold capitalize ${riskStyles[s.risk_level]}`}>
                               {s.risk_level} risk
                             </span>
                           )}
                         </div>
                       </div>
                       {s.ai_explanation && (
-                        <p className="text-slate-400 text-xs leading-relaxed border-t border-slate-700 pt-3">
+                        <p className="border-t border-slate-200 pt-4 text-sm leading-relaxed text-slate-700">
                           {s.ai_explanation}
                         </p>
                       )}
                       {s.reviewer_notes && (
-                        <div className="mt-3 bg-slate-700/50 rounded-lg p-3">
-                          <p className="text-xs text-slate-400 font-medium mb-1">Coach notes:</p>
-                          <p className="text-xs text-slate-300">{s.reviewer_notes}</p>
+                        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                          <p className="mb-1 text-sm font-bold text-slate-950">Coach notes:</p>
+                          <p className="text-sm leading-relaxed text-slate-700">{s.reviewer_notes}</p>
                         </div>
                       )}
                     </CardContent>

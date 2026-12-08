@@ -5,8 +5,7 @@ export const dynamic = 'force-dynamic'
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/Button'
-import { Card, CardHeader, CardContent } from '@/components/ui/Card'
+import { Button, Card, CardContent, Input, TextArea, athletePageStyle, athleteFocusStyle } from '@/components/athlete-ui'
 import InBodyProgressCharts from '@/components/InBodyProgressCharts'
 import { getLocalDateString } from '@/lib/utils/date'
 import { getCyclePhase, type CyclePhaseInfo } from '@/lib/cycle-tracker'
@@ -45,6 +44,14 @@ interface BiometricScan {
   created_at: string
 }
 
+const cyclePhaseStyles = {
+  menstrual: 'border-red-200 bg-red-50 text-red-800',
+  follicular: 'border-green-200 bg-green-50 text-green-800',
+  ovulatory: 'border-amber-200 bg-amber-50 text-amber-800',
+  luteal: 'border-purple-600/20 bg-purple-600/5 text-purple-600',
+  unknown: 'border-slate-200 bg-slate-50 text-slate-800',
+}
+
 // All InBody 580 form fields as strings for input handling
 const SCAN_TYPES = [
   { value: 'inbody_580', label: 'InBody 580' },
@@ -79,10 +86,10 @@ type FormData = typeof emptyForm
 function formatChange(current: number | null, previous: number | null, unit: string = '', invert: boolean = false) {
   if (current == null || previous == null) return null
   const diff = current - previous
-  if (diff === 0) return { text: 'No change', color: 'text-slate-400' }
+  if (diff === 0) return { text: 'No change', color: 'text-slate-700' }
   const arrow = diff > 0 ? '↑' : '↓'
   const isGood = invert ? diff < 0 : diff > 0
-  return { text: `${arrow} ${Math.abs(diff).toFixed(1)}${unit}`, color: isGood ? 'text-green-400' : 'text-red-400' }
+  return { text: `${arrow} ${Math.abs(diff).toFixed(1)}${unit}`, color: isGood ? 'text-green-800' : 'text-red-800' }
 }
 
 export default function BiometricsPage() {
@@ -219,10 +226,10 @@ export default function BiometricsPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-4xl mb-4">📊</div>
-          <p className="text-slate-400">Loading biometrics...</p>
+      <main style={athletePageStyle} className="min-h-screen bg-[#f6f7fa] px-4 flex items-center justify-center">
+        <div role="status" className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
+          <div aria-hidden="true" className="text-4xl mb-4">📊</div>
+          <p className="font-semibold text-slate-700">Loading biometrics...</p>
         </div>
       </main>
     )
@@ -236,60 +243,61 @@ export default function BiometricsPage() {
     if (value == null) return null
     const change = prev && prevVal != null ? formatChange(value, prevVal, unit ? ` ${unit}` : '', invert) : null
     return (
-      <div className="bg-slate-700/50 rounded-lg p-3 text-center">
-        <p className="text-xs text-slate-400 mb-1">{label}</p>
-        <p className={`text-xl font-bold ${color || 'text-white'}`}>{value}{unit === '%' || unit === '°' ? unit : ''}</p>
-        {unit && unit !== '%' && unit !== '°' && <p className="text-xs text-slate-500">{unit}</p>}
+      <div className="min-w-0 bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">
+        <p className="text-sm font-semibold text-slate-700 mb-2">{label}</p>
+        <p className={`break-words text-3xl font-black tracking-tight ${color || 'text-slate-950'}`}>{value}{unit === '%' || unit === '°' ? unit : ''}</p>
+        {unit && unit !== '%' && unit !== '°' && <p className="text-xs text-slate-600">{unit}</p>}
         {change && <p className={`text-xs mt-1 ${change.color}`}>{change.text}</p>}
       </div>
     )
   }
 
   return (
-    <main className="min-h-screen bg-slate-900 text-white pb-20">
-      {/* Header */}
-      <div className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button onClick={() => router.push('/athlete/dashboard')} className="text-slate-400 hover:text-white transition-colors">← Back</button>
-            <div>
-              <h1 className="text-lg font-bold text-white">Body Composition</h1>
-              <p className="text-xs text-slate-400">Track your progress across scan types</p>
+    <main style={athletePageStyle} className="min-h-screen bg-[#f6f7fa] text-slate-950 pb-12">
+      {/* Compact task header — no additional navigation queries */}
+      <header className="border-b border-slate-200 bg-white">
+        <div className="max-w-5xl mx-auto px-4 py-4 sm:px-6">
+          <button onClick={() => router.push('/athlete/dashboard')} className={`inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-bold text-purple-600 hover:bg-purple-600/5 ${athleteFocusStyle}`}>← Dashboard</button>
+          <div className="mt-3 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+            <div className="min-w-0">
+              <p className="mb-2 text-xs font-extrabold uppercase tracking-widest text-purple-600">Your biometrics</p>
+              <h1 className="text-[32px] font-black leading-[1.05] tracking-tight text-slate-950 sm:text-5xl">Body Composition</h1>
+              <p className="mt-3 text-base text-slate-700">Track your progress across scan types</p>
             </div>
+            <Button onClick={() => { setShowForm(true); setForm({ ...emptyForm }) }} className="w-full shrink-0 sm:w-auto">+ New Scan</Button>
           </div>
-          <Button onClick={() => { setShowForm(true); setForm({ ...emptyForm }) }} className="bg-purple-600 hover:bg-purple-700 text-sm">+ New Scan</Button>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
+      <div className="max-w-5xl mx-auto px-4 py-6 sm:px-6 sm:py-8 space-y-6">
 
         {/* Cycle Phase Card */}
         {cycleInfo && (
-          <div className={`border rounded-xl p-4 ${cycleInfo.borderColor} ${cycleInfo.bgColor}`}>
+          <div className={`border rounded-2xl p-5 sm:p-6 ${cyclePhaseStyles[cycleInfo.phase]}`}>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <span className="text-2xl">{cycleInfo.emoji}</span>
                 <div>
-                  <h3 className={`text-sm font-bold ${cycleInfo.color}`}>{cycleInfo.label} Phase</h3>
-                  <p className="text-xs text-slate-400">Day {cycleInfo.dayOfCycle} • {cycleInfo.daysUntilNextPeriod} days until next period</p>
+                  <h3 className="text-xl font-extrabold">{cycleInfo.label} Phase</h3>
+                  <p className="mt-1 text-sm text-slate-700">Day {cycleInfo.dayOfCycle} • {cycleInfo.daysUntilNextPeriod} days until next period</p>
                 </div>
               </div>
             </div>
-            <p className="text-slate-300 text-xs mb-2">{cycleInfo.description}</p>
-            <div className="bg-slate-800/50 rounded-lg p-3 mb-2">
-              <p className="text-purple-400 text-xs font-medium mb-1">🍽 Nutrition</p>
-              <p className="text-slate-300 text-xs leading-relaxed">{cycleInfo.nutritionTip}</p>
+            <p className="text-slate-800 text-sm leading-relaxed mb-4">{cycleInfo.description}</p>
+            <div className="bg-white border border-slate-200 rounded-xl p-4 mb-2">
+              <p className="text-purple-600 text-sm font-bold mb-1">🍽 Nutrition</p>
+              <p className="text-slate-800 text-sm leading-relaxed">{cycleInfo.nutritionTip}</p>
             </div>
-            <div className="bg-slate-800/50 rounded-lg p-3 mb-2">
-              <p className="text-blue-400 text-xs font-medium mb-1">🧊 Recovery</p>
-              <p className="text-slate-300 text-xs leading-relaxed">{cycleInfo.recoveryTip}</p>
+            <div className="bg-white border border-slate-200 rounded-xl p-4 mb-2">
+              <p className="text-blue-800 text-sm font-bold mb-1">🧊 Recovery</p>
+              <p className="text-slate-800 text-sm leading-relaxed">{cycleInfo.recoveryTip}</p>
             </div>
-            <div className="bg-slate-800/50 rounded-lg p-3">
-              <p className="text-green-400 text-xs font-medium mb-1">💊 Supplement</p>
-              <p className="text-slate-300 text-xs leading-relaxed">{cycleInfo.supplementTip}</p>
+            <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
+              <p className="text-green-800 text-sm font-bold mb-1">💊 Supplement</p>
+              <p className="text-slate-800 text-sm leading-relaxed">{cycleInfo.supplementTip}</p>
             </div>
             {cycleInfo.phase === 'luteal' && (
-              <p className="text-yellow-400/80 text-xs mt-2 italic">
+              <p className="text-amber-800 text-sm mt-3 leading-relaxed">
                 ⚠️ Weight may fluctuate 2-5 lbs due to water retention during this phase — this is normal and temporary.
               </p>
             )}
@@ -298,15 +306,15 @@ export default function BiometricsPage() {
 
         {/* Goal Weight Progress Card */}
         {goalWeight && currentWeight && (
-          <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-4">
-            <div className="flex items-center justify-between mb-3">
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
               <div>
-                <h3 className="text-sm font-semibold text-white">Goal Weight Progress</h3>
-                <p className="text-xs text-slate-400">Tracking toward your target</p>
+                <h3 className="text-xl font-extrabold text-slate-950 sm:text-2xl">Goal Weight Progress</h3>
+                <p className="mt-1 text-sm text-slate-700">Tracking toward your target</p>
               </div>
               <div className="text-right">
-                <p className="text-lg font-bold text-purple-400">{currentWeight} lbs</p>
-                <p className="text-xs text-slate-500">→ {goalWeight} lbs</p>
+                <p className="text-3xl font-black tracking-tight text-purple-600">{currentWeight} lbs</p>
+                <p className="text-xs text-slate-600">→ {goalWeight} lbs</p>
               </div>
             </div>
             {(() => {
@@ -318,20 +326,20 @@ export default function BiometricsPage() {
               const isAtGoal = remaining < 1
               return (
                 <div>
-                  <div className="w-full bg-slate-700 rounded-full h-3 mb-2">
+                  <div className="w-full bg-slate-200 rounded-full h-3 mb-3">
                     <div
-                      className={`h-3 rounded-full transition-all ${isAtGoal ? 'bg-green-500' : 'bg-purple-500'}`}
+                      className={`h-3 rounded-full transition-all ${isAtGoal ? 'bg-green-700' : 'bg-purple-600'}`}
                       style={{ width: `${progress}%` }}
                     />
                   </div>
-                  <div className="flex justify-between text-xs">
-                    <span className="text-slate-500">{startWeight} lbs (start)</span>
+                  <div className="flex flex-wrap justify-between gap-2 text-sm">
+                    <span className="text-slate-600">{startWeight} lbs (start)</span>
                     {isAtGoal ? (
-                      <span className="text-green-400 font-medium">🎉 Goal reached!</span>
+                      <span className="text-green-800 font-medium">🎉 Goal reached!</span>
                     ) : (
-                      <span className="text-slate-400">{remaining.toFixed(1)} lbs to go</span>
+                      <span className="text-slate-700">{remaining.toFixed(1)} lbs to go</span>
                     )}
-                    <span className="text-purple-400 font-medium">{goalWeight} lbs (goal)</span>
+                    <span className="text-purple-600 font-medium">{goalWeight} lbs (goal)</span>
                   </div>
                 </div>
               )
@@ -341,16 +349,16 @@ export default function BiometricsPage() {
 
         {/* Progress Charts */}
         {scans.length >= 1 && (
-          <InBodyProgressCharts scans={scans} />
+          <InBodyProgressCharts scans={scans} appearance="light" />
         )}
 
         {/* Latest Scan — Additional Details (only data NOT in summary cards above) */}
         {latestScan && (
-          <Card className="bg-slate-800/50 border-slate-700">
-            <div className="flex items-center justify-between mb-4">
+          <Card>
+            <div className="flex min-w-0 items-start justify-between gap-3 mb-4">
               <div>
-                <h2 className="text-base font-semibold text-white">Latest Scan Details</h2>
-                <p className="text-slate-400 text-xs">
+                <h2 className="text-xl font-extrabold text-slate-950 sm:text-2xl">Latest Scan Details</h2>
+                <p className="text-slate-700 text-sm leading-relaxed">
                   {new Date(latestScan.scan_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                   {' · '}{latestScan.source === 'coach' ? 'Coach entered' : 'Self-reported'}
                 </p>
@@ -359,18 +367,18 @@ export default function BiometricsPage() {
             <CardContent className="space-y-4">
               {/* Additional Body Comp metrics not in summary cards */}
               <div>
-                <p className="text-xs text-slate-500 font-medium mb-2 uppercase tracking-wider">Additional Metrics</p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <MetricCard label="BMI" value={latestScan.bmi} color="text-yellow-400" />
-                  <MetricCard label="TBW" value={latestScan.total_body_water_lbs} unit="lbs" color="text-cyan-400" />
-                  <MetricCard label="ICW" value={latestScan.intracellular_water_lbs} unit="lbs" color="text-cyan-300" />
-                  <MetricCard label="ECW" value={latestScan.extracellular_water_lbs} unit="lbs" color="text-cyan-500" />
-                  <MetricCard label="Dry Lean" value={latestScan.dry_lean_mass_lbs} unit="lbs" color="text-blue-400" />
+                <p className="text-sm text-slate-700 font-bold mb-3 uppercase tracking-wide">Additional Metrics</p>
+                <div className="grid grid-cols-1 min-[400px]:grid-cols-2 sm:grid-cols-4 gap-2">
+                  <MetricCard label="BMI" value={latestScan.bmi} color="text-amber-800" />
+                  <MetricCard label="TBW" value={latestScan.total_body_water_lbs} unit="lbs" color="text-cyan-800" />
+                  <MetricCard label="ICW" value={latestScan.intracellular_water_lbs} unit="lbs" color="text-cyan-800" />
+                  <MetricCard label="ECW" value={latestScan.extracellular_water_lbs} unit="lbs" color="text-cyan-800" />
+                  <MetricCard label="Dry Lean" value={latestScan.dry_lean_mass_lbs} unit="lbs" color="text-blue-800" />
                   {latestScan.ecw_tbw_ratio != null && (
-                    <MetricCard label="ECW/TBW" value={latestScan.ecw_tbw_ratio} color={latestScan.ecw_tbw_ratio <= 0.39 ? 'text-green-400' : 'text-yellow-400'} />
+                    <MetricCard label="ECW/TBW" value={latestScan.ecw_tbw_ratio} color={latestScan.ecw_tbw_ratio <= 0.39 ? 'text-green-800' : 'text-amber-800'} />
                   )}
                   {latestScan.visceral_fat_area_cm2 != null && (
-                    <MetricCard label="VFA" value={latestScan.visceral_fat_area_cm2} unit="cm²" color={latestScan.visceral_fat_area_cm2 <= 100 ? 'text-green-400' : latestScan.visceral_fat_area_cm2 <= 150 ? 'text-yellow-400' : 'text-red-400'} />
+                    <MetricCard label="VFA" value={latestScan.visceral_fat_area_cm2} unit="cm²" color={latestScan.visceral_fat_area_cm2 <= 100 ? 'text-green-800' : latestScan.visceral_fat_area_cm2 <= 150 ? 'text-amber-800' : 'text-red-800'} />
                   )}
                 </div>
               </div>
@@ -378,13 +386,13 @@ export default function BiometricsPage() {
               {/* Segmental Lean Analysis */}
               {(latestScan.seg_lean_right_arm_lbs || latestScan.seg_lean_trunk_lbs || latestScan.seg_lean_right_leg_lbs) && (
                 <div>
-                  <p className="text-xs text-slate-500 font-medium mb-2 uppercase tracking-wider">Segmental Lean (lbs)</p>
-                  <div className="grid grid-cols-5 gap-1.5 text-center text-xs">
-                    <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500 text-[10px]">R.Arm</p><p className="text-white font-medium">{latestScan.seg_lean_right_arm_lbs ?? '—'}</p></div>
-                    <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500 text-[10px]">L.Arm</p><p className="text-white font-medium">{latestScan.seg_lean_left_arm_lbs ?? '—'}</p></div>
-                    <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500 text-[10px]">Trunk</p><p className="text-white font-medium">{latestScan.seg_lean_trunk_lbs ?? '—'}</p></div>
-                    <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500 text-[10px]">R.Leg</p><p className="text-white font-medium">{latestScan.seg_lean_right_leg_lbs ?? '—'}</p></div>
-                    <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500 text-[10px]">L.Leg</p><p className="text-white font-medium">{latestScan.seg_lean_left_leg_lbs ?? '—'}</p></div>
+                  <p className="text-sm text-slate-700 font-bold mb-3 uppercase tracking-wide">Segmental Lean (lbs)</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-sm">
+                    <div className="bg-slate-50 border border-slate-200 rounded-lg p-2"><p className="text-slate-700 text-sm">R.Arm</p><p className="text-slate-950 font-bold">{latestScan.seg_lean_right_arm_lbs ?? '—'}</p></div>
+                    <div className="bg-slate-50 border border-slate-200 rounded-lg p-2"><p className="text-slate-700 text-sm">L.Arm</p><p className="text-slate-950 font-bold">{latestScan.seg_lean_left_arm_lbs ?? '—'}</p></div>
+                    <div className="bg-slate-50 border border-slate-200 rounded-lg p-2"><p className="text-slate-700 text-sm">Trunk</p><p className="text-slate-950 font-bold">{latestScan.seg_lean_trunk_lbs ?? '—'}</p></div>
+                    <div className="bg-slate-50 border border-slate-200 rounded-lg p-2"><p className="text-slate-700 text-sm">R.Leg</p><p className="text-slate-950 font-bold">{latestScan.seg_lean_right_leg_lbs ?? '—'}</p></div>
+                    <div className="bg-slate-50 border border-slate-200 rounded-lg p-2"><p className="text-slate-700 text-sm">L.Leg</p><p className="text-slate-950 font-bold">{latestScan.seg_lean_left_leg_lbs ?? '—'}</p></div>
                   </div>
                 </div>
               )}
@@ -394,45 +402,45 @@ export default function BiometricsPage() {
 
         {/* New Scan Form */}
         {showForm && (
-          <Card className="bg-slate-800/50 border-purple-500/50 border-2">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-white">New Body Composition Scan</h2>
-              <button onClick={() => { setShowForm(false); setScanPreview(null); setScanFile(null); setScanError(null) }} className="text-slate-400 hover:text-white">✕</button>
+          <Card className="border-purple-600/30 border-2">
+            <div className="flex min-w-0 items-start justify-between gap-3 mb-4">
+              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950">New Body Composition Scan</h2>
+              <button onClick={() => { setShowForm(false); setScanPreview(null); setScanFile(null); setScanError(null) }} aria-label="Close new scan form" className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 ${athleteFocusStyle}`}>✕</button>
             </div>
             <CardContent className="space-y-6">
 
               {/* Scan Type Selector */}
               <div>
-                <label className="block text-sm text-slate-400 mb-1">Scan Type</label>
-                <select value={form.scan_type} onChange={e => setForm(prev => ({ ...prev, scan_type: e.target.value }))} className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm">
+                <label htmlFor="scan-type" className="block text-base font-bold text-slate-950 mb-2">Scan Type</label>
+                <select id="scan-type" value={form.scan_type} onChange={e => setForm(prev => ({ ...prev, scan_type: e.target.value }))} className={`w-full min-w-0 min-h-11 bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-950 text-base ${athleteFocusStyle}`}>
                   {SCAN_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                 </select>
               </div>
 
               {/* Photo Upload — available for all scan types */}
-              <div className="bg-slate-700/30 rounded-xl p-5 border border-dashed border-slate-600">
+              <div className="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-dashed border-slate-300">
                 <div className="text-center">
-                  <p className="text-white font-medium mb-1">📸 Scan Your {SCAN_TYPES.find(t => t.value === form.scan_type)?.label || 'Body Comp'} Printout</p>
-                  <p className="text-slate-400 text-sm mb-3">Take a photo or upload your printout — we'll read the numbers automatically</p>
-                  <p className="text-slate-500 text-[10px] mb-4 leading-snug max-w-md mx-auto">By uploading your body composition scan, you consent to Fuel Different collecting, processing, and securely storing your body composition data to provide personalized nutrition recommendations. This data is shared only with your assigned coach and is never sold. You may request deletion at any time. <a href="/privacy" target="_blank" className="text-purple-400 underline">Privacy Policy</a></p>
+                  <p className="text-lg text-slate-950 font-extrabold mb-2">📸 Scan Your {SCAN_TYPES.find(t => t.value === form.scan_type)?.label || 'Body Comp'} Printout</p>
+                  <p className="text-slate-700 text-sm mb-3">Take a photo or upload your printout — we&apos;ll read the numbers automatically</p>
+                  <p className="text-slate-700 text-sm mb-4 leading-snug max-w-md mx-auto">By uploading your body composition scan, you consent to Fuel Different collecting, processing, and securely storing your body composition data to provide personalized nutrition recommendations. This data is shared only with your assigned coach and is never sold. You may request deletion at any time. <a href="/privacy" target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center rounded text-purple-600 underline ${athleteFocusStyle}`}>Privacy Policy</a></p>
                   {!scanPreview ? (
                     <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                      <label className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg cursor-pointer transition-colors text-sm">
+                      <label htmlFor="scan-camera" className="inline-flex min-h-11 items-center justify-center gap-2 px-4 py-3 bg-[#AAFF00] hover:bg-[#9aeb00] text-slate-950 font-bold rounded-xl cursor-pointer transition-colors text-sm focus-within:ring-2 focus-within:ring-purple-600 focus-within:ring-offset-2">
                         📷 Take Photo
-                        <input type="file" accept="image/*" capture="environment" onChange={handlePhotoUpload} className="hidden" />
+                        <input id="scan-camera" type="file" accept="image/*" capture="environment" onChange={handlePhotoUpload} className="sr-only" />
                       </label>
-                      <label className="inline-flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white font-medium rounded-lg cursor-pointer transition-colors text-sm border border-slate-600">
+                      <label htmlFor="scan-library" className="inline-flex min-h-11 items-center justify-center gap-2 px-4 py-3 bg-white hover:bg-slate-100 text-slate-950 font-bold rounded-xl cursor-pointer transition-colors text-sm border border-slate-300 focus-within:ring-2 focus-within:ring-purple-600 focus-within:ring-offset-2">
                         🖼️ Photo Library
-                        <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+                        <input id="scan-library" type="file" accept="image/*" onChange={handlePhotoUpload} className="sr-only" />
                       </label>
                     </div>
                   ) : (
                     <div className="mt-3 space-y-3">
-                      <img src={scanPreview} alt="Scan preview" className="max-h-48 mx-auto rounded-lg border border-slate-600" />
-                      {scanning && <div className="flex items-center justify-center gap-2 text-purple-400"><div className="animate-spin h-4 w-4 border-2 border-purple-400 border-t-transparent rounded-full"></div><span className="text-sm">Reading your scan...</span></div>}
-                      {scanError && <p className="text-yellow-400 text-sm">⚠️ {scanError}</p>}
-                      {!scanning && !scanError && <p className="text-green-400 text-sm">✅ Numbers extracted! Review and edit below.</p>}
-                      <button onClick={() => { setScanPreview(null); setScanFile(null); setScanError(null); if (fileInputRef.current) fileInputRef.current.value = '' }} className="text-slate-400 hover:text-white text-sm underline">Remove photo</button>
+                      <img src={scanPreview} alt="Scan preview" className="max-h-48 max-w-full object-contain mx-auto rounded-xl border border-slate-300" />
+                      {scanning && <div role="status" className="flex items-center justify-center gap-2 text-purple-600"><div className="animate-spin motion-reduce:animate-none h-4 w-4 border-2 border-purple-600 border-t-transparent rounded-full"></div><span className="text-sm">Reading your scan...</span></div>}
+                      {scanError && <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-800 text-sm">⚠️ {scanError}</p>}
+                      {!scanning && !scanError && <p role="status" className="rounded-xl border border-green-200 bg-green-50 p-3 text-green-800 text-sm">✅ Numbers extracted! Review and edit below.</p>}
+                      <button onClick={() => { setScanPreview(null); setScanFile(null); setScanError(null); if (fileInputRef.current) fileInputRef.current.value = '' }} className={`min-h-11 rounded-lg px-3 text-slate-700 hover:text-purple-600 text-sm font-bold underline ${athleteFocusStyle}`}>Remove photo</button>
                     </div>
                   )}
                 </div>
@@ -440,14 +448,14 @@ export default function BiometricsPage() {
 
               {/* Scan Date */}
               <div>
-                <label className="block text-sm text-slate-400 mb-1">Scan Date</label>
-                <input type="date" value={form.scan_date} onChange={e => setForm(prev => ({ ...prev, scan_date: e.target.value }))} className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm" />
+                <label htmlFor="scan-date" className="block text-base font-bold text-slate-950 mb-2">Scan Date</label>
+                <input id="scan-date" type="date" value={form.scan_date} onChange={e => setForm(prev => ({ ...prev, scan_date: e.target.value }))} className={`w-full min-w-0 min-h-11 bg-white border border-slate-300 rounded-xl px-4 py-3 text-slate-950 text-base ${athleteFocusStyle}`} />
               </div>
 
               {/* Body Composition Analysis */}
               <div>
-                <h3 className="text-sm font-medium text-slate-300 mb-3">Body Composition Analysis</h3>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <h3 className="text-lg font-extrabold text-slate-950 mb-4">Body Composition Analysis</h3>
+                <div className="grid grid-cols-1 min-[400px]:grid-cols-2 md:grid-cols-4 gap-3">
                   {[
                     { key: 'weight_lbs', label: 'Weight (lbs)', p: '130.3' },
                     { key: 'intracellular_water_lbs', label: 'Intracellular Water (lbs)', p: '36.6' },
@@ -458,8 +466,7 @@ export default function BiometricsPage() {
                     { key: 'fat_free_mass_lbs', label: 'Fat Free Mass (lbs)', p: '82.5' },
                   ].map(f => (
                     <div key={f.key}>
-                      <label className="block text-xs text-slate-400 mb-1">{f.label}</label>
-                      <input type="number" step="0.1" value={(form as any)[f.key]} onChange={e => setForm(prev => ({ ...prev, [f.key]: e.target.value }))} placeholder={f.p} className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-500" />
+                      <Input id={`scan-${f.key}`} label={f.label} type="number" step="0.1" value={(form as any)[f.key]} onChange={e => setForm(prev => ({ ...prev, [f.key]: e.target.value }))} placeholder={f.p} />
                     </div>
                   ))}
                 </div>
@@ -467,16 +474,15 @@ export default function BiometricsPage() {
 
               {/* Muscle-Fat & Obesity Analysis */}
               <div>
-                <h3 className="text-sm font-medium text-slate-300 mb-3">Muscle-Fat & Obesity Analysis</h3>
-                <div className="grid grid-cols-3 gap-3">
+                <h3 className="text-lg font-extrabold text-slate-950 mb-4">Muscle-Fat & Obesity Analysis</h3>
+                <div className="grid grid-cols-1 min-[400px]:grid-cols-2 sm:grid-cols-3 gap-3">
                   {[
                     { key: 'skeletal_muscle_mass_lbs', label: 'Skeletal Muscle Mass (lbs)', p: '43.4' },
                     { key: 'bmi', label: 'BMI', p: '24.0' },
                     { key: 'percent_body_fat', label: 'Percent Body Fat (%)', p: '36.7' },
                   ].map(f => (
                     <div key={f.key}>
-                      <label className="block text-xs text-slate-400 mb-1">{f.label}</label>
-                      <input type="number" step="0.1" value={(form as any)[f.key]} onChange={e => setForm(prev => ({ ...prev, [f.key]: e.target.value }))} placeholder={f.p} className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-500" />
+                      <Input id={`scan-${f.key}`} label={f.label} type="number" step="0.1" value={(form as any)[f.key]} onChange={e => setForm(prev => ({ ...prev, [f.key]: e.target.value }))} placeholder={f.p} />
                     </div>
                   ))}
                 </div>
@@ -484,8 +490,8 @@ export default function BiometricsPage() {
 
               {/* Segmental Lean Analysis */}
               <div>
-                <h3 className="text-sm font-medium text-slate-300 mb-3">Segmental Lean Analysis (lbs)</h3>
-                <div className="grid grid-cols-5 gap-2">
+                <h3 className="text-lg font-extrabold text-slate-950 mb-4">Segmental Lean Analysis (lbs)</h3>
+                <div className="grid grid-cols-1 min-[400px]:grid-cols-2 sm:grid-cols-5 gap-3">
                   {[
                     { key: 'seg_lean_right_arm_lbs', label: 'R. Arm' },
                     { key: 'seg_lean_left_arm_lbs', label: 'L. Arm' },
@@ -494,8 +500,7 @@ export default function BiometricsPage() {
                     { key: 'seg_lean_left_leg_lbs', label: 'L. Leg' },
                   ].map(f => (
                     <div key={f.key}>
-                      <label className="block text-xs text-slate-400 mb-1">{f.label}</label>
-                      <input type="number" step="0.1" value={(form as any)[f.key]} onChange={e => setForm(prev => ({ ...prev, [f.key]: e.target.value }))} className="w-full bg-slate-700 border border-slate-600 rounded-lg px-2 py-2 text-white text-sm placeholder-slate-500" />
+                      <Input id={`scan-${f.key}`} label={f.label} type="number" step="0.1" value={(form as any)[f.key]} onChange={e => setForm(prev => ({ ...prev, [f.key]: e.target.value }))} />
                     </div>
                   ))}
                 </div>
@@ -503,15 +508,14 @@ export default function BiometricsPage() {
 
               {/* ECW/TBW & Visceral Fat */}
               <div>
-                <h3 className="text-sm font-medium text-slate-300 mb-3">ECW/TBW & Visceral Fat</h3>
-                <div className="grid grid-cols-2 gap-3">
+                <h3 className="text-lg font-extrabold text-slate-950 mb-4">ECW/TBW & Visceral Fat</h3>
+                <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3">
                   {[
                     { key: 'ecw_tbw_ratio', label: 'ECW/TBW Ratio', p: '0.398' },
                     { key: 'visceral_fat_area_cm2', label: 'Visceral Fat Area (cm²)', p: '128.0' },
                   ].map(f => (
                     <div key={f.key}>
-                      <label className="block text-xs text-slate-400 mb-1">{f.label}</label>
-                      <input type="number" step="0.001" value={(form as any)[f.key]} onChange={e => setForm(prev => ({ ...prev, [f.key]: e.target.value }))} placeholder={f.p} className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-500" />
+                      <Input id={`scan-${f.key}`} label={f.label} type="number" step="0.001" value={(form as any)[f.key]} onChange={e => setForm(prev => ({ ...prev, [f.key]: e.target.value }))} placeholder={f.p} />
                     </div>
                   ))}
                 </div>
@@ -519,14 +523,13 @@ export default function BiometricsPage() {
 
               {/* Notes */}
               <div>
-                <label className="block text-sm text-slate-400 mb-1">Notes (optional)</label>
-                <textarea value={form.notes} onChange={e => setForm(prev => ({ ...prev, notes: e.target.value }))} placeholder="e.g. Fasted scan, morning weigh-in" rows={2} className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-500" />
+                <TextArea id="scan-notes" label="Notes (optional)" value={form.notes} onChange={e => setForm(prev => ({ ...prev, notes: e.target.value }))} placeholder="e.g. Fasted scan, morning weigh-in" rows={2} />
               </div>
 
               {/* Save */}
-              <div className="flex gap-3">
-                <Button onClick={handleSave} disabled={saving || scanning} className="bg-green-600 hover:bg-green-700 flex-1">{saving ? 'Saving...' : '💾 Save Scan'}</Button>
-                <Button onClick={() => { setShowForm(false); setScanPreview(null); setScanFile(null); setScanError(null) }} className="bg-slate-700 hover:bg-slate-600">Cancel</Button>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Button onClick={handleSave} disabled={saving || scanning} aria-busy={saving || undefined} className="flex-1">{saving ? 'Saving...' : '💾 Save Scan'}</Button>
+                <Button onClick={() => { setShowForm(false); setScanPreview(null); setScanFile(null); setScanError(null) }} variant="secondary">Cancel</Button>
               </div>
             </CardContent>
           </Card>
@@ -534,14 +537,14 @@ export default function BiometricsPage() {
 
         {/* Scan History */}
         <div>
-          <h2 className="text-lg font-semibold text-white mb-4">Scan History</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 mb-4">Scan History</h2>
           {scans.length === 0 ? (
-            <Card className="bg-slate-800/50 border-slate-700">
+            <Card>
               <CardContent className="py-12 text-center">
                 <div className="text-4xl mb-3">📊</div>
-                <p className="text-slate-400 mb-1">No body composition scans yet</p>
-                <p className="text-slate-500 text-sm mb-4">Add your first body composition scan to start tracking your progress</p>
-                <Button onClick={() => { setShowForm(true); setForm({ ...emptyForm }) }} className="bg-purple-600 hover:bg-purple-700">+ Add First Scan</Button>
+                <p className="text-xl font-extrabold text-slate-950 mb-2">No body composition scans yet</p>
+                <p className="text-slate-600 text-sm mb-4">Add your first body composition scan to start tracking your progress</p>
+                <Button onClick={() => { setShowForm(true); setForm({ ...emptyForm }) }}>+ Add First Scan</Button>
               </CardContent>
             </Card>
           ) : (
@@ -550,74 +553,74 @@ export default function BiometricsPage() {
                 const prev = scans[idx + 1] || null
                 const isExpanded = expandedScan === scan.id
                 return (
-                  <Card key={scan.id} className="bg-slate-800/50 border-slate-700">
-                    <div className="px-5 py-4 flex items-center justify-between cursor-pointer hover:bg-slate-700/30 transition-colors" onClick={() => setExpandedScan(isExpanded ? null : scan.id)}>
-                      <div className="flex items-center gap-4">
-                        <div>
-                          <p className="text-white font-medium">{new Date(scan.scan_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
-                          <p className="text-slate-400 text-xs">{SCAN_TYPES.find(t => t.value === (scan as any).scan_type)?.label || 'InBody 580'} · {scan.source === 'coach' ? '👨‍🏫 Coach' : '🏃 Self'}{scan.notes ? ` · ${scan.notes}` : ''}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <div className="hidden sm:flex gap-4 text-sm">
-                          {scan.weight_lbs != null && <span className="text-slate-300">{scan.weight_lbs} lbs</span>}
-                          {scan.percent_body_fat != null && <span className="text-purple-400">{scan.percent_body_fat}% BF</span>}
-                          {scan.skeletal_muscle_mass_lbs != null && <span className="text-blue-400">{scan.skeletal_muscle_mass_lbs} SMM</span>}
-                        </div>
-                        <span className="text-slate-400 text-sm">{isExpanded ? '▲' : '▼'}</span>
-                      </div>
-                    </div>
+                  <Card key={scan.id}>
+                    <button type="button" aria-expanded={isExpanded} aria-controls={`scan-details-${scan.id}`} className={`flex min-h-11 w-full min-w-0 items-start justify-between gap-3 rounded-xl p-2 text-left hover:bg-slate-50 transition-colors ${athleteFocusStyle}`} onClick={() => setExpandedScan(isExpanded ? null : scan.id)}>
+                      <span className="flex min-w-0 flex-1 items-center gap-4">
+                        <span className="block min-w-0">
+                          <span className="block text-lg text-slate-950 font-bold">{new Date(scan.scan_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                          <span className="mt-1 block break-words text-slate-700 text-sm leading-relaxed">{SCAN_TYPES.find(t => t.value === (scan as any).scan_type)?.label || 'InBody 580'} · {scan.source === 'coach' ? '👨‍🏫 Coach' : '🏃 Self'}{scan.notes ? ` · ${scan.notes}` : ''}</span>
+                        </span>
+                      </span>
+                      <span className="flex items-center gap-4">
+                        <span className="hidden sm:flex gap-4 text-sm">
+                          {scan.weight_lbs != null && <span className="text-slate-800">{scan.weight_lbs} lbs</span>}
+                          {scan.percent_body_fat != null && <span className="text-purple-600">{scan.percent_body_fat}% BF</span>}
+                          {scan.skeletal_muscle_mass_lbs != null && <span className="text-blue-800">{scan.skeletal_muscle_mass_lbs} SMM</span>}
+                        </span>
+                        <span className="text-slate-700 text-sm">{isExpanded ? '▲' : '▼'}</span>
+                      </span>
+                    </button>
                     {isExpanded && (
-                      <CardContent className="pt-0 pb-4 border-t border-slate-700 space-y-4">
+                      <div id={`scan-details-${scan.id}`} className="pt-0 pb-4 border-t border-slate-200 space-y-4">
                         {/* Body Composition */}
                         <div className="mt-3">
-                          <p className="text-xs text-slate-500 font-medium mb-2 uppercase tracking-wider">Body Composition</p>
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                          <p className="text-sm text-slate-700 font-bold mb-3 uppercase tracking-wide">Body Composition</p>
+                          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 md:grid-cols-4 gap-3">
                             <MetricCard label="Weight" value={scan.weight_lbs} unit="lbs" prev={prev} prevVal={prev?.weight_lbs} />
-                            <MetricCard label="Body Fat Mass" value={scan.body_fat_mass_lbs} unit="lbs" color="text-red-400" prev={prev} prevVal={prev?.body_fat_mass_lbs} invert />
-                            <MetricCard label="Fat Free Mass" value={scan.fat_free_mass_lbs} unit="lbs" color="text-green-400" prev={prev} prevVal={prev?.fat_free_mass_lbs} />
-                            <MetricCard label="SMM" value={scan.skeletal_muscle_mass_lbs} unit="lbs" color="text-blue-400" prev={prev} prevVal={prev?.skeletal_muscle_mass_lbs} />
-                            <MetricCard label="TBW" value={scan.total_body_water_lbs} unit="lbs" color="text-cyan-400" />
-                            <MetricCard label="ICW" value={scan.intracellular_water_lbs} unit="lbs" color="text-cyan-300" />
-                            <MetricCard label="ECW" value={scan.extracellular_water_lbs} unit="lbs" color="text-cyan-500" />
-                            <MetricCard label="Dry Lean" value={scan.dry_lean_mass_lbs} unit="lbs" color="text-blue-300" />
+                            <MetricCard label="Body Fat Mass" value={scan.body_fat_mass_lbs} unit="lbs" color="text-red-800" prev={prev} prevVal={prev?.body_fat_mass_lbs} invert />
+                            <MetricCard label="Fat Free Mass" value={scan.fat_free_mass_lbs} unit="lbs" color="text-green-800" prev={prev} prevVal={prev?.fat_free_mass_lbs} />
+                            <MetricCard label="SMM" value={scan.skeletal_muscle_mass_lbs} unit="lbs" color="text-blue-800" prev={prev} prevVal={prev?.skeletal_muscle_mass_lbs} />
+                            <MetricCard label="TBW" value={scan.total_body_water_lbs} unit="lbs" color="text-cyan-800" />
+                            <MetricCard label="ICW" value={scan.intracellular_water_lbs} unit="lbs" color="text-cyan-800" />
+                            <MetricCard label="ECW" value={scan.extracellular_water_lbs} unit="lbs" color="text-cyan-800" />
+                            <MetricCard label="Dry Lean" value={scan.dry_lean_mass_lbs} unit="lbs" color="text-blue-800" />
                           </div>
                         </div>
                         {/* Obesity */}
                         <div>
-                          <p className="text-xs text-slate-500 font-medium mb-2 uppercase tracking-wider">Obesity Analysis</p>
+                          <p className="text-sm text-slate-700 font-bold mb-3 uppercase tracking-wide">Obesity Analysis</p>
                           <div className="grid grid-cols-2 gap-3">
-                            <MetricCard label="BMI" value={scan.bmi} color="text-yellow-400" />
-                            <MetricCard label="PBF" value={scan.percent_body_fat} unit="%" color="text-purple-400" prev={prev} prevVal={prev?.percent_body_fat} invert />
+                            <MetricCard label="BMI" value={scan.bmi} color="text-amber-800" />
+                            <MetricCard label="PBF" value={scan.percent_body_fat} unit="%" color="text-purple-600" prev={prev} prevVal={prev?.percent_body_fat} invert />
                           </div>
                         </div>
                         {/* Segmental Lean */}
                         {(scan.seg_lean_right_arm_lbs || scan.seg_lean_trunk_lbs) && (
                           <div>
-                            <p className="text-xs text-slate-500 font-medium mb-2 uppercase tracking-wider">Segmental Lean (lbs)</p>
-                            <div className="grid grid-cols-5 gap-2 text-center text-xs">
-                              <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500">R.Arm</p><p className="text-white font-medium">{scan.seg_lean_right_arm_lbs ?? '—'}</p></div>
-                              <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500">L.Arm</p><p className="text-white font-medium">{scan.seg_lean_left_arm_lbs ?? '—'}</p></div>
-                              <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500">Trunk</p><p className="text-white font-medium">{scan.seg_lean_trunk_lbs ?? '—'}</p></div>
-                              <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500">R.Leg</p><p className="text-white font-medium">{scan.seg_lean_right_leg_lbs ?? '—'}</p></div>
-                              <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500">L.Leg</p><p className="text-white font-medium">{scan.seg_lean_left_leg_lbs ?? '—'}</p></div>
+                            <p className="text-sm text-slate-700 font-bold mb-3 uppercase tracking-wide">Segmental Lean (lbs)</p>
+                            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-sm">
+                              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2"><p className="text-slate-600">R.Arm</p><p className="text-slate-950 font-bold">{scan.seg_lean_right_arm_lbs ?? '—'}</p></div>
+                              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2"><p className="text-slate-600">L.Arm</p><p className="text-slate-950 font-bold">{scan.seg_lean_left_arm_lbs ?? '—'}</p></div>
+                              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2"><p className="text-slate-600">Trunk</p><p className="text-slate-950 font-bold">{scan.seg_lean_trunk_lbs ?? '—'}</p></div>
+                              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2"><p className="text-slate-600">R.Leg</p><p className="text-slate-950 font-bold">{scan.seg_lean_right_leg_lbs ?? '—'}</p></div>
+                              <div className="bg-slate-50 border border-slate-200 rounded-lg p-2"><p className="text-slate-600">L.Leg</p><p className="text-slate-950 font-bold">{scan.seg_lean_left_leg_lbs ?? '—'}</p></div>
                             </div>
                           </div>
                         )}
                         {/* ECW/TBW & VFA */}
                         {(scan.ecw_tbw_ratio != null || scan.visceral_fat_area_cm2 != null) && (
                           <div>
-                            <p className="text-xs text-slate-500 font-medium mb-2 uppercase tracking-wider">ECW/TBW & Visceral Fat</p>
-                            <div className="grid grid-cols-3 gap-3">
-                              <MetricCard label="ECW/TBW" value={scan.ecw_tbw_ratio} color={scan.ecw_tbw_ratio != null && scan.ecw_tbw_ratio <= 0.39 ? 'text-green-400' : 'text-yellow-400'} />
-                              <MetricCard label="VFA" value={scan.visceral_fat_area_cm2} unit="cm²" color={scan.visceral_fat_area_cm2 != null && scan.visceral_fat_area_cm2 <= 100 ? 'text-green-400' : 'text-yellow-400'} />
+                            <p className="text-sm text-slate-700 font-bold mb-3 uppercase tracking-wide">ECW/TBW & Visceral Fat</p>
+                            <div className="grid grid-cols-1 min-[400px]:grid-cols-2 sm:grid-cols-3 gap-3">
+                              <MetricCard label="ECW/TBW" value={scan.ecw_tbw_ratio} color={scan.ecw_tbw_ratio != null && scan.ecw_tbw_ratio <= 0.39 ? 'text-green-800' : 'text-amber-800'} />
+                              <MetricCard label="VFA" value={scan.visceral_fat_area_cm2} unit="cm²" color={scan.visceral_fat_area_cm2 != null && scan.visceral_fat_area_cm2 <= 100 ? 'text-green-800' : 'text-amber-800'} />
                             </div>
                           </div>
                         )}
-                        <div className="mt-3 pt-3 border-t border-slate-700/50 flex justify-end">
-                          <button onClick={() => handleDelete(scan.id)} className="text-red-400 hover:text-red-300 text-xs">🗑 Delete Scan</button>
+                        <div className="mt-3 pt-3 border-t border-slate-200 flex justify-end">
+                          <button onClick={() => handleDelete(scan.id)} className={`min-h-11 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-red-800 hover:bg-red-100 text-sm font-bold ${athleteFocusStyle}`}>🗑 Delete Scan</button>
                         </div>
-                      </CardContent>
+                      </div>
                     )}
                   </Card>
                 )

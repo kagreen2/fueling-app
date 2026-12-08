@@ -3,8 +3,7 @@
 import { useCallback, useDeferredValue, useEffect, useState, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/Button'
-import { Card, CardContent } from '@/components/ui/Card'
+import { Button, Card, CardContent, athletePageStyle, athleteFocusStyle } from '@/components/athlete-ui'
 import { getLocalDateString } from '@/lib/utils/date'
 import {
   HISTORY_COLUMNS,
@@ -478,88 +477,89 @@ export default function MealHistoryPage() {
   const totalDays = dayGroups.length
 
   return (
-    <main className="min-h-screen bg-slate-900 text-white pb-20">
-      {/* Header */}
-      <div className="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800">
-        <div className="max-w-lg mx-auto px-4 py-4 flex items-center gap-4">
+    <main style={athletePageStyle} className="min-h-screen min-w-0 bg-[#f6f7fa] pb-20 text-slate-950">
+      {/* Compact task header */}
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-4xl px-4 py-5 sm:px-6 sm:py-6">
           <button
             onClick={() => router.push('/athlete/dashboard')}
-            className="text-slate-400 hover:text-white transition-colors text-xl"
+            className={`mb-5 inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-bold text-purple-600 hover:bg-purple-600/10 ${athleteFocusStyle}`}
           >
-            ←
+            <span aria-hidden="true">←</span> Dashboard
           </button>
-          <div className="flex-1">
-            <h1 className="text-2xl font-bold">Meal History</h1>
-            <p className="text-xs text-slate-400">
-              {totalMealsCount} meal{totalMealsCount !== 1 ? 's' : ''} across {totalDays} day{totalDays !== 1 ? 's' : ''}
-              {hasMore ? ' loaded' : ''}
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="mb-2 text-xs font-extrabold uppercase tracking-widest text-purple-600">Your nutrition journal</p>
+              <h1 className="text-[32px] font-black leading-tight tracking-tight text-slate-950 sm:text-5xl">Meal History</h1>
+              <p className="mt-3 text-sm leading-relaxed text-slate-700 sm:text-base">
+                <span className="font-extrabold text-purple-600">{totalMealsCount}</span> meal{totalMealsCount !== 1 ? 's' : ''} across <span className="font-extrabold text-purple-600">{totalDays}</span> day{totalDays !== 1 ? 's' : ''}
+                {hasMore ? ' loaded' : ''}
+              </p>
+            </div>
+            <Button onClick={() => router.push('/athlete/meals')}>+ Log Meal</Button>
           </div>
-          <button
-            onClick={() => router.push('/athlete/meals')}
-            className="bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
-          >
-            + Log Meal
-          </button>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-lg mx-auto px-4 py-6">
+      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
         {/* Search */}
-        <div className="mb-6">
+        <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+          <label htmlFor="meal-history-search" className="mb-2 block text-sm font-bold text-slate-950">Search all meal history</label>
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+            <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-600">🔍</span>
             <input
+              id="meal-history-search"
               type="text"
               value={search}
               onChange={e => setSearch(e.target.value)}
               aria-label="Search all meal history"
               placeholder="Search meals..."
-              className="w-full bg-slate-800 border border-slate-700 text-white rounded-xl pl-10 pr-4 py-3 placeholder-slate-500 focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-600/20 transition-all"
+              className="min-h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-14 text-base text-slate-950 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2"
             />
             {search && (
               <button
                 onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                aria-label="Clear meal search"
+                className={`absolute right-1 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 ${athleteFocusStyle}`}
               >
                 ✕
               </button>
             )}
           </div>
-          {searchPending && <p role="status" className="text-xs text-slate-400 mt-2">Searching all history...</p>}
-          {hasMore && !searchPending && <p className="text-xs text-slate-500 mt-2">Showing recent results. Load older meals below to see more.</p>}
+          {searchPending && <p role="status" className="mt-2 text-sm font-medium text-slate-700">Searching all history...</p>}
+          {hasMore && !searchPending && <p className="mt-2 text-sm text-slate-700">Showing recent results. Load older meals below to see more.</p>}
         </div>
 
         {loadError && (
-          <div role="alert" className="mb-4 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-sm text-red-200">
+          <div role="alert" className="mb-4 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm font-medium text-red-800">
             <p>{loadError}</p>
-            <button onClick={() => setReloadKey(value => value + 1)} className="mt-2 underline">Retry history</button>
+            <button onClick={() => setReloadKey(value => value + 1)} className={`mt-2 inline-flex min-h-11 items-center rounded-lg px-2 font-bold underline underline-offset-4 hover:bg-red-100 ${athleteFocusStyle}`}>Retry history</button>
           </div>
         )}
 
         {loading && (
-          <div role="status" className="text-center py-12 text-slate-400">Loading meal history...</div>
+          <div role="status" className="rounded-2xl border border-slate-200 bg-white px-5 py-12 text-center font-semibold text-slate-700">Loading meal history...</div>
         )}
 
         {/* Empty State */}
         {dayGroups.length === 0 && !loading && !searchPending && !loadError && (
-          <div className="text-center py-16">
-            <div className="text-6xl mb-4">🍽️</div>
+          <div className="rounded-2xl border border-slate-200 bg-white px-5 py-12 text-center sm:py-16">
+            <div className="mb-4 text-5xl">🍽️</div>
             {search ? (
               <>
-                <h3 className="text-xl font-bold text-white mb-2">No meals found</h3>
-                <p className="text-slate-400 mb-6">Try a different search term</p>
+                <h3 className="mb-2 text-2xl font-extrabold tracking-tight text-slate-950">No meals found</h3>
+                <p className="mx-auto mb-6 max-w-sm text-base leading-relaxed text-slate-700">Try a different search term</p>
                 <Button onClick={() => setSearch('')} variant="secondary">
                   Clear Search
                 </Button>
               </>
             ) : (
               <>
-                <h3 className="text-xl font-bold text-white mb-2">No meals logged yet</h3>
-                <p className="text-slate-400 mb-6">Start tracking your nutrition to see your history here</p>
+                <h3 className="mb-2 text-2xl font-extrabold tracking-tight text-slate-950">No meals logged yet</h3>
+                <p className="mx-auto mb-6 max-w-sm text-base leading-relaxed text-slate-700">Start tracking your nutrition to see your history here</p>
                 <Button
                   onClick={() => router.push('/athlete/meals')}
-                  className="bg-purple-600 hover:bg-purple-700"
+                  className="bg-[#AAFF00] text-slate-950 hover:bg-[#9aeb00]"
                 >
                   Log Your First Meal
                 </Button>
@@ -569,7 +569,7 @@ export default function MealHistoryPage() {
         )}
 
         {/* Day Groups */}
-        <div className="space-y-4">
+        <div className="space-y-6">
           {dayGroups.map(group => {
             const isExpanded = expandedDays.has(group.date)
 
@@ -578,22 +578,24 @@ export default function MealHistoryPage() {
                 {/* Day Header */}
                 <button
                   onClick={() => toggleDay(group.date)}
-                  className="w-full bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex items-center justify-between hover:border-purple-600/40 transition-all"
+                  aria-expanded={isExpanded}
+                  aria-controls={`history-day-${group.date}`}
+                  className={`flex min-h-11 w-full min-w-0 flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-purple-600 sm:flex-row sm:items-center sm:justify-between sm:p-5 ${athleteFocusStyle}`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
                     <span className="text-lg">{isExpanded ? '▾' : '▸'}</span>
                     <div className="text-left">
-                      <h3 className="font-bold text-white">{formatHistoryDate(group.date, today)}</h3>
-                      <p className="text-xs text-slate-400">
+                      <h3 className="text-2xl font-black tracking-tight text-slate-950">{formatHistoryDate(group.date, today)}</h3>
+                      <p className="text-sm text-slate-700">
                         {group.meals.length} meal{group.meals.length !== 1 ? 's' : ''}
                       </p>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <p className="text-lg font-bold text-purple-400">
+                  <div className="min-w-0 text-left sm:text-right">
+                    <p className="text-3xl font-black tracking-tight text-purple-600">
                       {Math.round(group.totals.calories)} kcal
                     </p>
-                    <div className="flex gap-3 text-xs text-slate-400">
+                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-slate-700">
                       <span>{Math.round(group.totals.protein)}g P</span>
                       <span>{Math.round(group.totals.carbs)}g C</span>
                       <span>{Math.round(group.totals.fat)}g F</span>
@@ -603,7 +605,7 @@ export default function MealHistoryPage() {
 
                 {/* Meals for this day */}
                 {isExpanded && (
-                  <div className="mt-2 space-y-3 pl-2">
+                  <div id={`history-day-${group.date}`} className="mt-3 space-y-3 sm:pl-4">
                     {group.meals.map(meal => {
                       const isMealExpanded = expandedMeals.has(meal.id)
                       const totalMacros = (meal.protein || 0) + (meal.carbs || 0) + (meal.fat || 0)
@@ -612,51 +614,53 @@ export default function MealHistoryPage() {
                       const fatPct = totalMacros > 0 ? ((meal.fat || 0) / totalMacros) * 100 : 0
 
                       return (
-                        <Card key={meal.id} className="border-slate-700/50">
+                        <Card key={meal.id} className="border-slate-200 p-4 sm:p-5">
                           <CardContent>
                             {/* Meal Summary Row */}
                             <button
                               onClick={() => toggleMeal(meal.id)}
-                              className="w-full text-left"
+                              aria-expanded={isMealExpanded}
+                              aria-controls={`history-meal-${meal.id}`}
+                              className={`block min-h-11 w-full min-w-0 rounded-lg text-left ${athleteFocusStyle}`}
                             >
-                              <div className="flex items-center justify-between">
+                              <div className="flex min-w-0 items-start justify-between gap-3">
                                 <div className="flex-1 min-w-0">
-                                  <div className="flex items-center gap-2">
-                                    <h4 className="font-semibold text-white truncate">
+                                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <h4 className="w-full break-words text-lg font-extrabold leading-tight tracking-tight text-slate-950 sm:text-xl">
                                       {meal.meal_title}
                                     </h4>
                                     {meal.meal_type && (
-                                      <span className="text-xs px-1.5 py-0.5 rounded flex-shrink-0 bg-slate-700 text-slate-300 capitalize">
+                                      <span className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-semibold capitalize text-slate-800">
                                         {meal.meal_type === 'breakfast' ? '🌅' : meal.meal_type === 'lunch' ? '☀️' : meal.meal_type === 'dinner' ? '🌙' : '🍎'} {meal.meal_type}
                                       </span>
                                     )}
                                     {meal.confidence && (
-                                      <span className={`text-xs px-1.5 py-0.5 rounded flex-shrink-0 ${
-                                        meal.confidence === 'high' ? 'bg-green-500/20 text-green-400' :
-                                        meal.confidence === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                                        'bg-purple-500/20 text-purple-400'
+                                      <span aria-label={`AI confidence: ${meal.confidence}`} className={`text-xs px-1.5 py-0.5 rounded flex-shrink-0 ${
+                                        meal.confidence === 'high' ? 'bg-green-50 text-green-800' :
+                                        meal.confidence === 'medium' ? 'bg-amber-50 text-amber-800' :
+                                        'bg-purple-600/10 text-purple-600'
                                       }`}>
                                         {meal.confidence === 'high' ? '✓' : meal.confidence === 'medium' ? '~' : '?'}
                                       </span>
                                     )}
                                   </div>
-                                  <p className="text-xs text-slate-500 mt-0.5">
+                                  <p className="mt-2 text-sm text-slate-700">
                                     {formatTime(meal.logged_at || meal.created_at)}
                                   </p>
                                 </div>
-                                <div className="text-right flex-shrink-0 ml-3">
-                                  <p className="text-lg font-bold text-purple-400">{meal.calories || 0}</p>
-                                  <p className="text-xs text-slate-500">kcal</p>
+                                <div className="max-w-[45%] shrink-0 text-right">
+                                  <p className="break-words text-3xl font-black tracking-tight text-purple-600">{meal.calories || 0}</p>
+                                  <p className="text-sm text-slate-700">kcal</p>
                                 </div>
                               </div>
 
                               {/* Quick Macro Bar */}
-                              <div className="flex h-1.5 rounded-full overflow-hidden bg-slate-700 mt-3">
+                              <div aria-hidden="true" className="mt-4 flex h-2 overflow-hidden rounded-full bg-slate-100">
                                 <div className="bg-blue-500" style={{ width: `${proteinPct}%` }} />
                                 <div className="bg-purple-500" style={{ width: `${carbsPct}%` }} />
                                 <div className="bg-yellow-500" style={{ width: `${fatPct}%` }} />
                               </div>
-                              <div className="flex justify-between text-xs text-slate-500 mt-1">
+                              <div className="mt-2 flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm font-medium text-slate-700">
                                 <span>P: {meal.protein || 0}g</span>
                                 <span>C: {meal.carbs || 0}g</span>
                                 <span>F: {meal.fat || 0}g</span>
@@ -665,36 +669,38 @@ export default function MealHistoryPage() {
 
                             {/* Expanded Details */}
                             {isMealExpanded && (
-                              <div className="mt-4 pt-4 border-t border-slate-700/50 space-y-3">
+                              <div id={`history-meal-${meal.id}`} className="mt-4 space-y-4 border-t border-slate-200 pt-5">
 
                                 {/* Edit Mode */}
                                 {editingMeal === meal.id ? (
-                                  <div className="space-y-3" onClick={(e) => e.stopPropagation()}>
+                                  <div className="space-y-4" onClick={(e) => e.stopPropagation()}>
                                     {/* Meal Title */}
                                     <div>
-                                      <label className="text-xs text-slate-400 font-medium mb-1 block">Meal Name</label>
+                                      <label htmlFor={`history-editForm-meal_title-${meal.id}`} className="mb-2 block text-sm font-bold text-slate-950">Meal Name</label>
                                       <input
+                                        id={`history-editForm-meal_title-${meal.id}`}
                                         type="text"
                                         value={editForm.meal_title}
                                         onChange={(e) => setEditForm(prev => ({ ...prev, meal_title: e.target.value }))}
-                                        className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+                                        className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-base text-slate-950 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2"
                                       />
                                     </div>
 
                                     {/* Meal Type */}
                                     <div>
-                                      <label className="text-xs text-slate-400 font-medium mb-1 block">Category</label>
-                                      <div className="grid grid-cols-4 gap-1.5">
+                                      <p id={`history-category-${meal.id}`} className="mb-2 block text-sm font-bold text-slate-950">Category</p>
+                                      <div role="group" aria-labelledby={`history-category-${meal.id}`} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                                         {(['breakfast', 'lunch', 'dinner', 'snack'] as const).map(type => (
                                           <button
                                             key={type}
                                             type="button"
+                                            aria-pressed={editForm.meal_type === type}
                                             onClick={() => setEditForm(prev => ({ ...prev, meal_type: type }))}
-                                            className={`py-2 px-1 rounded-md text-xs font-medium capitalize transition-all ${
+                                            className={`min-h-11 rounded-xl border px-2 py-3 text-sm font-bold capitalize transition-colors ${
                                               editForm.meal_type === type
-                                                ? 'bg-purple-600 text-white'
-                                                : 'bg-slate-700 text-slate-400 hover:bg-slate-600'
-                                            }`}
+                                                ? 'border-purple-600 bg-purple-600/10 text-purple-600'
+                                                : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+                                            } ${athleteFocusStyle}`}
                                           >
                                             {type}
                                           </button>
@@ -704,42 +710,46 @@ export default function MealHistoryPage() {
 
                                     {/* Macros */}
                                     <div>
-                                      <label className="text-xs text-slate-400 font-medium mb-1 block">Macros</label>
-                                      <div className="grid grid-cols-2 gap-2">
+                                      <p className="mb-2 block text-sm font-bold text-slate-950">Macros</p>
+                                      <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
                                         <div>
-                                          <label className="text-[10px] text-slate-500 uppercase">Calories</label>
+                                          <label htmlFor={`history-editForm-calories-${meal.id}`} className="mb-2 block text-sm font-bold text-slate-950">Calories</label>
                                           <input
+                                            id={`history-editForm-calories-${meal.id}`}
                                             type="number"
                                             value={editForm.calories}
                                             onChange={(e) => setEditForm(prev => ({ ...prev, calories: e.target.value }))}
-                                            className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+                                            className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-base text-slate-950 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2"
                                           />
                                         </div>
                                         <div>
-                                          <label className="text-[10px] text-slate-500 uppercase">Protein (g)</label>
+                                          <label htmlFor={`history-editForm-protein-${meal.id}`} className="mb-2 block text-sm font-bold text-slate-950">Protein (g)</label>
                                           <input
+                                            id={`history-editForm-protein-${meal.id}`}
                                             type="number"
                                             value={editForm.protein}
                                             onChange={(e) => setEditForm(prev => ({ ...prev, protein: e.target.value }))}
-                                            className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+                                            className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-base text-slate-950 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2"
                                           />
                                         </div>
                                         <div>
-                                          <label className="text-[10px] text-slate-500 uppercase">Carbs (g)</label>
+                                          <label htmlFor={`history-editForm-carbs-${meal.id}`} className="mb-2 block text-sm font-bold text-slate-950">Carbs (g)</label>
                                           <input
+                                            id={`history-editForm-carbs-${meal.id}`}
                                             type="number"
                                             value={editForm.carbs}
                                             onChange={(e) => setEditForm(prev => ({ ...prev, carbs: e.target.value }))}
-                                            className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+                                            className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-base text-slate-950 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2"
                                           />
                                         </div>
                                         <div>
-                                          <label className="text-[10px] text-slate-500 uppercase">Fat (g)</label>
+                                          <label htmlFor={`history-editForm-fat-${meal.id}`} className="mb-2 block text-sm font-bold text-slate-950">Fat (g)</label>
                                           <input
+                                            id={`history-editForm-fat-${meal.id}`}
                                             type="number"
                                             value={editForm.fat}
                                             onChange={(e) => setEditForm(prev => ({ ...prev, fat: e.target.value }))}
-                                            className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+                                            className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-base text-slate-950 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2"
                                           />
                                         </div>
                                       </div>
@@ -747,28 +757,29 @@ export default function MealHistoryPage() {
 
                                     {/* Description */}
                                     <div>
-                                      <label className="text-xs text-slate-400 font-medium mb-1 block">Description</label>
+                                      <label htmlFor={`history-editForm-description-${meal.id}`} className="mb-2 block text-sm font-bold text-slate-950">Description</label>
                                       <textarea
+                                        id={`history-editForm-description-${meal.id}`}
                                         value={editForm.description}
                                         onChange={(e) => setEditForm(prev => ({ ...prev, description: e.target.value }))}
                                         rows={2}
-                                        className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500 resize-none"
+                                        className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-base text-slate-950 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 resize-y"
                                         placeholder="What did you eat?"
                                       />
                                     </div>
 
                                     {/* Save / Cancel */}
-                                    <div className="flex gap-2">
+                                    <div className="flex flex-wrap gap-2">
                                       <button
                                         onClick={() => saveEdit(meal.id)}
                                         disabled={saving || !editForm.meal_title.trim()}
-                                        className="flex-1 py-2.5 rounded-lg font-semibold text-sm bg-purple-600 hover:bg-purple-700 text-white transition-colors disabled:opacity-50"
+                                        className={`min-h-11 flex-1 rounded-xl bg-[#AAFF00] px-4 py-3 text-sm font-bold text-slate-950 transition-colors hover:bg-[#9aeb00] disabled:opacity-50 ${athleteFocusStyle}`}
                                       >
                                         {saving ? '⏳ Saving...' : '✓ Save Changes'}
                                       </button>
                                       <button
                                         onClick={() => setEditingMeal(null)}
-                                        className="px-4 py-2.5 rounded-lg text-sm bg-slate-700 hover:bg-slate-600 text-slate-300 transition-colors"
+                                        className={`min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-800 transition-colors hover:bg-slate-100 ${athleteFocusStyle}`}
                                       >
                                         Cancel
                                       </button>
@@ -783,66 +794,66 @@ export default function MealHistoryPage() {
                                     alt={meal.meal_title}
                                     loading="lazy"
                                     decoding="async"
-                                    className="w-full h-48 object-cover rounded-lg"
+                                    className="h-48 w-full rounded-xl object-cover sm:h-64"
                                   />
                                 )}
 
                                 {/* Description */}
                                 {meal.description && (
                                   <div>
-                                    <p className="text-xs text-slate-400 font-medium mb-1">Description</p>
-                                    <p className="text-sm text-slate-300">{meal.description}</p>
+                                    <p className="mb-2 text-sm font-bold text-slate-950">Description</p>
+                                    <p className="break-words text-sm leading-relaxed text-slate-800">{meal.description}</p>
                                   </div>
                                 )}
 
                                 {/* Detailed Macros */}
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                  <div className="bg-slate-700/50 rounded-lg p-2 text-center">
-                                    <p className="text-xs text-slate-400">Calories</p>
-                                    <p className="font-bold text-white">{meal.calories || 0}</p>
-                                    <p className="text-xs text-slate-500">kcal</p>
+                                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+                                    <p className="text-sm text-slate-700">Calories</p>
+                                    <p className="text-2xl font-black tracking-tight text-slate-950">{meal.calories || 0}</p>
+                                    <p className="text-sm text-slate-700">kcal</p>
                                   </div>
-                                  <div className="bg-slate-700/50 rounded-lg p-2 text-center">
-                                    <p className="text-xs text-blue-400">Protein</p>
-                                    <p className="font-bold text-white">{meal.protein || 0}g</p>
-                                    <p className="text-xs text-slate-500">{Math.round(proteinPct)}%</p>
+                                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+                                    <p className="text-sm font-semibold text-blue-800">Protein</p>
+                                    <p className="text-2xl font-black tracking-tight text-slate-950">{meal.protein || 0}g</p>
+                                    <p className="text-sm text-slate-700">{Math.round(proteinPct)}%</p>
                                   </div>
-                                  <div className="bg-slate-700/50 rounded-lg p-2 text-center">
-                                    <p className="text-xs text-purple-400">Carbs</p>
-                                    <p className="font-bold text-white">{meal.carbs || 0}g</p>
-                                    <p className="text-xs text-slate-500">{Math.round(carbsPct)}%</p>
+                                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+                                    <p className="text-sm font-semibold text-purple-600">Carbs</p>
+                                    <p className="text-2xl font-black tracking-tight text-slate-950">{meal.carbs || 0}g</p>
+                                    <p className="text-sm text-slate-700">{Math.round(carbsPct)}%</p>
                                   </div>
-                                  <div className="bg-slate-700/50 rounded-lg p-2 text-center">
-                                    <p className="text-xs text-yellow-400">Fat</p>
-                                    <p className="font-bold text-white">{meal.fat || 0}g</p>
-                                    <p className="text-xs text-slate-500">{Math.round(fatPct)}%</p>
+                                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+                                    <p className="text-sm font-semibold text-amber-800">Fat</p>
+                                    <p className="text-2xl font-black tracking-tight text-slate-950">{meal.fat || 0}g</p>
+                                    <p className="text-sm text-slate-700">{Math.round(fatPct)}%</p>
                                   </div>
                                 </div>
 
                                 {/* AI Feedback */}
                                 {meal.ai_feedback && (
-                                  <div className="bg-purple-500/10 border border-purple-500/20 rounded-lg p-3">
-                                    <p className="text-xs text-purple-300 font-medium mb-1">💡 Coach&apos;s Feedback</p>
-                                    <p className="text-sm text-slate-300">{meal.ai_feedback}</p>
+                                  <div className="rounded-xl border border-purple-600/20 bg-purple-600/5 p-4">
+                                    <p className="mb-2 text-sm font-bold text-purple-600">💡 Coach&apos;s Feedback</p>
+                                    <p className="break-words text-sm leading-relaxed text-slate-800">{meal.ai_feedback}</p>
                                   </div>
                                 )}
 
                                 {/* Next Step */}
                                 {meal.ai_next_step && (
-                                  <div className="bg-slate-700/50 rounded-lg p-3">
-                                    <p className="text-xs text-slate-400 font-medium mb-1">Next Step</p>
-                                    <p className="text-sm text-slate-200">{meal.ai_next_step}</p>
+                                  <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
+                                    <p className="mb-2 text-sm font-bold text-slate-950">Next Step</p>
+                                    <p className="break-words text-sm leading-relaxed text-blue-800">{meal.ai_next_step}</p>
                                   </div>
                                 )}
 
                                 {/* Confidence */}
                                 {meal.confidence && (
-                                  <div className="flex items-center justify-between text-sm">
-                                    <span className="text-slate-400">AI Confidence</span>
+                                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                                    <span className="text-slate-700">AI Confidence</span>
                                     <span className={`text-xs font-bold uppercase px-3 py-1 rounded-full ${
-                                      meal.confidence === 'high' ? 'bg-green-500/20 text-green-400' :
-                                      meal.confidence === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                                      'bg-red-500/20 text-red-400'
+                                      meal.confidence === 'high' ? 'bg-green-50 text-green-800' :
+                                      meal.confidence === 'medium' ? 'bg-amber-50 text-amber-800' :
+                                      'bg-red-50 text-red-800'
                                     }`}>
                                       {meal.confidence}
                                     </span>
@@ -853,77 +864,82 @@ export default function MealHistoryPage() {
                                 <div className="flex flex-col gap-2 mt-2">
                                   {/* Meal type picker (shown when re-logging) */}
                                   {relogPicker === meal.id && (
-                                    <div className="bg-slate-800 border border-slate-600 rounded-lg p-3 space-y-3" onClick={(e) => e.stopPropagation()}>
+                                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-4" onClick={(e) => e.stopPropagation()}>
                                       <div>
-                                        <p className="text-slate-200 text-sm font-semibold">Customize before logging</p>
-                                        <p className="text-slate-500 text-xs mt-1">Change the portion details and macro totals for this copy. The original history entry will stay unchanged.</p>
+                                        <p className="text-base font-extrabold text-slate-950">Customize before logging</p>
+                                        <p className="mt-2 text-sm leading-relaxed text-slate-700">Change the portion details and macro totals for this copy. The original history entry will stay unchanged.</p>
                                       </div>
                                       <div>
-                                        <label className="text-[10px] text-slate-500 uppercase">Meal name</label>
+                                        <label htmlFor={`history-relogForm-meal_title-${meal.id}`} className="mb-2 block text-sm font-bold text-slate-950">Meal name</label>
                                         <input
+                                          id={`history-relogForm-meal_title-${meal.id}`}
                                           type="text"
                                           value={relogForm.meal_title}
                                           onChange={(e) => setRelogForm(prev => ({ ...prev, meal_title: e.target.value }))}
-                                          className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+                                          className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-base text-slate-950 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2"
                                         />
                                       </div>
-                                      <div className="grid grid-cols-2 gap-2">
+                                      <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
                                         <div>
-                                          <label className="text-[10px] text-slate-500 uppercase">Log date</label>
+                                          <label htmlFor={`history-relogForm-date-${meal.id}`} className="mb-2 block text-sm font-bold text-slate-950">Log date</label>
                                           <input
+                                            id={`history-relogForm-date-${meal.id}`}
                                             type="date"
                                             value={relogForm.date}
                                             onChange={(e) => setRelogForm(prev => ({ ...prev, date: e.target.value }))}
-                                            className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+                                            className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-base text-slate-950 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2"
                                           />
                                         </div>
                                         <div>
-                                          <label className="text-[10px] text-slate-500 uppercase">Meal type</label>
+                                          <label htmlFor={`history-relogForm-meal_type-${meal.id}`} className="mb-2 block text-sm font-bold text-slate-950">Meal type</label>
                                           <select
+                                            id={`history-relogForm-meal_type-${meal.id}`}
                                             value={relogForm.meal_type}
                                             onChange={(e) => setRelogForm(prev => ({ ...prev, meal_type: e.target.value as typeof prev.meal_type }))}
-                                            className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+                                            className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-base text-slate-950 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2"
                                           >
                                             {(['breakfast', 'lunch', 'dinner', 'snack'] as const).map(type => <option key={type} value={type}>{type}</option>)}
                                           </select>
                                         </div>
                                       </div>
                                       <div>
-                                        <label className="text-[10px] text-slate-500 uppercase">What changed?</label>
+                                        <label htmlFor={`history-relogForm-description-${meal.id}`} className="mb-2 block text-sm font-bold text-slate-950">What changed?</label>
                                         <textarea
+                                          id={`history-relogForm-description-${meal.id}`}
                                           value={relogForm.description}
                                           onChange={(e) => setRelogForm(prev => ({ ...prev, description: e.target.value }))}
                                           rows={2}
                                           placeholder="Example: 2 cups rice instead of 1 cup; added avocado"
-                                          className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 resize-none"
+                                          className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-base text-slate-950 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 resize-y"
                                         />
                                       </div>
                                       <div>
-                                        <label className="text-[10px] text-slate-500 uppercase">Updated totals</label>
-                                        <div className="grid grid-cols-2 gap-2 mt-1">
+                                        <p className="mb-2 block text-sm font-bold text-slate-950">Updated totals</p>
+                                        <div className="mt-2 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
                                           {([['calories', 'Calories'], ['protein', 'Protein (g)'], ['carbs', 'Carbs (g)'], ['fat', 'Fat (g)']] as const).map(([field, label]) => (
                                             <div key={field}>
-                                              <label className="text-[10px] text-slate-500">{label}</label>
+                                              <label htmlFor={`history-relogForm-${field}-${meal.id}`} className="mb-2 block text-sm font-bold text-slate-950">{label}</label>
                                               <input
+                                                id={`history-relogForm-${field}-${meal.id}`}
                                                 type="number"
                                                 min="0"
                                                 step="any"
                                                 value={relogForm[field]}
                                                 onChange={(e) => setRelogForm(prev => ({ ...prev, [field]: e.target.value }))}
-                                                className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-purple-500"
+                                                className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-base text-slate-950 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2"
                                               />
                                             </div>
                                           ))}
                                         </div>
                                       </div>
-                                      <div className="flex gap-2">
+                                      <div className="flex flex-wrap gap-2">
                                         <button
                                           onClick={(e) => {
                                             e.stopPropagation()
                                             saveRelog(meal)
                                           }}
                                           disabled={loggingAgain === meal.id || !relogForm.meal_title.trim() || !relogForm.date}
-                                          className="flex-1 py-2 rounded-lg font-semibold text-sm bg-purple-600 hover:bg-purple-700 text-white transition-colors disabled:opacity-50"
+                                          className={`min-h-11 flex-1 rounded-xl bg-[#AAFF00] px-4 py-3 text-sm font-bold text-slate-950 transition-colors hover:bg-[#9aeb00] disabled:opacity-50 ${athleteFocusStyle}`}
                                         >
                                           {loggingAgain === meal.id ? '⏳ Saving...' : '✓ Save Copy'}
                                         </button>
@@ -932,7 +948,7 @@ export default function MealHistoryPage() {
                                             e.stopPropagation()
                                             setRelogPicker(null)
                                           }}
-                                          className="px-4 py-2 rounded-lg text-sm bg-slate-700 hover:bg-slate-600 text-slate-300 transition-colors"
+                                          className={`min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-800 transition-colors hover:bg-slate-100 ${athleteFocusStyle}`}
                                         >
                                           Cancel
                                         </button>
@@ -946,7 +962,7 @@ export default function MealHistoryPage() {
                                       e.stopPropagation()
                                       startEdit(meal)
                                     }}
-                                    className="py-2.5 px-4 rounded-lg font-semibold text-sm bg-slate-600/50 text-slate-200 border border-slate-500/30 hover:bg-slate-600 hover:border-slate-500/50 transition-all active:scale-[0.97]"
+                                    className={`min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-800 transition-colors hover:bg-slate-100 ${athleteFocusStyle}`}
                                   >
                                     ✏️ Edit Original
                                   </button>
@@ -956,13 +972,15 @@ export default function MealHistoryPage() {
                                       saveMealAsTemplate(meal)
                                     }}
                                     disabled={savingTemplate === meal.id || savedTemplate === meal.id}
-                                    className={`py-2.5 px-3 rounded-lg font-semibold text-sm border transition-all active:scale-[0.97] ${
+                                    aria-label={savedTemplate === meal.id ? 'Meal template saved' : 'Save meal as template'}
+                                    aria-live="polite"
+                                    className={`min-h-11 rounded-xl border px-4 py-3 text-sm font-bold transition-colors disabled:opacity-60 ${
                                       savedTemplate === meal.id
-                                        ? 'bg-green-500/15 border-green-500/30 text-green-300'
-                                        : 'bg-slate-700/60 border-slate-600 text-slate-200 hover:border-purple-500/45 hover:text-white'
-                                    }`}
+                                        ? 'border-green-200 bg-green-50 text-green-800'
+                                        : 'border-slate-300 bg-white text-slate-800 hover:border-purple-600 hover:text-purple-600'
+                                    } ${athleteFocusStyle}`}
                                   >
-                                    {savedTemplate === meal.id ? '✓ Saved' : savingTemplate === meal.id ? 'Saving...' : '⚡ Save'}
+                                    {savedTemplate === meal.id ? '✓ Saved' : savingTemplate === meal.id ? 'Saving...' : '⚡ Save Template'}
                                   </button>
                                   <button
                                     onClick={(e) => {
@@ -970,13 +988,14 @@ export default function MealHistoryPage() {
                                       startRelogEdit(meal)
                                     }}
                                     disabled={loggingAgain === meal.id || loggedSuccess === meal.id}
-                                    className={`flex-1 py-2.5 rounded-lg font-semibold text-sm transition-all active:scale-[0.97] ${
+                                    aria-live="polite"
+                                    className={`min-h-11 flex-1 basis-44 rounded-xl px-4 py-3 text-sm font-bold transition-colors disabled:opacity-60 ${
                                       loggedSuccess === meal.id
-                                        ? 'bg-green-500/20 text-green-400 border border-green-500/30'
+                                        ? 'border border-green-200 bg-green-50 text-green-800'
                                         : loggingAgain === meal.id
-                                        ? 'bg-slate-700 text-slate-400 cursor-wait'
-                                        : 'bg-purple-600/20 text-purple-300 border border-purple-500/30 hover:bg-purple-600/30 hover:border-purple-500/50'
-                                    }`}
+                                        ? 'border border-slate-200 bg-slate-100 text-slate-700 cursor-wait'
+                                        : 'border border-[#AAFF00] bg-[#AAFF00] text-slate-950 hover:bg-[#9aeb00]'
+                                    } ${athleteFocusStyle}`}
                                   >
                                     {loggedSuccess === meal.id
                                       ? '✅ Logged!'
@@ -985,14 +1004,14 @@ export default function MealHistoryPage() {
                                       : '🔄 Customize & Log'}
                                   </button>
                                   {confirmDelete === meal.id ? (
-                                    <div className="flex gap-1.5">
+                                    <div className="flex flex-wrap gap-2">
                                       <button
                                         onClick={(e) => {
                                           e.stopPropagation()
                                           deleteMeal(meal.id)
                                         }}
                                         disabled={deleting === meal.id}
-                                        className="px-4 py-2.5 rounded-lg font-semibold text-sm bg-red-600 hover:bg-red-700 text-white transition-colors"
+                                        className={`min-h-11 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-800 transition-colors hover:bg-red-100 ${athleteFocusStyle}`}
                                       >
                                         {deleting === meal.id ? '...' : 'Yes, Delete'}
                                       </button>
@@ -1001,7 +1020,7 @@ export default function MealHistoryPage() {
                                           e.stopPropagation()
                                           setConfirmDelete(null)
                                         }}
-                                        className="px-4 py-2.5 rounded-lg font-semibold text-sm bg-slate-700 hover:bg-slate-600 text-slate-300 transition-colors"
+                                        className={`min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-800 transition-colors hover:bg-slate-100 ${athleteFocusStyle}`}
                                       >
                                         Cancel
                                       </button>
@@ -1012,7 +1031,8 @@ export default function MealHistoryPage() {
                                         e.stopPropagation()
                                         setConfirmDelete(meal.id)
                                       }}
-                                      className="px-4 py-2.5 rounded-lg text-sm text-red-400 bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 hover:border-red-500/30 transition-all"
+                                      aria-label={`Delete ${meal.meal_title}`}
+                                      className={`min-h-11 min-w-11 rounded-xl border border-red-200 bg-red-50 px-3 py-3 text-sm font-bold text-red-800 transition-colors hover:bg-red-100 ${athleteFocusStyle}`}
                                     >
                                       🗑️
                                     </button>

@@ -3,9 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/Button'
 import { PushNotificationToggle } from '@/components/PushNotificationManager'
-import { Card, CardHeader, CardContent } from '@/components/ui/Card'
+import { Button, Card, CardHeader, CardContent, Input, athletePageStyle, athleteFocusStyle } from '@/components/athlete-ui'
 
 interface ProfileData {
   id: string
@@ -437,76 +436,77 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-4xl mb-4 animate-pulse">👤</div>
-          <p className="text-slate-400">Loading profile...</p>
+      <main className="flex min-h-screen items-center justify-center bg-[#f6f7fa] px-4 py-12 text-slate-950" style={athletePageStyle}>
+        <div role="status" className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <div aria-hidden="true" className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-purple-600/20 border-t-purple-600 motion-reduce:animate-none" />
+          <p className="text-lg font-bold">Loading profile...</p>
         </div>
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-slate-900 text-white pb-20">
-      {/* Header */}
-      <div className="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800">
-        <div className="max-w-lg mx-auto px-4 py-4 flex items-center gap-4">
-          <button
-            onClick={() => router.push('/athlete/dashboard')}
-            className="text-slate-400 hover:text-white transition-colors text-xl"
-          >
-            ←
-          </button>
-          <div className="flex-1">
-            <h1 className="text-2xl font-bold">My Profile</h1>
-            <p className="text-xs text-slate-400">Manage your {athlete?.user_type === 'member' ? 'fitness' : 'athlete'} profile</p>
-          </div>
-          {!editing && (
+    <main className="min-h-screen bg-[#f6f7fa] pb-12 text-slate-950" style={athletePageStyle}>
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-4xl px-4 py-4 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <button
-              onClick={startEditing}
-              className="text-xs px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors font-medium"
+              onClick={() => router.push('/athlete/dashboard')}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-bold text-purple-600 transition-colors hover:bg-purple-600/10 ${athleteFocusStyle}`}
             >
-              Edit
+              <span aria-hidden="true">←</span> Dashboard
             </button>
-          )}
+            <p className="text-sm font-black tracking-tight text-purple-600">Fuel Different</p>
+          </div>
+          <div className="flex flex-wrap items-end justify-between gap-4 pb-3 pt-5 sm:pt-7">
+            <div className="min-w-0">
+              <h1 className="text-[32px] font-black leading-none tracking-tight sm:text-5xl">My Profile</h1>
+              <p className="mt-3 text-base leading-relaxed text-slate-700">Manage your {athlete?.user_type === 'member' ? 'fitness' : 'athlete'} profile</p>
+            </div>
+            {!editing && (
+              <Button onClick={startEditing}>Edit Profile</Button>
+            )}
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-lg mx-auto px-4 py-6">
+      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
         {/* Success Message */}
         {success && (
-          <div className="mb-6 bg-green-500/10 border border-green-500/30 rounded-xl p-4">
-            <p className="text-sm text-green-400">{success}</p>
+          <div role="status" className="mb-6 rounded-2xl border border-green-200 bg-green-50 p-4">
+            <p className="text-sm font-semibold leading-relaxed text-green-800">{success}</p>
           </div>
         )}
 
         {/* Error Message */}
         {error && (
-          <div className="mb-6 bg-red-500/10 border border-red-500/30 rounded-xl p-4">
-            <p className="text-sm text-red-400">{error}</p>
+          <div role="alert" className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4">
+            <p className="text-sm font-semibold leading-relaxed text-red-800">{error}</p>
           </div>
         )}
 
         {/* Profile Header Card */}
-        <Card className="mb-6 bg-gradient-to-br from-purple-600/10 to-purple-600/5 border-purple-600/20">
+        <Card className="mb-6 shadow-sm">
           <CardContent>
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-purple-600 flex items-center justify-center text-2xl flex-shrink-0">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+              <div aria-hidden="true" className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-purple-600/20 bg-purple-600/10 text-3xl font-black text-purple-600 sm:h-20 sm:w-20 sm:text-4xl">
                 {profile?.full_name?.charAt(0)?.toUpperCase() || '👤'}
               </div>
-              <div className="flex-1 min-w-0">
+              <div className="min-w-0 flex-1">
                 {editing ? (
-                  <input
+                  <Input
+                    id="profile-full-name"
+                    label="Full name"
                     type="text"
                     value={editForm.full_name}
                     onChange={e => setEditForm(prev => ({ ...prev, full_name: e.target.value }))}
-                    className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-lg font-bold focus:outline-none focus:border-purple-600 transition-colors"
+                    className="text-lg font-bold"
                   />
                 ) : (
-                  <h2 className="text-xl font-bold truncate">{profile?.full_name}</h2>
+                  <h2 className="break-words text-2xl font-black leading-tight tracking-tight sm:text-3xl">{profile?.full_name}</h2>
                 )}
-                <p className="text-sm text-slate-400 truncate">{profile?.email}</p>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="mt-2 break-words text-base text-slate-700">{profile?.email}</p>
+                <p className="mt-1 text-sm text-slate-600">
                   Member since {profile?.created_at ? new Date(profile.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '—'}
                 </p>
               </div>
@@ -514,65 +514,59 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
 
-        {/* Subscription Management Card */}
-        {!editing && (
-          <Card className="mb-6 border-slate-700/50">
-            <CardContent>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-white">Subscription</p>
-                  <p className="text-xs text-slate-400 mt-1">
-                    {profile?.subscription_status === 'active'
-                      ? 'Active — $25/month'
-                      : profile?.subscription_status === 'past_due'
-                      ? 'Past due — please update payment'
-                      : 'Inactive'}
-                  </p>
-                </div>
-                <button
+        <div className="grid min-w-0 gap-x-6 sm:grid-cols-2">
+          {/* Subscription Management Card */}
+          {!editing && (
+            <Card className="mb-6">
+              <CardContent>
+                <h2 className="text-xl font-extrabold tracking-tight">Subscription</h2>
+                <p className={`mt-2 text-base font-semibold ${profile?.subscription_status === 'active' ? 'text-green-800' : profile?.subscription_status === 'past_due' ? 'text-amber-800' : 'text-slate-700'}`}>
+                  {profile?.subscription_status === 'active'
+                    ? 'Active — $25/month'
+                    : profile?.subscription_status === 'past_due'
+                    ? 'Past due — please update payment'
+                    : 'Inactive'}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-700">
+                  Update payment method, view invoices, or cancel subscription
+                </p>
+                <Button
                   onClick={handleManageSubscription}
                   disabled={portalLoading}
-                  className="text-xs px-3 py-1.5 bg-slate-700 hover:bg-slate-600 disabled:bg-slate-700/50 text-slate-300 rounded-lg transition-colors font-medium"
+                  aria-busy={portalLoading}
+                  variant="secondary"
+                  className="mt-4 w-full sm:w-auto"
                 >
                   {portalLoading ? 'Opening...' : 'Manage Billing'}
-                </button>
-              </div>
-              <p className="text-xs text-slate-500 mt-2">
-                Update payment method, view invoices, or cancel subscription
-              </p>
-            </CardContent>
-          </Card>
-        )}
+                </Button>
+              </CardContent>
+            </Card>
+          )}
 
-        {/* Contact Info */}
-        {!editing && (
-          <Card className="mb-6 border-slate-700/50">
-            <CardContent>
-              <div className="space-y-4">
-                <div>
-                  <p className="text-xs text-slate-400 font-medium mb-1">Phone</p>
-                  <p className="text-sm text-white">{profile?.phone || '—'}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
+          {/* Contact Info */}
+          {!editing && (
+            <Card className="mb-6">
+              <CardHeader title="Contact info" />
+              <CardContent>
+                <p className="mb-1 text-sm font-bold text-slate-700">Phone</p>
+                <p className="break-words text-base font-semibold text-slate-950">{profile?.phone || '—'}</p>
+              </CardContent>
+            </Card>
+          )}
+        </div>
 
         {editing && (
-          <Card className="mb-6 border-slate-700/50">
+          <Card className="mb-6">
+            <CardHeader title="Contact info" />
             <CardContent>
-              <div className="space-y-4">
-                <div>
-                  <p className="text-xs text-slate-400 font-medium mb-1">Phone</p>
-                  <input
-                    type="tel"
-                    value={editForm.phone}
-                    onChange={e => setEditForm(prev => ({ ...prev, phone: e.target.value }))}
-                    placeholder="(555) 123-4567"
-                    className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-600 transition-colors placeholder-slate-500"
-                  />
-                </div>
-              </div>
+              <Input
+                id="profile-phone"
+                label="Phone"
+                type="tel"
+                value={editForm.phone}
+                onChange={e => setEditForm(prev => ({ ...prev, phone: e.target.value }))}
+                placeholder="(555) 123-4567"
+              />
             </CardContent>
           </Card>
         )}
@@ -581,110 +575,108 @@ export default function ProfilePage() {
         {athlete && (() => {
           const isAthlete = athlete.user_type !== 'member'
           return (
-          <Card className="mb-6 border-slate-700/50">
+          <Card className="mb-6">
+            <CardHeader title={isAthlete ? 'Athlete details' : 'Fitness details'} />
             <CardContent>
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-xs text-slate-400 font-medium mb-1">Date of Birth</p>
-                    <p className="text-sm text-white">{formatDate(athlete.dob)}</p>
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 gap-5 min-[380px]:grid-cols-2 sm:gap-6">
+                  <div className="min-w-0">
+                    <p className="mb-1 text-sm font-bold text-slate-700">Date of Birth</p>
+                    <p className="break-words text-base font-semibold text-slate-950">{formatDate(athlete.dob)}</p>
                   </div>
-                  <div>
-                    <p className="text-xs text-slate-400 font-medium mb-1">Age</p>
-                    <p className="text-sm text-white">{calculateAge(athlete.dob)}</p>
+                  <div className="min-w-0">
+                    <p className="mb-1 text-sm font-bold text-slate-700">Age</p>
+                    <p className="text-base font-semibold text-slate-950">{calculateAge(athlete.dob)}</p>
                   </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-xs text-slate-400 font-medium mb-1">Sex</p>
-                    <p className="text-sm text-white capitalize">{athlete.sex || '—'}</p>
+                  <div className="min-w-0">
+                    <p className="mb-1 text-sm font-bold text-slate-700">Sex</p>
+                    <p className="text-base font-semibold capitalize text-slate-950">{athlete.sex || '—'}</p>
                   </div>
                   {isAthlete && (
-                    <div>
-                      <p className="text-xs text-slate-400 font-medium mb-1">Grade</p>
-                      <p className="text-sm text-white">{athlete.grade || '—'}</p>
+                    <div className="min-w-0">
+                      <p className="mb-1 text-sm font-bold text-slate-700">Grade</p>
+                      <p className="text-base font-semibold text-slate-950">{athlete.grade || '—'}</p>
                     </div>
                   )}
                   {!isAthlete && (
-                    <div>
-                      <p className="text-xs text-slate-400 font-medium mb-1">Activity Level</p>
-                      <p className="text-sm text-white capitalize">{athlete.activity_level?.replace(/_/g, ' ') || '—'}</p>
+                    <div className="min-w-0">
+                      <p className="mb-1 text-sm font-bold text-slate-700">Activity Level</p>
+                      <p className="break-words text-base font-semibold capitalize text-slate-950">{athlete.activity_level?.replace(/_/g, ' ') || '—'}</p>
                     </div>
                   )}
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-xs text-slate-400 font-medium mb-1">Height</p>
-                    <p className="text-sm text-white">{formatHeight(athlete.height_inches)}</p>
+                  <div className="min-w-0">
+                    <p className="mb-1 text-sm font-bold text-slate-700">Height</p>
+                    <p className="text-2xl font-black tracking-tight text-purple-600">{formatHeight(athlete.height_inches)}</p>
                   </div>
-                  <div>
-                    <p className="text-xs text-slate-400 font-medium mb-1">Weight</p>
+                  <div className="min-w-0">
                     {editing ? (
-                      <input
+                      <Input
+                        id="profile-weight"
+                        label="Weight (lbs)"
                         type="number"
                         value={editForm.weight_lbs}
                         onChange={e => setEditForm(prev => ({ ...prev, weight_lbs: e.target.value }))}
-                        className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-600 transition-colors"
                       />
                     ) : (
-                      <p className="text-sm text-white">{athlete.weight_lbs ? `${athlete.weight_lbs} lbs` : '—'}</p>
+                      <>
+                        <p className="mb-1 text-sm font-bold text-slate-700">Weight</p>
+                        <p className="text-2xl font-black tracking-tight text-purple-600">{athlete.weight_lbs ? `${athlete.weight_lbs} lbs` : '—'}</p>
+                      </>
                     )}
                   </div>
+
+                  {/* Athlete-only fields */}
+                  {isAthlete && (
+                    <>
+                      <div className="min-w-0">
+                        <p className="mb-1 text-sm font-bold text-slate-700">Sport</p>
+                        <p className="break-words text-base font-semibold text-slate-950">{SPORT_LABELS[athlete.sport || ''] || athlete.sport || '—'}</p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="mb-1 text-sm font-bold text-slate-700">Position</p>
+                        <p className="break-words text-base font-semibold capitalize text-slate-950">{athlete.position || '—'}</p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="mb-1 text-sm font-bold text-slate-700">School</p>
+                        <p className="break-words text-base font-semibold text-slate-950">{athlete.school || '—'}</p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="mb-1 text-sm font-bold text-slate-700">Team Level</p>
+                        <p className="break-words text-base font-semibold capitalize text-slate-950">{athlete.team_level || '—'}</p>
+                      </div>
+                      <div className="min-w-0 min-[380px]:col-span-2">
+                        {editing ? (
+                          <>
+                            <label htmlFor="profile-season" className="mb-2 block text-base font-bold text-slate-950">Season Phase</label>
+                            <select
+                              id="profile-season"
+                              value={editForm.season_phase}
+                              onChange={e => setEditForm(prev => ({ ...prev, season_phase: e.target.value }))}
+                              className={`min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 ${athleteFocusStyle}`}
+                            >
+                              {Object.entries(SEASON_LABELS).map(([value, label]) => (
+                                <option key={value} value={value}>{label}</option>
+                              ))}
+                            </select>
+                          </>
+                        ) : (
+                          <>
+                            <p className="mb-1 text-sm font-bold text-slate-700">Season Phase</p>
+                            <p className="text-base font-semibold text-slate-950">{SEASON_LABELS[athlete.season_phase || ''] || athlete.season_phase || '—'}</p>
+                          </>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </div>
-
-                {/* Athlete-only fields */}
-                {isAthlete && (
-                  <>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <p className="text-xs text-slate-400 font-medium mb-1">Sport</p>
-                        <p className="text-sm text-white">{SPORT_LABELS[athlete.sport || ''] || athlete.sport || '—'}</p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-slate-400 font-medium mb-1">Position</p>
-                        <p className="text-sm text-white capitalize">{athlete.position || '—'}</p>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <p className="text-xs text-slate-400 font-medium mb-1">School</p>
-                        <p className="text-sm text-white">{athlete.school || '—'}</p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-slate-400 font-medium mb-1">Team Level</p>
-                        <p className="text-sm text-white capitalize">{athlete.team_level || '—'}</p>
-                      </div>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-slate-400 font-medium mb-1">Season Phase</p>
-                      {editing ? (
-                        <select
-                          value={editForm.season_phase}
-                          onChange={e => setEditForm(prev => ({ ...prev, season_phase: e.target.value }))}
-                          className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-600 transition-colors"
-                        >
-                          {Object.entries(SEASON_LABELS).map(([value, label]) => (
-                            <option key={value} value={value}>{label}</option>
-                          ))}
-                        </select>
-                      ) : (
-                        <p className="text-sm text-white">{SEASON_LABELS[athlete.season_phase || ''] || athlete.season_phase || '—'}</p>
-                      )}
-                    </div>
-                  </>
-                )}
 
                 {/* Member-only fields */}
                 {!isAthlete && athlete.training_style && (
                   <div>
-                    <p className="text-xs text-slate-400 font-medium mb-1">Training Style</p>
-                    <div className="flex flex-wrap gap-1.5 mt-1">
+                    <p className="mb-2 text-sm font-bold text-slate-700">Training Style</p>
+                    <div className="flex flex-wrap gap-2">
                       {athlete.training_style.split(',').map((style, i) => (
-                        <span key={i} className="text-xs px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/20 capitalize">
+                        <span key={i} className="break-words rounded-full border border-purple-600/20 bg-purple-600/10 px-3 py-1.5 text-sm font-semibold capitalize text-purple-600">
                           {style.trim()}
                         </span>
                       ))}
@@ -692,100 +684,117 @@ export default function ProfilePage() {
                   </div>
                 )}
 
-                <div>
-                  <p className="text-xs text-slate-400 font-medium mb-1">Training Schedule</p>
-                  {editing ? (
-                    <input
-                      type="text"
-                      value={editForm.training_schedule}
-                      onChange={e => setEditForm(prev => ({ ...prev, training_schedule: e.target.value }))}
-                      placeholder="e.g., 5 days/week"
-                      className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-600 transition-colors placeholder-slate-500"
-                    />
-                  ) : (
-                    <p className="text-sm text-white">{athlete.training_schedule || '—'}</p>
-                  )}
-                </div>
-
-                <div>
-                  <p className="text-xs text-slate-400 font-medium mb-1">Goal</p>
-                  {editing ? (
-                    <select
-                      value={editForm.goal_phase}
-                      onChange={e => setEditForm(prev => ({ ...prev, goal_phase: e.target.value }))}
-                      className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-600 transition-colors"
-                    >
-                      {Object.entries(GOAL_LABELS).map(([value, label]) => (
-                        <option key={value} value={value}>{label}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    <p className="text-sm text-white">{GOAL_LABELS[athlete.goal_phase || ''] || athlete.goal_phase || '—'}</p>
-                  )}
+                <div className="grid min-w-0 gap-5 sm:grid-cols-2 sm:gap-6">
+                  <div className="min-w-0">
+                    {editing ? (
+                      <Input
+                        id="profile-training"
+                        label="Training Schedule"
+                        type="text"
+                        value={editForm.training_schedule}
+                        onChange={e => setEditForm(prev => ({ ...prev, training_schedule: e.target.value }))}
+                        placeholder="e.g., 5 days/week"
+                      />
+                    ) : (
+                      <>
+                        <p className="mb-1 text-sm font-bold text-slate-700">Training Schedule</p>
+                        <p className="break-words text-base font-semibold text-slate-950">{athlete.training_schedule || '—'}</p>
+                      </>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    {editing ? (
+                      <>
+                        <label htmlFor="profile-goal" className="mb-2 block text-base font-bold text-slate-950">Goal</label>
+                        <select
+                          id="profile-goal"
+                          value={editForm.goal_phase}
+                          onChange={e => setEditForm(prev => ({ ...prev, goal_phase: e.target.value }))}
+                          className={`min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 ${athleteFocusStyle}`}
+                        >
+                          {Object.entries(GOAL_LABELS).map(([value, label]) => (
+                            <option key={value} value={value}>{label}</option>
+                          ))}
+                        </select>
+                      </>
+                    ) : (
+                      <>
+                        <p className="mb-1 text-sm font-bold text-slate-700">Goal</p>
+                        <p className="break-words text-base font-semibold text-slate-950">{GOAL_LABELS[athlete.goal_phase || ''] || athlete.goal_phase || '—'}</p>
+                      </>
+                    )}
+                  </div>
                 </div>
 
                 {/* Nutrition Targets */}
                 {recs && !editing && (
-                  <div>
-                    <p className="text-xs text-slate-400 font-medium mb-2">Your Daily Targets</p>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="bg-slate-700/50 rounded-lg p-3 text-center">
-                        <p className="text-2xl font-bold text-purple-400">{recs.daily_calories}</p>
-                        <p className="text-xs text-slate-400">Calories</p>
+                  <section className="border-y border-slate-200 py-6" aria-labelledby="profile-targets-heading">
+                    <h3 id="profile-targets-heading" className="mb-4 text-xl font-extrabold tracking-tight">Your Daily Targets</h3>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      <div className="min-w-0 rounded-2xl border border-purple-600/15 bg-purple-600/5 p-3 text-center">
+                        <p className="break-words text-3xl font-black tracking-tight text-purple-600 sm:text-4xl">{recs.daily_calories}</p>
+                        <p className="mt-2 text-sm font-bold text-slate-700">Calories</p>
                       </div>
-                      <div className="bg-slate-700/50 rounded-lg p-3 text-center">
-                        <p className="text-2xl font-bold text-blue-400">{recs.daily_protein_g}g</p>
-                        <p className="text-xs text-slate-400">Protein</p>
+                      <div className="min-w-0 rounded-2xl border border-blue-200 bg-blue-50 p-3 text-center">
+                        <p className="break-words text-3xl font-black tracking-tight text-blue-800 sm:text-4xl">{recs.daily_protein_g}g</p>
+                        <p className="mt-2 text-sm font-bold text-slate-700">Protein</p>
                       </div>
-                      <div className="bg-slate-700/50 rounded-lg p-3 text-center">
-                        <p className="text-2xl font-bold text-purple-400">{recs.daily_carbs_g}g</p>
-                        <p className="text-xs text-slate-400">Carbs</p>
+                      <div className="min-w-0 rounded-2xl border border-purple-600/15 bg-purple-600/5 p-3 text-center">
+                        <p className="break-words text-3xl font-black tracking-tight text-purple-600 sm:text-4xl">{recs.daily_carbs_g}g</p>
+                        <p className="mt-2 text-sm font-bold text-slate-700">Carbs</p>
                       </div>
-                      <div className="bg-slate-700/50 rounded-lg p-3 text-center">
-                        <p className="text-2xl font-bold text-yellow-400">{recs.daily_fat_g}g</p>
-                        <p className="text-xs text-slate-400">Fat</p>
+                      <div className="min-w-0 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-center">
+                        <p className="break-words text-3xl font-black tracking-tight text-amber-800 sm:text-4xl">{recs.daily_fat_g}g</p>
+                        <p className="mt-2 text-sm font-bold text-slate-700">Fat</p>
                       </div>
                     </div>
-                    <p className="text-xs text-slate-500 mt-2 text-center">Based on evidence-based ISSN/IOC formulas</p>
-                  </div>
+                    <p className="mt-3 text-center text-sm leading-relaxed text-slate-600">Based on evidence-based ISSN/IOC formulas</p>
+                  </section>
                 )}
 
-                <div>
-                  <p className="text-xs text-slate-400 font-medium mb-1">Allergies</p>
-                  {editing ? (
-                    <input
-                      type="text"
-                      value={editForm.allergies}
-                      onChange={e => setEditForm(prev => ({ ...prev, allergies: e.target.value }))}
-                      placeholder="e.g., peanuts, shellfish (comma separated)"
-                      className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-600 transition-colors placeholder-slate-500"
-                    />
-                  ) : (
-                    <p className="text-sm text-white">
-                      {athlete.allergies && athlete.allergies.length > 0
-                        ? athlete.allergies.join(', ')
-                        : 'None'}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <p className="text-xs text-slate-400 font-medium mb-1">Dietary Restrictions</p>
-                  {editing ? (
-                    <input
-                      type="text"
-                      value={editForm.dietary_restrictions}
-                      onChange={e => setEditForm(prev => ({ ...prev, dietary_restrictions: e.target.value }))}
-                      placeholder="e.g., vegetarian, gluten-free (comma separated)"
-                      className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-600 transition-colors placeholder-slate-500"
-                    />
-                  ) : (
-                    <p className="text-sm text-white">
-                      {athlete.dietary_restrictions && athlete.dietary_restrictions.length > 0
-                        ? athlete.dietary_restrictions.join(', ')
-                        : 'None'}
-                    </p>
-                  )}
+                <div className="grid min-w-0 gap-5 sm:grid-cols-2 sm:gap-6">
+                  <div className="min-w-0">
+                    {editing ? (
+                      <Input
+                        id="profile-allergies"
+                        label="Allergies"
+                        type="text"
+                        value={editForm.allergies}
+                        onChange={e => setEditForm(prev => ({ ...prev, allergies: e.target.value }))}
+                        placeholder="e.g., peanuts, shellfish (comma separated)"
+                      />
+                    ) : (
+                      <>
+                        <p className="mb-1 text-sm font-bold text-slate-700">Allergies</p>
+                        <p className="break-words text-base font-semibold text-slate-950">
+                          {athlete.allergies && athlete.allergies.length > 0
+                            ? athlete.allergies.join(', ')
+                            : 'None'}
+                        </p>
+                      </>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    {editing ? (
+                      <Input
+                        id="profile-dietary-restrictions"
+                        label="Dietary Restrictions"
+                        type="text"
+                        value={editForm.dietary_restrictions}
+                        onChange={e => setEditForm(prev => ({ ...prev, dietary_restrictions: e.target.value }))}
+                        placeholder="e.g., vegetarian, gluten-free (comma separated)"
+                      />
+                    ) : (
+                      <>
+                        <p className="mb-1 text-sm font-bold text-slate-700">Dietary Restrictions</p>
+                        <p className="break-words text-base font-semibold text-slate-950">
+                          {athlete.dietary_restrictions && athlete.dietary_restrictions.length > 0
+                            ? athlete.dietary_restrictions.join(', ')
+                            : 'None'}
+                        </p>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             </CardContent>
@@ -795,166 +804,161 @@ export default function ProfilePage() {
 
         {/* Edit Action Buttons */}
         {editing && (
-          <div className="space-y-3 mb-6">
-            <Button
-              onClick={handleSave}
-              isLoading={saving}
-              size="lg"
-              className="bg-purple-600 hover:bg-purple-700"
-            >
-              {saving ? 'Saving...' : 'Save Changes'}
-            </Button>
-            <Button
-              onClick={() => { setEditing(false); setError('') }}
-              variant="secondary"
-              size="lg"
-            >
-              Cancel
-            </Button>
-            <p className="text-xs text-slate-500 text-center">
+          <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Button onClick={handleSave} isLoading={saving} size="lg">
+                {saving ? 'Saving...' : 'Save Changes'}
+              </Button>
+              <Button
+                onClick={() => { setEditing(false); setError('') }}
+                variant="secondary"
+                size="lg"
+              >
+                Cancel
+              </Button>
+            </div>
+            <p className="mt-4 text-center text-sm leading-relaxed text-slate-700">
               Saving will recalculate your personalized nutrition targets
             </p>
           </div>
         )}
 
-        {/* Join a Team */}
-        {!editing && (
-          <Card className="mb-6 border-slate-700/50">
-            <CardContent>
-              <div className="space-y-4">
-                <div>
-                  <p className="text-sm font-medium text-white">Team</p>
-                  <p className="text-xs text-slate-400 mt-1">Join a team using an invite code from your coach</p>
-                </div>
-
-                {/* Current teams */}
-                {currentTeams.length > 0 && (
-                  <div className="space-y-2">
-                    {currentTeams.map(team => (
-                      <div key={team.id} className="flex items-center gap-3 bg-green-500/10 border border-green-500/20 rounded-lg px-3 py-2">
-                        <span className="text-green-400 text-sm">&#10003;</span>
-                        <div>
-                          <p className="text-sm text-white font-medium">{team.name}</p>
-                          {team.sport && <p className="text-xs text-slate-400 capitalize">{team.sport.replace(/_/g, ' ')}</p>}
+        <div className="grid min-w-0 items-start gap-x-6 md:grid-cols-2">
+          {/* Join a Team */}
+          {!editing && (
+            <Card className="mb-6">
+              <CardHeader title="Team" subtitle="Join a team using an invite code from your coach" />
+              <CardContent>
+                <div className="space-y-4">
+                  {/* Current teams */}
+                  {currentTeams.length > 0 && (
+                    <div className="space-y-2">
+                      {currentTeams.map(team => (
+                        <div key={team.id} className="flex min-w-0 items-start gap-3 rounded-xl border border-green-200 bg-green-50 px-3 py-3">
+                          <span aria-hidden="true" className="text-base font-bold text-green-800">&#10003;</span>
+                          <div className="min-w-0">
+                            <p className="break-words text-base font-bold text-slate-950">{team.name}</p>
+                            {team.sport && <p className="mt-1 break-words text-sm capitalize text-slate-700">{team.sport.replace(/_/g, ' ')}</p>}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Join form */}
+                  <div className="space-y-3">
+                    <Input
+                      id="profile-team-code"
+                      label="Team invite code"
+                      type="text"
+                      value={teamCode}
+                      onChange={e => { setTeamCode(e.target.value.toUpperCase()); setTeamError(''); setTeamSuccess(''); }}
+                      placeholder="Enter invite code"
+                      maxLength={10}
+                      aria-invalid={teamError ? true : undefined}
+                      aria-describedby={teamError ? 'profile-team-error' : undefined}
+                      className="uppercase"
+                    />
+                    <Button
+                      onClick={handleJoinTeam}
+                      disabled={joiningTeam || !teamCode.trim()}
+                      aria-busy={joiningTeam}
+                      className="w-full"
+                    >
+                      {joiningTeam ? 'Joining...' : 'Join'}
+                    </Button>
                   </div>
-                )}
 
-                {/* Join form */}
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={teamCode}
-                    onChange={e => { setTeamCode(e.target.value.toUpperCase()); setTeamError(''); setTeamSuccess(''); }}
-                    placeholder="Enter invite code"
-                    maxLength={10}
-                    className="flex-1 bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-600 transition-colors placeholder-slate-500 uppercase"
-                  />
-                  <button
-                    onClick={handleJoinTeam}
-                    disabled={joiningTeam || !teamCode.trim()}
-                    className="px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors"
-                  >
-                    {joiningTeam ? 'Joining...' : 'Join'}
-                  </button>
+                  {teamError && (
+                    <p id="profile-team-error" role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold leading-relaxed text-red-800">{teamError}</p>
+                  )}
+                  {teamSuccess && (
+                    <p role="status" className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm font-semibold leading-relaxed text-green-800">{teamSuccess}</p>
+                  )}
                 </div>
+              </CardContent>
+            </Card>
+          )}
 
-                {teamError && (
-                  <p className="text-xs text-red-400">{teamError}</p>
-                )}
-                {teamSuccess && (
-                  <p className="text-xs text-green-400">{teamSuccess}</p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Cycle Tracking Settings — Female users only */}
-        {!editing && athlete && athlete.sex === 'female' && (
-          <Card className="mb-6 border-slate-700/50">
-            <CardContent>
-              <div className="space-y-4">
-                <div>
-                  <p className="text-sm font-medium text-white">Cycle Tracking</p>
-                  <p className="text-xs text-slate-400 mt-1">Optimize your nutrition based on your menstrual cycle phase</p>
-                </div>
-
-                {/* Enable/Disable toggle */}
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-slate-300">Enable cycle tracking</p>
-                    <p className="text-xs text-slate-500">Adjusts macros based on your cycle phase</p>
+          {/* Cycle Tracking Settings — Female users only */}
+          {!editing && athlete && athlete.sex === 'female' && (
+            <Card className="mb-6">
+              <CardHeader title="Cycle Tracking" subtitle="Optimize your nutrition based on your menstrual cycle phase" />
+              <CardContent>
+                <div className="space-y-5">
+                  {/* Enable/Disable toggle */}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p id="profile-cycle-label" className="text-base font-bold text-slate-950">Enable cycle tracking</p>
+                      <p id="profile-cycle-description" className="mt-1 text-sm leading-relaxed text-slate-700">Adjusts macros based on your cycle phase</p>
+                    </div>
+                    <button
+                      onClick={() => setCycleEnabled(!cycleEnabled)}
+                      role="switch"
+                      aria-checked={cycleEnabled}
+                      aria-labelledby="profile-cycle-label"
+                      aria-describedby="profile-cycle-description"
+                      className={`relative inline-flex h-11 w-14 shrink-0 items-center rounded-xl ${athleteFocusStyle}`}
+                    >
+                      <span aria-hidden="true" className={`relative h-7 w-14 rounded-full border transition-colors ${cycleEnabled ? 'border-purple-600 bg-purple-600' : 'border-slate-400 bg-slate-200'}`}>
+                        <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${cycleEnabled ? 'translate-x-7' : 'translate-x-0'}`} />
+                      </span>
+                    </button>
                   </div>
-                  <button
-                    onClick={() => setCycleEnabled(!cycleEnabled)}
-                    className={`relative w-11 h-6 rounded-full transition-colors ${
-                      cycleEnabled ? 'bg-purple-600' : 'bg-slate-600'
-                    }`}
-                  >
-                    <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${
-                      cycleEnabled ? 'translate-x-5' : 'translate-x-0'
-                    }`} />
-                  </button>
-                </div>
 
-                {cycleEnabled && (
-                  <>
-                    {/* Last period start */}
-                    <div>
-                      <p className="text-xs text-slate-400 font-medium mb-1">Last period start date</p>
-                      <input
+                  {cycleEnabled && (
+                    <>
+                      {/* Last period start */}
+                      <Input
+                        id="profile-period-start"
+                        label="Last period start date"
                         type="date"
                         value={lastPeriodStart}
                         onChange={e => setLastPeriodStart(e.target.value)}
                         max={new Date().toISOString().split('T')[0]}
-                        className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-600 transition-colors"
                       />
-                    </div>
 
-                    {/* Average cycle length */}
-                    <div>
-                      <p className="text-xs text-slate-400 font-medium mb-1">Average cycle length (days)</p>
-                      <input
+                      {/* Average cycle length */}
+                      <Input
+                        id="profile-cycle-length"
+                        label="Average cycle length (days)"
                         type="number"
                         value={avgCycleLength}
                         onChange={e => setAvgCycleLength(e.target.value)}
                         min="21"
                         max="40"
-                        className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-600 transition-colors"
+                        helperText="Typical range: 21–35 days"
                       />
-                      <p className="text-xs text-slate-500 mt-1">Typical range: 21–35 days</p>
-                    </div>
 
-                    {/* Share with coach toggle */}
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-xs text-slate-300">Share with coach</p>
-                        <p className="text-xs text-slate-500">Let your coach see your cycle phase</p>
+                      {/* Share with coach toggle */}
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p id="profile-cycle-share-label" className="text-base font-bold text-slate-950">Share with coach</p>
+                          <p id="profile-cycle-share-description" className="mt-1 text-sm leading-relaxed text-slate-700">Let your coach see your cycle phase</p>
+                        </div>
+                        <button
+                          onClick={() => setShareWithCoach(!shareWithCoach)}
+                          role="switch"
+                          aria-checked={shareWithCoach}
+                          aria-labelledby="profile-cycle-share-label"
+                          aria-describedby="profile-cycle-share-description"
+                          className={`relative inline-flex h-11 w-14 shrink-0 items-center rounded-xl ${athleteFocusStyle}`}
+                        >
+                          <span aria-hidden="true" className={`relative h-7 w-14 rounded-full border transition-colors ${shareWithCoach ? 'border-purple-600 bg-purple-600' : 'border-slate-400 bg-slate-200'}`}>
+                            <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${shareWithCoach ? 'translate-x-7' : 'translate-x-0'}`} />
+                          </span>
+                        </button>
                       </div>
-                      <button
-                        onClick={() => setShareWithCoach(!shareWithCoach)}
-                        className={`relative w-11 h-6 rounded-full transition-colors ${
-                          shareWithCoach ? 'bg-purple-600' : 'bg-slate-600'
-                        }`}
-                      >
-                        <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${
-                          shareWithCoach ? 'translate-x-5' : 'translate-x-0'
-                        }`} />
-                      </button>
-                    </div>
 
-                    <p className="text-xs text-slate-500">
-                      Your cycle data is private. Only the current phase is shared with your coach if you opt in.
-                    </p>
-                  </>
-                )}
+                      <p className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm leading-relaxed text-blue-800">
+                        Your cycle data is private. Only the current phase is shared with your coach if you opt in.
+                      </p>
+                    </>
+                  )}
 
-                {/* Save button */}
-                <button
-                  onClick={async () => {
+                  {/* Save button */}
+                  <Button
+                    onClick={async () => {
                     if (!athlete) return
                     setCycleSaving(true)
                     setCycleSuccess('')
@@ -986,35 +990,38 @@ export default function ProfilePage() {
                       setTimeout(() => setCycleSuccess(''), 4000)
                     }
                   }}
-                  disabled={cycleSaving}
-                  className="w-full py-2.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors"
-                >
-                  {cycleSaving ? 'Saving...' : 'Save Cycle Settings'}
-                </button>
+                    disabled={cycleSaving}
+                    aria-busy={cycleSaving}
+                    className="w-full"
+                  >
+                    {cycleSaving ? 'Saving...' : 'Save Cycle Settings'}
+                  </Button>
 
-                {cycleSuccess && (
-                  <p className="text-xs text-green-400 text-center">{cycleSuccess}</p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        )}
+                  {cycleSuccess && (
+                    <p role="status" className="rounded-xl border border-green-200 bg-green-50 p-3 text-center text-sm font-semibold leading-relaxed text-green-800">{cycleSuccess}</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
 
         {/* Re-run Onboarding */}
         {!editing && (
-          <Card className="mb-6 border-slate-700/50">
+          <Card className="mb-6">
             <CardContent>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-white">Update Full Profile</p>
-                  <p className="text-xs text-slate-400 mt-1">Re-run the intake form to update all your info</p>
+              <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                <div className="min-w-0">
+                  <h2 className="text-xl font-extrabold tracking-tight">Update Full Profile</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-700">Re-run the intake form to update all your info</p>
                 </div>
-                <button
+                <Button
                   onClick={() => router.push('/athlete/onboarding')}
-                  className="text-xs px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-lg transition-colors"
+                  variant="secondary"
+                  className="w-full shrink-0 sm:w-auto"
                 >
                   Re-run Intake
-                </button>
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -1022,30 +1029,33 @@ export default function ProfilePage() {
 
         {/* Notification Settings */}
         {!editing && (
-          <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-4 mb-4">
-            <h3 className="text-sm font-semibold text-slate-400 mb-1">Notifications</h3>
-            <PushNotificationToggle />
-          </div>
+          <Card className="mb-6">
+            <CardHeader title="Notifications" />
+            <CardContent>
+              <PushNotificationToggle appearance="light" />
+            </CardContent>
+          </Card>
         )}
 
         {/* Sign Out */}
         {!editing && (
-          <div className="space-y-3">
-            <button
-              onClick={handleSignOut}
-              className="w-full py-3 text-center text-red-400 hover:text-red-300 bg-red-500/5 hover:bg-red-500/10 border border-red-500/20 rounded-xl transition-all text-sm font-medium"
-            >
-              Sign Out
-            </button>
-            <a
-              href="mailto:kelly@crossfitironflag.com?subject=Fuel Different — Support Request"
-              className="block w-full py-3 text-center text-slate-400 hover:text-slate-300 bg-slate-800/50 hover:bg-slate-700/50 border border-slate-700 rounded-xl transition-all text-sm font-medium"
-            >
-              Contact Support
-            </a>
-            <p className="text-xs text-slate-600 text-center">
-              Fuel Different v1.0
-            </p>
+          <div className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Button
+                onClick={handleSignOut}
+                variant="secondary"
+                className="w-full border-red-200 bg-red-50 text-red-800 hover:bg-red-100"
+              >
+                Sign Out
+              </Button>
+              <a
+                href="mailto:kelly@crossfitironflag.com?subject=Fuel Different — Support Request"
+                className={`inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-center text-base font-bold text-slate-800 transition-colors hover:bg-slate-100 ${athleteFocusStyle}`}
+              >
+                Contact Support
+              </a>
+            </div>
+            <p className="text-center text-sm text-slate-600">Fuel Different v1.0</p>
           </div>
         )}
       </div>

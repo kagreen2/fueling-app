@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { validateMacroDraft } from '@/lib/meals/analysis.mjs'
+import { Button, Card, Input, TextArea, athletePageStyle, athleteFocusStyle } from '@/components/athlete-ui'
 
 type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack'
 
@@ -186,39 +187,152 @@ export default function SavedMealsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-900 text-white pb-20">
-      <header className="sticky top-0 z-50 border-b border-slate-800 bg-slate-900/95 backdrop-blur">
-        <div className="mx-auto flex max-w-lg items-center gap-4 px-4 py-4">
-          <button onClick={() => router.push('/athlete/meals')} className="text-xl text-slate-400 transition-colors hover:text-white" aria-label="Back to meal logging">←</button>
-          <div className="min-w-0 flex-1"><h1 className="text-2xl font-bold">Saved Meals &amp; Recipes</h1><p className="text-xs text-slate-400">Your personal, reusable macros and ingredient notes</p></div>
-          <button onClick={startNew} className="rounded-lg bg-purple-600 px-3 py-2 text-xs font-semibold text-white hover:bg-purple-700">+ New</button>
+    <main style={athletePageStyle} className="min-h-screen bg-[#f6f7fa] pb-16 text-slate-950">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-7">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
+            <a href="/athlete/dashboard" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold text-purple-600 hover:underline ${athleteFocusStyle}`}>
+              <span aria-hidden="true">←</span> Dashboard
+            </a>
+            <span className="text-sm font-black tracking-tight text-purple-600">FUEL DIFFERENT</span>
+          </div>
+          <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+            <div className="min-w-0">
+              <h1 className="break-words text-[32px] font-black leading-[1.05] tracking-tight sm:text-5xl">Saved Meals <span className="text-purple-600">&amp; Recipes</span></h1>
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-700">Your personal, reusable macros and ingredient notes.</p>
+            </div>
+            <Button onClick={startNew} className="w-full shrink-0 sm:w-auto">+ New saved meal</Button>
+          </div>
+          <button onClick={() => router.push('/athlete/meals')} className={`mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold text-purple-600 hover:underline ${athleteFocusStyle}`}>
+            <span aria-hidden="true">←</span> Back to meal logging
+          </button>
         </div>
       </header>
 
-      <div className="mx-auto max-w-lg space-y-5 px-4 py-6">
-        {notice && <div role={notice.type === 'error' ? 'alert' : 'status'} className={`rounded-xl border px-4 py-3 text-sm ${notice.type === 'success' ? 'border-green-500/30 bg-green-500/10 text-green-200' : 'border-red-500/30 bg-red-500/10 text-red-200'}`}>{notice.text}</div>}
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+        {notice && (
+          <div role={notice.type === 'error' ? 'alert' : 'status'} className={`break-words rounded-2xl border px-5 py-4 text-base font-medium leading-relaxed ${notice.type === 'success' ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-800'}`}>
+            {notice.text}
+          </div>
+        )}
 
-        <section className="rounded-xl border border-purple-500/25 bg-purple-500/5 p-4">
-          <p className="text-sm font-semibold text-white">Use a saved meal when the food is the same.</p>
-          <p className="mt-1 text-xs leading-5 text-slate-400">Enter the ingredients and verified totals once. Then add it in one tap—no AI estimate needed for each repeat meal.</p>
+        <section aria-labelledby="saved-meals-guidance">
+          <Card>
+            <h2 id="saved-meals-guidance" className="text-xl font-extrabold leading-tight tracking-tight text-slate-950">Use a saved meal when the food is the same.</h2>
+            <p className="mt-2 max-w-3xl text-base leading-relaxed text-slate-700">Enter the ingredients and verified totals once. Then add it in one tap—no AI estimate needed for each repeat meal.</p>
+          </Card>
         </section>
 
         {showEditor && (
-          <section className="rounded-xl border border-purple-500/35 bg-slate-800/70 p-4">
-            <div className="mb-4 flex items-start justify-between gap-3"><div><p className="text-sm font-semibold text-white">{editingId ? 'Edit saved meal' : 'Create a saved meal'}</p><p className="mt-1 text-xs text-slate-400">Use the ingredient notes so you remember exactly what this entry includes.</p></div><button onClick={() => { setShowEditor(false); setEditingId(null); setDraft(EMPTY_DRAFT) }} className="text-lg text-slate-500 hover:text-white" aria-label="Close editor">×</button></div>
-            <div className="space-y-3">
-              <label className="block text-xs font-medium text-slate-300">Meal or recipe name<input value={draft.title} onChange={event => setDraft(current => ({ ...current, title: event.target.value }))} placeholder="e.g., Turkey chili — 1 bowl" className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-700 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-purple-500 focus:outline-none" /></label>
-              <label className="block text-xs font-medium text-slate-300">Ingredients or notes<textarea value={draft.description} onChange={event => setDraft(current => ({ ...current, description: event.target.value }))} placeholder="Include brands, amounts, recipe yield, or what one serving means." rows={3} className="mt-1 w-full resize-none rounded-lg border border-slate-600 bg-slate-700 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-purple-500 focus:outline-none" /></label>
-              <label className="block text-xs font-medium text-slate-300">Category<select value={draft.meal_type} onChange={event => setDraft(current => ({ ...current, meal_type: event.target.value as MealType }))} className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-700 px-3 py-2.5 text-sm text-white focus:border-purple-500 focus:outline-none">{(['breakfast', 'lunch', 'dinner', 'snack'] as MealType[]).map(type => <option key={type} value={type}>{type[0].toUpperCase() + type.slice(1)}</option>)}</select></label>
-              <div className="grid grid-cols-2 gap-3">{([{ key: 'calories', label: 'Calories', unit: 'kcal' }, { key: 'protein', label: 'Protein', unit: 'g' }, { key: 'carbs', label: 'Carbs', unit: 'g' }, { key: 'fat', label: 'Fat', unit: 'g' }] as const).map(field => <label key={field.key} className="block text-xs font-medium text-slate-300">{field.label}<div className="relative mt-1"><input type="number" inputMode="decimal" min="0" step={field.key === 'calories' ? '1' : '0.1'} value={draft[field.key]} onChange={event => setDraft(current => ({ ...current, [field.key]: event.target.value }))} className="w-full rounded-lg border border-slate-600 bg-slate-700 px-3 py-2.5 pr-11 text-sm text-white focus:border-purple-500 focus:outline-none" /><span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-slate-500">{field.unit}</span></div></label>)}</div>
-              <button onClick={saveTemplate} disabled={saving} className="w-full rounded-lg bg-purple-600 py-3 text-sm font-semibold text-white hover:bg-purple-700 disabled:opacity-50">{saving ? 'Saving...' : editingId ? 'Save changes' : 'Save meal'}</button>
+          <section aria-labelledby="saved-meal-editor-title" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div className="mb-6 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 id="saved-meal-editor-title" className="text-2xl font-extrabold leading-tight tracking-tight">{editingId ? 'Edit saved meal' : 'Create a saved meal'}</h2>
+                <p className="mt-2 text-base leading-relaxed text-slate-700">Use the ingredient notes so you remember exactly what this entry includes.</p>
+              </div>
+              <Button variant="secondary" onClick={() => { setShowEditor(false); setEditingId(null); setDraft(EMPTY_DRAFT) }} className="h-11 w-11 shrink-0 p-0 text-2xl" aria-label="Close editor">×</Button>
+            </div>
+            <div className="space-y-5">
+              <Input
+                id="saved-meal-title"
+                label="Meal or recipe name"
+                value={draft.title}
+                onChange={event => setDraft(current => ({ ...current, title: event.target.value }))}
+                placeholder="e.g., Turkey chili — 1 bowl"
+              />
+              <TextArea
+                id="saved-meal-description"
+                label="Ingredients or notes"
+                value={draft.description}
+                onChange={event => setDraft(current => ({ ...current, description: event.target.value }))}
+                placeholder="Include brands, amounts, recipe yield, or what one serving means."
+                rows={3}
+              />
+              <div className="min-w-0">
+                <label htmlFor="saved-meal-category" className="mb-2 block text-base font-bold text-slate-950">Category</label>
+                <select
+                  id="saved-meal-category"
+                  value={draft.meal_type}
+                  onChange={event => setDraft(current => ({ ...current, meal_type: event.target.value as MealType }))}
+                  className={`min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 ${athleteFocusStyle}`}
+                >
+                  {(['breakfast', 'lunch', 'dinner', 'snack'] as MealType[]).map(type => <option key={type} value={type}>{type[0].toUpperCase() + type.slice(1)}</option>)}
+                </select>
+              </div>
+              <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 lg:grid-cols-4">
+                {([{ key: 'calories', label: 'Calories', unit: 'kcal' }, { key: 'protein', label: 'Protein', unit: 'g' }, { key: 'carbs', label: 'Carbs', unit: 'g' }, { key: 'fat', label: 'Fat', unit: 'g' }] as const).map(field => (
+                  <Input
+                    key={field.key}
+                    id={`saved-meal-${field.key}`}
+                    label={`${field.label} (${field.unit})`}
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step={field.key === 'calories' ? '1' : '0.1'}
+                    value={draft[field.key]}
+                    onChange={event => setDraft(current => ({ ...current, [field.key]: event.target.value }))}
+                  />
+                ))}
+              </div>
+              <Button onClick={saveTemplate} disabled={saving} aria-busy={saving || undefined} className="w-full sm:w-auto sm:min-w-48">{saving ? 'Saving...' : editingId ? 'Save changes' : 'Save meal'}</Button>
             </div>
           </section>
         )}
 
-        <div className="relative"><span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">⌕</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search saved meals and ingredients..." className="w-full rounded-xl border border-slate-700 bg-slate-800 py-3 pl-10 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-purple-500 focus:outline-none" /></div>
+        <section aria-labelledby="saved-meal-library-title" className="min-w-0 space-y-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <h2 id="saved-meal-library-title" className="text-2xl font-extrabold tracking-tight">Your saved meals</h2>
+            <div className="w-full min-w-0 sm:max-w-md">
+              <Input
+                id="saved-meal-search"
+                label="Search saved meals and ingredients"
+                value={query}
+                onChange={event => setQuery(event.target.value)}
+                placeholder="Search saved meals and ingredients..."
+              />
+            </div>
+          </div>
 
-        {loading ? <div className="py-12 text-center text-sm text-slate-400">Loading saved meals...</div> : filteredMeals.length === 0 ? <div className="rounded-xl border border-dashed border-slate-700 bg-slate-800/35 px-6 py-12 text-center"><p className="font-semibold text-white">{query ? 'No saved meals found' : 'No saved meals yet'}</p><p className="mt-2 text-sm leading-6 text-slate-400">{query ? 'Try a different search term.' : 'Create a recipe manually, or save a corrected AI meal after you review its macros.'}</p>{!query && <button onClick={startNew} className="mt-4 rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-700">Create your first saved meal</button>}</div> : <div className="space-y-3">{filteredMeals.map(meal => <article key={meal.id} className="rounded-xl border border-slate-700 bg-slate-800/55 p-4"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><div className="flex items-center gap-2"><h2 className="truncate text-sm font-semibold text-white">{meal.title}</h2><span className="rounded bg-slate-700 px-1.5 py-0.5 text-[10px] capitalize text-slate-400">{meal.meal_type || 'meal'}</span></div>{meal.description && <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-400">{meal.description}</p>}</div><p className="shrink-0 text-sm font-bold text-purple-300">{Math.round(meal.calories)}<span className="ml-1 text-[10px] font-normal text-slate-500">kcal</span></p></div><p className="mt-3 text-xs text-slate-400">{meal.protein}g P · {meal.carbs}g C · {meal.fat}g F</p><div className="mt-4 flex flex-wrap gap-2"><button onClick={() => logSavedMeal(meal)} disabled={loggingId === meal.id} className="rounded-lg bg-purple-600 px-3 py-2 text-xs font-semibold text-white hover:bg-purple-700 disabled:opacity-50">{loggingId === meal.id ? 'Adding...' : '+ Log today'}</button><button onClick={() => startEdit(meal)} className="rounded-lg border border-slate-600 px-3 py-2 text-xs font-semibold text-slate-300 hover:border-slate-400 hover:text-white">Edit</button><button onClick={() => deleteTemplate(meal.id)} className="rounded-lg px-3 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/10">Remove</button></div></article>)}</div>}
+          {loading ? (
+            <div role="status" className="rounded-2xl border border-slate-200 bg-white px-5 py-12 text-center">
+              <span aria-hidden="true" className="mx-auto mb-4 block h-8 w-8 animate-spin rounded-full border-[3px] border-slate-200 border-t-purple-600 motion-reduce:animate-none" />
+              <p className="text-base font-semibold text-slate-700">Loading saved meals...</p>
+            </div>
+          ) : filteredMeals.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-10 text-center sm:px-8 sm:py-12">
+              <p className="text-2xl font-extrabold tracking-tight text-slate-950">{query ? 'No saved meals found' : 'No saved meals yet'}</p>
+              <p className="mx-auto mt-3 max-w-lg text-base leading-relaxed text-slate-700">{query ? 'Try a different search term.' : 'Create a recipe manually, or save a corrected AI meal after you review its macros.'}</p>
+              {!query && <Button onClick={startNew} className="mt-6 w-full sm:w-auto">Create your first saved meal</Button>}
+            </div>
+          ) : (
+            <div className="grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2">
+              {filteredMeals.map(meal => (
+                <article key={meal.id} className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                  <div className="min-w-0">
+                    <span className="inline-flex max-w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold capitalize text-slate-700">{meal.meal_type || 'meal'}</span>
+                    <h3 className="mt-3 text-xl font-extrabold leading-tight tracking-tight text-slate-950 [overflow-wrap:anywhere] sm:text-2xl">{meal.title}</h3>
+                    {meal.description && <p className="mt-3 text-base leading-relaxed text-slate-700 [overflow-wrap:anywhere]">{meal.description}</p>}
+                  </div>
+                  <div className="mt-5 flex flex-wrap items-baseline gap-2">
+                    <p className="text-4xl font-black tracking-tight text-purple-600">{Math.round(meal.calories)}</p>
+                    <span className="text-sm font-semibold text-slate-700">kcal</span>
+                  </div>
+                  <dl className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+                    <div className="min-w-0"><dt className="text-xs font-semibold text-slate-700">Protein</dt><dd className="mt-1 break-words text-lg font-extrabold text-slate-950">{meal.protein}<span className="ml-0.5 text-sm font-medium">g</span></dd></div>
+                    <div className="min-w-0"><dt className="text-xs font-semibold text-slate-700">Carbs</dt><dd className="mt-1 break-words text-lg font-extrabold text-slate-950">{meal.carbs}<span className="ml-0.5 text-sm font-medium">g</span></dd></div>
+                    <div className="min-w-0"><dt className="text-xs font-semibold text-slate-700">Fat</dt><dd className="mt-1 break-words text-lg font-extrabold text-slate-950">{meal.fat}<span className="ml-0.5 text-sm font-medium">g</span></dd></div>
+                  </dl>
+                  <div className="flex-1" />
+                  <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-200 pt-4">
+                    <Button onClick={() => logSavedMeal(meal)} disabled={loggingId === meal.id} aria-busy={loggingId === meal.id || undefined} aria-label={`${loggingId === meal.id ? 'Adding' : 'Log'} ${meal.title} today`} className="grow sm:grow-0">{loggingId === meal.id ? 'Adding...' : '+ Log today'}</Button>
+                    <Button variant="secondary" onClick={() => startEdit(meal)} aria-label={`Edit ${meal.title}`}>Edit</Button>
+                    <Button variant="ghost" onClick={() => deleteTemplate(meal.id)} aria-label={`Remove ${meal.title}`} className="text-red-700 hover:bg-red-50 hover:text-red-800">Remove</Button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </main>
   )

@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic'
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/Button'
+import { Button, athletePageStyle, athleteFocusStyle } from '@/components/athlete-ui'
 
 type Mode = 'fix_macros' | 'grocery_list' | 'question'
 
@@ -213,10 +213,11 @@ export default function MealAssistantPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-4xl mb-4">🤖</div>
-          <p className="text-slate-400">Loading Meal Assistant...</p>
+      <main style={athletePageStyle} className="flex min-h-screen items-center justify-center bg-[#f6f7fa] px-4 py-8 text-slate-950">
+        <div role="status" className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <div aria-hidden="true" className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-600/10 text-4xl">🤖</div>
+          <p className="text-xl font-extrabold tracking-tight">Loading Meal Assistant…</p>
+          <p className="mt-2 text-sm leading-relaxed text-slate-700">Getting your nutrition coach ready.</p>
         </div>
       </main>
     )
@@ -225,125 +226,129 @@ export default function MealAssistantPage() {
   // Mode selection screen
   if (!activeMode) {
     return (
-      <main className="min-h-screen bg-slate-900 text-white pb-20">
-        <div className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800">
-          <div className="max-w-2xl mx-auto px-4 py-4 flex items-center gap-3">
-            <button onClick={() => router.push('/athlete/dashboard')} className="text-slate-400 hover:text-white transition-colors">← Back</button>
-            <div>
-              <h1 className="text-lg font-bold text-white">Meal Assistant</h1>
-              <p className="text-xs text-slate-400">Your AI nutrition coach</p>
-            </div>
+      <main style={athletePageStyle} className="min-h-screen bg-[#f6f7fa] pb-12 text-slate-950">
+        <header className="border-b border-slate-200 bg-white">
+          <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6 sm:py-6">
+            <button onClick={() => router.push('/athlete/dashboard')} className={`mb-4 inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-bold text-purple-600 transition-colors hover:bg-purple-600/10 ${athleteFocusStyle}`}>← Dashboard</button>
+            <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.16em] text-purple-600">Fuel Different</p>
+            <h1 className="text-[32px] font-black leading-tight tracking-tight text-slate-950 sm:text-5xl">Meal Assistant</h1>
+            <p className="mt-2 text-base text-slate-700">Your AI nutrition coach</p>
           </div>
-        </div>
+        </header>
 
-        <div className="max-w-2xl mx-auto px-4 py-8">
-          <div className="text-center mb-10">
-            <div className="w-16 h-16 bg-purple-500/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <span className="text-3xl">🤖</span>
+        <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+          <section className="flex min-w-0 items-start gap-4 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="meal-assistant-intro">
+            <div aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#AAFF00] text-2xl sm:h-16 sm:w-16 sm:text-3xl">🤖</div>
+            <div className="min-w-0">
+              <h2 id="meal-assistant-intro" className="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">How can I help?</h2>
+              <p className="mt-2 text-base leading-relaxed text-slate-700">
+                I know your macro targets and what you&apos;ve eaten today. Pick a mode and let&apos;s get you fueled right.
+              </p>
             </div>
-            <h2 className="text-2xl font-bold mb-2">How can I help?</h2>
-            <p className="text-slate-400 text-sm max-w-md mx-auto">
-              I know your macro targets and what you've eaten today. Pick a mode and let's get you fueled right.
-            </p>
-          </div>
+          </section>
 
-          <section className="mb-6 rounded-2xl border border-purple-500/20 bg-purple-500/5 p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-purple-300">Today&apos;s macro snapshot</p>
-                <p className="mt-1 text-xs text-slate-400">
+          <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="macro-snapshot-heading" aria-busy={contextLoading}>
+            <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 flex-1 basis-40">
+                <h2 id="macro-snapshot-heading" className="text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">Today&apos;s macro snapshot</h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-700">
                   {macroContext?.hasRecommendation
                     ? 'Pulled automatically from your Fuel Different targets and today’s meal log.'
-                    : 'Loading your saved targets and today’s meal log.'}
+                    : 'Uses your saved targets and today’s meal log when available.'}
                 </p>
               </div>
               <button
                 onClick={() => void loadMacroContext()}
                 disabled={contextLoading}
-                className="shrink-0 rounded-lg border border-purple-400/25 px-2.5 py-1.5 text-xs font-semibold text-purple-200 transition-colors hover:bg-purple-400/10 disabled:opacity-50"
+                className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-purple-600 transition-colors hover:bg-purple-600/5 disabled:cursor-not-allowed disabled:opacity-60 ${athleteFocusStyle}`}
               >
                 {contextLoading ? 'Loading…' : 'Refresh'}
               </button>
             </div>
             {macroContext ? (
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
-                  { label: 'Calories', value: `${macroContext.remaining.calories}`, suffix: 'cal left', color: 'text-purple-300' },
-                  { label: 'Protein', value: `${macroContext.remaining.protein}g`, suffix: 'left', color: 'text-blue-300' },
-                  { label: 'Carbs', value: `${macroContext.remaining.carbs}g`, suffix: 'left', color: 'text-amber-300' },
-                  { label: 'Fat', value: `${macroContext.remaining.fat}g`, suffix: 'left', color: 'text-rose-300' },
+                  { label: 'Calories', value: `${macroContext.remaining.calories}`, suffix: 'cal left', color: 'text-purple-600' },
+                  { label: 'Protein', value: `${macroContext.remaining.protein}g`, suffix: 'left', color: 'text-blue-800' },
+                  { label: 'Carbs', value: `${macroContext.remaining.carbs}g`, suffix: 'left', color: 'text-amber-800' },
+                  { label: 'Fat', value: `${macroContext.remaining.fat}g`, suffix: 'left', color: 'text-rose-800' },
                 ].map((macro) => (
-                  <div key={macro.label} className="rounded-xl border border-slate-700/60 bg-slate-900/40 p-3">
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">{macro.label}</p>
-                    <p className={`mt-1 text-base font-bold ${macro.color}`}>{macro.value}</p>
-                    <p className="text-[10px] text-slate-500">{macro.suffix}</p>
+                  <div key={macro.label} className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
+                    <p className="text-sm font-bold text-slate-700">{macro.label}</p>
+                    <p className={`mt-2 break-words text-3xl font-black tracking-tight ${macro.color}`}>{macro.value}</p>
+                    <p className="mt-1 text-sm text-slate-700">{macro.suffix}</p>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="mt-4 h-20 animate-pulse rounded-xl bg-slate-800/60" />
+              <div role="status" className="mt-5 flex min-h-24 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-5 text-center text-sm text-slate-700">
+                {contextLoading ? 'Loading your macro snapshot…' : 'Your macro snapshot is not available yet. Refresh to try again.'}
+              </div>
             )}
           </section>
 
-          <div className="space-y-4">
-            {(Object.entries(MODE_CONFIG) as [Mode, typeof MODE_CONFIG[Mode]][]).map(([mode, config]) => (
-              <button
-                key={mode}
-                onClick={() => selectMode(mode)}
-                className="w-full text-left bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-purple-500/40 rounded-2xl p-5 transition-all group"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-2xl shrink-0 group-hover:bg-purple-500/20 transition-colors">
-                    {config.icon}
+          <section aria-labelledby="assistant-modes-heading">
+            <h2 id="assistant-modes-heading" className="mb-3 text-xl font-extrabold tracking-tight">Choose your next step</h2>
+            <div className="space-y-3">
+              {(Object.entries(MODE_CONFIG) as [Mode, typeof MODE_CONFIG[Mode]][]).map(([mode, config]) => (
+                <button
+                  key={mode}
+                  onClick={() => selectMode(mode)}
+                  className={`group w-full min-w-0 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition-colors hover:border-purple-600 hover:bg-purple-600/5 sm:p-5 ${athleteFocusStyle}`}
+                >
+                  <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+                    <div aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-purple-600/10 text-2xl">{config.icon}</div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="mb-1 text-lg font-extrabold tracking-tight text-purple-600 sm:text-xl">{config.label}</h3>
+                      <p className="text-sm leading-relaxed text-slate-700">{config.description}</p>
+                    </div>
+                    <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#AAFF00] text-slate-950">
+                      <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+                    </span>
                   </div>
-                  <div>
-                    <h3 className="text-base font-semibold text-white mb-0.5">{config.label}</h3>
-                    <p className="text-sm text-slate-400">{config.description}</p>
-                  </div>
-                  <svg className="w-5 h-5 text-slate-500 group-hover:text-purple-400 mt-1 ml-auto shrink-0 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </div>
-              </button>
-            ))}
-          </div>
+                </button>
+              ))}
+            </div>
+          </section>
 
           {/* Saved Items */}
           {savedItems.length > 0 && (
-            <div className="mt-10">
+            <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6" aria-label="Saved responses">
               <button
                 onClick={() => setShowSaved(!showSaved)}
-                className="flex items-center gap-2 text-xs text-slate-500 uppercase tracking-wider font-medium mb-3 hover:text-purple-400 transition-colors"
+                aria-expanded={showSaved}
+                aria-controls="meal-assistant-saved-items"
+                className={`flex min-h-11 w-full items-center gap-2 rounded-xl px-2 text-left text-lg font-extrabold text-purple-600 transition-colors hover:bg-purple-600/5 ${athleteFocusStyle}`}
               >
-                <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
+                <svg aria-hidden="true" className="h-5 w-5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
                 Saved ({savedItems.length})
-                <svg className={`w-3 h-3 transition-transform ${showSaved ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                <svg aria-hidden="true" className={`ml-auto h-4 w-4 shrink-0 transition-transform ${showSaved ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
               </button>
               {showSaved && (
-                <div className="space-y-2 mb-6">
+                <div id="meal-assistant-saved-items" className="mt-4 space-y-3">
                   {savedItems.map((item) => (
-                    <div key={item.id} className="bg-slate-800/60 border border-slate-700/40 rounded-xl p-3 group">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2 mb-1.5">
-                          <span className="text-xs">{MODE_CONFIG[item.mode].icon}</span>
-                          <span className="text-[10px] text-purple-400 font-medium">{MODE_CONFIG[item.mode].label}</span>
-                          <span className="text-[10px] text-slate-500">{new Date(item.savedAt).toLocaleDateString()}</span>
+                    <div key={item.id} className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                      <div className="mb-2 flex items-start justify-between gap-2">
+                        <div className="flex min-w-0 flex-wrap items-center gap-2">
+                          <span aria-hidden="true" className="text-base">{MODE_CONFIG[item.mode].icon}</span>
+                          <span className="text-sm font-bold text-purple-600">{MODE_CONFIG[item.mode].label}</span>
+                          <span className="text-xs text-slate-700">{new Date(item.savedAt).toLocaleDateString()}</span>
                         </div>
-                        <button onClick={() => deleteSaved(item.id)} className="text-slate-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all" title="Remove">
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                        <button onClick={() => deleteSaved(item.id)} className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-red-800 transition-colors hover:bg-red-50 ${athleteFocusStyle}`} title="Remove" aria-label={`Remove saved ${MODE_CONFIG[item.mode].label} response`}>
+                          <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                         </button>
                       </div>
-                      <p className="text-xs text-slate-300 line-clamp-3 whitespace-pre-wrap">{item.content}</p>
+                      <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800 [overflow-wrap:anywhere]">{item.content}</p>
                     </div>
                   ))}
                 </div>
               )}
-            </div>
+            </section>
           )}
 
           {/* Quick prompts */}
-          <div className="mt-10">
-            <p className="text-xs text-slate-500 uppercase tracking-wider font-medium mb-3">Quick Prompts</p>
+          <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="quick-prompts-heading">
+            <h2 id="quick-prompts-heading" className="mb-4 text-xl font-extrabold tracking-tight">Quick prompts</h2>
             <div className="flex flex-wrap gap-2">
               {[
                 { text: "What should I eat next?", mode: 'fix_macros' as Mode },
@@ -356,13 +361,13 @@ export default function MealAssistantPage() {
                 <button
                   key={i}
                   onClick={() => { selectMode(prompt.mode); setTimeout(() => sendMessage(prompt.text), 200) }}
-                  className="text-xs bg-slate-800/60 border border-slate-700/40 text-slate-300 hover:text-white hover:border-purple-500/30 px-3 py-1.5 rounded-full transition-all"
+                  className={`min-h-11 max-w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-left text-sm font-semibold leading-relaxed text-purple-600 transition-colors hover:border-purple-600 hover:bg-purple-600/5 ${athleteFocusStyle}`}
                 >
                   {prompt.text}
                 </button>
               ))}
             </div>
-          </div>
+          </section>
         </div>
       </main>
     )
@@ -372,68 +377,74 @@ export default function MealAssistantPage() {
 
   // Chat interface
   return (
-    <main className="min-h-screen bg-slate-900 text-white flex flex-col">
+    <main style={athletePageStyle} className="flex min-h-screen min-w-0 flex-col bg-[#f6f7fa] text-slate-950">
       {/* Header */}
-      <div className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800">
-        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setActiveMode(null)} className="text-slate-400 hover:text-white transition-colors">← Back</button>
-            <div className="flex items-center gap-2">
-              <span className="text-lg">{currentConfig.icon}</span>
-              <div>
-                <h1 className="text-sm font-bold text-white">{currentConfig.label}</h1>
-                <p className="text-[10px] text-slate-400">{currentConfig.description}</p>
-              </div>
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6 sm:py-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <button onClick={() => setActiveMode(null)} className={`inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-bold text-purple-600 transition-colors hover:bg-purple-600/10 ${athleteFocusStyle}`}>← All modes</button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => void loadMacroContext()}
+                disabled={contextLoading}
+                className={`min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-purple-600 transition-colors hover:bg-purple-600/5 disabled:cursor-not-allowed disabled:opacity-60 ${athleteFocusStyle}`}
+                title="Refresh macros from today’s meal log"
+              >
+                {contextLoading ? 'Refreshing…' : 'Refresh'}
+              </button>
+              <button
+                onClick={() => setMessages([])}
+                className={`min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-purple-600 transition-colors hover:bg-purple-600/5 ${athleteFocusStyle}`}
+              >
+                New Chat
+              </button>
             </div>
           </div>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => void loadMacroContext()}
-              disabled={contextLoading}
-              className="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800 transition-all disabled:opacity-50"
-              title="Refresh macros from today’s meal log"
-            >
-              {contextLoading ? 'Refreshing…' : 'Refresh'}
-            </button>
-            <button
-              onClick={() => setMessages([])}
-              className="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg hover:bg-slate-800 transition-all"
-            >
-              New Chat
-            </button>
+          <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.16em] text-purple-600">Meal Assistant</p>
+          <div className="flex min-w-0 items-start gap-3">
+            <span aria-hidden="true" className="mt-1 text-3xl">{currentConfig.icon}</span>
+            <div className="min-w-0">
+              <h1 className="text-[32px] font-black leading-tight tracking-tight text-slate-950 sm:text-5xl">{currentConfig.label}</h1>
+              <p className="mt-2 text-base leading-relaxed text-slate-700">{currentConfig.description}</p>
+            </div>
           </div>
         </div>
-      </div>
+      </header>
 
       {/* Macro Context Bar */}
       {macroContext && (
-        <div className="bg-slate-800/60 border-b border-slate-700/40">
-          <div className="max-w-2xl mx-auto px-4 py-2.5 flex items-center gap-4 overflow-x-auto text-xs">
-            <span className="text-slate-500 shrink-0">Auto-filled:</span>
-            <span className="text-purple-400 font-medium shrink-0">{macroContext.remaining.calories} cal</span>
-            <span className="text-blue-400 font-medium shrink-0">{macroContext.remaining.protein}g P</span>
-            <span className="text-amber-400 font-medium shrink-0">{macroContext.remaining.carbs}g C</span>
-            <span className="text-red-400 font-medium shrink-0">{macroContext.remaining.fat}g F</span>
-            <span className="text-slate-500 shrink-0">({macroContext.mealsLoggedCount} meals logged)</span>
+        <section className="mx-auto w-full max-w-3xl px-4 pt-6 sm:px-6" aria-labelledby="remaining-macros-heading" aria-busy={contextLoading}>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="remaining-macros-heading" className="text-lg font-extrabold tracking-tight">Remaining today</h2>
+              <p className="text-sm text-slate-700">Auto-filled · {macroContext.mealsLoggedCount} meals logged</p>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="min-w-0 rounded-xl bg-purple-600/5 p-3"><p className="text-sm font-bold text-slate-700">Calories</p><p className="mt-1 break-words text-2xl font-black tracking-tight text-purple-600 sm:text-3xl">{macroContext.remaining.calories}<span className="ml-1 text-sm font-semibold">cal</span></p></div>
+              <div className="min-w-0 rounded-xl bg-blue-50 p-3"><p className="text-sm font-bold text-slate-700">Protein</p><p className="mt-1 break-words text-2xl font-black tracking-tight text-blue-800 sm:text-3xl">{macroContext.remaining.protein}<span className="ml-1 text-sm font-semibold">g</span></p></div>
+              <div className="min-w-0 rounded-xl bg-amber-50 p-3"><p className="text-sm font-bold text-slate-700">Carbs</p><p className="mt-1 break-words text-2xl font-black tracking-tight text-amber-800 sm:text-3xl">{macroContext.remaining.carbs}<span className="ml-1 text-sm font-semibold">g</span></p></div>
+              <div className="min-w-0 rounded-xl bg-rose-50 p-3"><p className="text-sm font-bold text-slate-700">Fat</p><p className="mt-1 break-words text-2xl font-black tracking-tight text-rose-800 sm:text-3xl">{macroContext.remaining.fat}<span className="ml-1 text-sm font-semibold">g</span></p></div>
+            </div>
           </div>
-        </div>
+        </section>
       )}
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
+      <div className="min-w-0 flex-1">
+        <div role="log" aria-label="Meal Assistant conversation" aria-live="polite" className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6">
           {messages.length === 0 && (
-            <div className="text-center py-12">
-              <span className="text-4xl block mb-3">{currentConfig.icon}</span>
-              <p className="text-slate-400 text-sm">Send a message to get started</p>
-              <div className="flex flex-wrap justify-center gap-2 mt-4">
+            <div className="rounded-3xl border border-slate-200 bg-white px-4 py-8 text-center sm:p-8">
+              <span aria-hidden="true" className="mb-4 block text-4xl">{currentConfig.icon}</span>
+              <h2 className="text-2xl font-extrabold tracking-tight">Let&apos;s get you fueled.</h2>
+              <p className="mt-2 text-base text-slate-700">Send a message to get started</p>
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
                 {activeMode === 'fix_macros' && [
                   "What should I eat next?",
                   "I'm high on fat, low on protein",
                   "Make me a snack under 200 cal",
                   "I have chicken and veggies, what else?",
                 ].map((q, i) => (
-                  <button key={i} onClick={() => sendMessage(q)} className="text-xs bg-slate-800/60 border border-slate-700/40 text-slate-300 hover:text-white hover:border-purple-500/30 px-3 py-1.5 rounded-full transition-all">{q}</button>
+                  <button key={i} onClick={() => sendMessage(q)} className={`min-h-11 max-w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold leading-relaxed text-purple-600 transition-colors hover:border-purple-600 hover:bg-purple-600/5 ${athleteFocusStyle}`}>{q}</button>
                 ))}
                 {activeMode === 'grocery_list' && [
                   "Build me a weekly grocery list",
@@ -442,7 +453,7 @@ export default function MealAssistantPage() {
                   "Give me a 3-day meal prep plan with grocery list",
                   "I'm vegetarian, help me plan",
                 ].map((q, i) => (
-                  <button key={i} onClick={() => sendMessage(q)} className="text-xs bg-slate-800/60 border border-slate-700/40 text-slate-300 hover:text-white hover:border-purple-500/30 px-3 py-1.5 rounded-full transition-all">{q}</button>
+                  <button key={i} onClick={() => sendMessage(q)} className={`min-h-11 max-w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold leading-relaxed text-purple-600 transition-colors hover:border-purple-600 hover:bg-purple-600/5 ${athleteFocusStyle}`}>{q}</button>
                 ))}
                 {activeMode === 'question' && [
                   "Should I eat before morning practice?",
@@ -450,35 +461,36 @@ export default function MealAssistantPage() {
                   "Is creatine safe for me?",
                   "What's the best post-workout meal?",
                 ].map((q, i) => (
-                  <button key={i} onClick={() => sendMessage(q)} className="text-xs bg-slate-800/60 border border-slate-700/40 text-slate-300 hover:text-white hover:border-purple-500/30 px-3 py-1.5 rounded-full transition-all">{q}</button>
+                  <button key={i} onClick={() => sendMessage(q)} className={`min-h-11 max-w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold leading-relaxed text-purple-600 transition-colors hover:border-purple-600 hover:bg-purple-600/5 ${athleteFocusStyle}`}>{q}</button>
                 ))}
               </div>
             </div>
           )}
 
           {messages.map((msg) => (
-            <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[85%] ${msg.role === 'user' ? 'bg-purple-600/30 border border-purple-500/30' : 'bg-slate-800/60 border border-slate-700/40'} rounded-2xl px-4 py-3`}>
+            <div key={msg.id} className={`flex min-w-0 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+              <div className={`min-w-0 max-w-full rounded-2xl border px-4 py-4 sm:max-w-[85%] sm:px-5 ${msg.role === 'user' ? 'border-purple-600/20 bg-purple-600/5' : 'border-slate-200 bg-white'}`}>
                 {msg.role === 'assistant' && (
-                  <div className="flex items-center gap-1.5 mb-2">
-                    <span className="text-xs">🤖</span>
-                    <span className="text-[10px] text-purple-400 font-medium">Meal Assistant</span>
+                  <div className="mb-3 flex items-center gap-2">
+                    <span aria-hidden="true" className="text-base">🤖</span>
+                    <span className="text-sm font-bold text-purple-600">Meal Assistant</span>
                   </div>
                 )}
-                <div className={`text-sm leading-relaxed whitespace-pre-wrap ${msg.role === 'user' ? 'text-white' : 'text-slate-200'}`}>
+                <div className="whitespace-pre-wrap break-words text-base leading-relaxed text-slate-900 [overflow-wrap:anywhere]">
                   {msg.content}
                 </div>
-                <div className="flex items-center justify-between mt-2">
-                  <p className="text-[10px] text-slate-500">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-xs text-slate-700">
                     {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </p>
                   {msg.role === 'assistant' && (
                     <button
                       onClick={() => toggleSave(msg.id, msg.content)}
-                      className={`text-[10px] flex items-center gap-1 transition-colors ${msg.saved || savedItems.some(s => s.id === msg.id) ? 'text-purple-400' : 'text-slate-500 hover:text-purple-400'}`}
+                      className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-colors hover:bg-purple-600/10 ${athleteFocusStyle} ${msg.saved || savedItems.some(s => s.id === msg.id) ? 'text-purple-600' : 'text-slate-700 hover:text-purple-600'}`}
                       title={msg.saved || savedItems.some(s => s.id === msg.id) ? 'Unsave' : 'Save'}
+                      aria-pressed={msg.saved || savedItems.some(s => s.id === msg.id)}
                     >
-                      <svg className="w-3 h-3" fill={msg.saved || savedItems.some(s => s.id === msg.id) ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
+                      <svg aria-hidden="true" className="h-4 w-4" fill={msg.saved || savedItems.some(s => s.id === msg.id) ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
                       {msg.saved || savedItems.some(s => s.id === msg.id) ? 'Saved' : 'Save'}
                     </button>
                   )}
@@ -488,19 +500,19 @@ export default function MealAssistantPage() {
           ))}
 
           {sending && (
-            <div className="flex justify-start">
-              <div className="bg-slate-800/60 border border-slate-700/40 rounded-2xl px-4 py-3">
-                <div className="flex items-center gap-1.5 mb-2">
-                  <span className="text-xs">🤖</span>
-                  <span className="text-[10px] text-purple-400 font-medium">Meal Assistant</span>
+            <div role="status" className="flex justify-start">
+              <div className="rounded-2xl border border-slate-200 bg-white px-5 py-4">
+                <div className="mb-3 flex items-center gap-2">
+                  <span aria-hidden="true" className="text-base">🤖</span>
+                  <span className="text-sm font-bold text-purple-600">Meal Assistant</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <div className="flex gap-1">
-                    <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                    <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                <div className="flex items-center gap-3">
+                  <div aria-hidden="true" className="flex gap-1">
+                    <div className="h-2 w-2 animate-bounce rounded-full bg-purple-600 motion-reduce:animate-none" style={{ animationDelay: '0ms' }} />
+                    <div className="h-2 w-2 animate-bounce rounded-full bg-purple-600 motion-reduce:animate-none" style={{ animationDelay: '150ms' }} />
+                    <div className="h-2 w-2 animate-bounce rounded-full bg-purple-600 motion-reduce:animate-none" style={{ animationDelay: '300ms' }} />
                   </div>
-                  <span className="text-xs text-slate-400">Thinking...</span>
+                  <span className="text-sm text-slate-700">Thinking…</span>
                 </div>
               </div>
             </div>
@@ -510,33 +522,38 @@ export default function MealAssistantPage() {
         </div>
       </div>
 
-      {/* Input */}
-      <div className="sticky bottom-0 bg-slate-900/95 backdrop-blur border-t border-slate-800">
-        <div className="max-w-2xl mx-auto px-4 py-3">
-          <div className="flex items-end gap-2">
-            <div className="flex-1 bg-slate-800 border border-slate-700 rounded-xl overflow-hidden">
+      {/* Input stays in document flow so it cannot cover messages or fields. */}
+      <div className="border-t border-slate-200 bg-white">
+        <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6">
+          <label htmlFor="meal-assistant-message" className="mb-2 block text-base font-bold text-slate-950">Your message</label>
+          <div className="flex min-w-0 items-end gap-2">
+            <div className="min-w-0 flex-1">
               <textarea
+                id="meal-assistant-message"
                 ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={currentConfig.placeholder}
+                aria-describedby="meal-assistant-message-help meal-assistant-disclaimer"
                 rows={1}
-                className="w-full bg-transparent text-white text-sm px-4 py-3 resize-none focus:outline-none placeholder-slate-500"
+                className={`block min-h-24 w-full min-w-0 resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 placeholder:text-slate-500 ${athleteFocusStyle}`}
                 style={{ maxHeight: '120px' }}
               />
             </div>
             <Button
               onClick={() => sendMessage()}
               disabled={!input.trim() || sending}
-              className="bg-purple-600 hover:bg-purple-700 disabled:opacity-40 h-11 w-11 p-0 rounded-xl shrink-0 flex items-center justify-center"
+              aria-label="Send message"
+              className="h-12 w-12 shrink-0 p-0"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
               </svg>
             </Button>
           </div>
-          <p className="text-[10px] text-slate-500 mt-1.5 text-center">
+          <p id="meal-assistant-message-help" className="mt-2 text-xs leading-relaxed text-slate-700">Enter to send · Shift + Enter for a new line</p>
+          <p id="meal-assistant-disclaimer" className="mt-3 text-xs leading-relaxed text-slate-700">
             AI suggestions are for informational purposes. Always consult your coach or a healthcare professional for medical advice.
           </p>
         </div>

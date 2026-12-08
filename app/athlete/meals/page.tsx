@@ -3,10 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/Button'
-import { Card, CardHeader, CardContent } from '@/components/ui/Card'
-import { Input } from '@/components/ui/Input'
-import { StatCard } from '@/components/ui/StatCard'
+import { Button, Card, CardHeader, CardContent, Input, StatCard, athletePageStyle, athleteFocusStyle } from '@/components/athlete-ui'
 import { validateMacroDraft } from '@/lib/meals/analysis.mjs'
 import type { MacroDraft, MealAnalysisResult } from '@/lib/meals/analysis.mjs'
 
@@ -462,73 +459,78 @@ export default function MealsPage() {
     const isBackdated = selectedDate && dateOptions.length > 0 && selectedDate !== dateOptions[0].value
     const backdateLabel = dateOptions.find(d => d.value === selectedDate)?.label
     return (
-      <main className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-6xl mb-4">🍽️</div>
-          <h2 className="text-2xl font-bold text-white">Meal logged!</h2>
-          <p className="text-slate-400 text-sm mt-2">
-            {isBackdated ? `Logged for ${backdateLabel}` : 'Great nutrition choice!'}
-          </p>
+      <main style={athletePageStyle} className="flex min-h-screen items-center justify-center bg-[#f6f7fa] px-4 py-10 text-slate-950">
+        <Card className="w-full max-w-lg text-center shadow-sm">
+          <div aria-hidden="true" className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-green-50 text-5xl">🍽️</div>
+          <div role="status">
+            <p className="mb-2 text-sm font-bold uppercase tracking-wider text-green-800">Saved successfully</p>
+            <h1 className="text-[32px] font-black leading-tight tracking-tight sm:text-5xl">Meal logged!</h1>
+            <p className="mt-3 text-base text-slate-700">
+              {isBackdated ? `Logged for ${backdateLabel}` : 'Great nutrition choice!'}
+            </p>
+          </div>
           <button
             onClick={() => window.location.href = '/athlete/meals'}
-            className="mt-6 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-lg transition-colors"
+            className={`mt-7 min-h-11 w-full rounded-xl bg-[#AAFF00] px-6 py-4 text-base font-bold text-slate-950 transition-colors hover:bg-[#9aeb00] ${athleteFocusStyle}`}
           >
             Log Another Meal
           </button>
           <button
             onClick={() => router.push('/athlete/dashboard')}
-            className="mt-3 px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white text-sm rounded-lg transition-colors block mx-auto"
+            className={`mt-3 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-6 py-3 text-base font-bold text-slate-900 transition-colors hover:bg-slate-100 ${athleteFocusStyle}`}
           >
             Back to Dashboard
           </button>
-        </div>
+        </Card>
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-slate-900 text-white">
-      {/* Header */}
-      <div className="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800">
-        <div className="max-w-lg mx-auto px-4 py-4 flex items-center gap-4">
-          <button
-            onClick={() => router.push('/athlete/dashboard')}
-            className="text-slate-400 hover:text-white transition-colors text-xl"
-          >
-            ←
-          </button>
-          <div className="flex-1">
-            <h1 className="text-2xl font-bold">Log a Meal</h1>
-            <p className="text-xs text-slate-400">AI-powered nutrition analysis</p>
-          </div>
-          <div className="flex items-center gap-2">
-            {savedMealsAvailable && <button
-              onClick={() => router.push('/athlete/meals/saved')}
-              className="text-xs px-3 py-1.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-200 rounded-lg transition-colors border border-purple-500/25"
-            >
-              Saved
-            </button>}
+    <main style={athletePageStyle} className="min-h-screen bg-[#f6f7fa] text-slate-950">
+      <div className="mx-auto w-full max-w-5xl px-4 pb-12 pt-4 sm:px-6 sm:pt-6">
+        {/* Compact task header: no additional navigation queries. */}
+        <header className="mb-6">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <button
-              onClick={() => router.push('/athlete/meals/history')}
-              className="text-xs px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-colors border border-slate-700"
+              onClick={() => router.push('/athlete/dashboard')}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-bold text-purple-600 transition-colors hover:bg-purple-600/10 ${athleteFocusStyle}`}
             >
-              History
+              <span aria-hidden="true">←</span> Dashboard
             </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {savedMealsAvailable && <button
+                onClick={() => router.push('/athlete/meals/saved')}
+                className={`min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-purple-600 transition-colors hover:bg-slate-100 ${athleteFocusStyle}`}
+              >
+                Saved meals
+              </button>}
+              <button
+                onClick={() => router.push('/athlete/meals/history')}
+                className={`min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-900 transition-colors hover:bg-slate-100 ${athleteFocusStyle}`}
+              >
+                History
+              </button>
+            </div>
           </div>
-        </div>
+          <p className="mb-2 text-sm font-extrabold uppercase tracking-wider text-purple-600">Fuel Different</p>
+          <h1 className="text-[32px] font-black leading-[1.08] tracking-tight sm:text-5xl">Log a Meal</h1>
+          <p className="mt-3 text-base leading-relaxed text-slate-700">AI-powered nutrition analysis</p>
+        </header>
 
-        {/* Date Selector Strip */}
-        <div className="max-w-lg mx-auto px-4 pb-3 pt-1">
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500 mr-1">Logging for:</span>
+        {/* Date selection remains limited to the original three dates. */}
+        <section aria-label="Meal logging date" className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-sm font-bold text-slate-900">Logging for:</span>
             {dateOptions.map((opt) => (
               <button
                 key={opt.value}
                 onClick={() => setSelectedDate(opt.value)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                aria-pressed={selectedDate === opt.value}
+                className={`min-h-11 rounded-xl border px-4 py-2 text-sm font-bold transition-colors ${athleteFocusStyle} ${
                   selectedDate === opt.value
-                    ? 'bg-purple-600 text-white'
-                    : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-300'
+                    ? 'border-purple-600 bg-purple-600/10 text-purple-600'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50'
                 }`}
               >
                 {opt.label}
@@ -536,32 +538,28 @@ export default function MealsPage() {
             ))}
           </div>
           {selectedDate && dateOptions.length > 0 && selectedDate !== dateOptions[0].value && (
-            <p className="text-xs text-amber-400/80 mt-1.5 flex items-center gap-1">
-              <span>⏪</span> Logging meals for a past day
+            <p role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800">
+              <span aria-hidden="true">⏪</span> Logging meals for a past day
             </p>
           )}
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="max-w-lg mx-auto px-4 py-6 pb-20">
+        </section>
 
         {/* Saved Meals — persistent favorites and recipes */}
-        {savedMealsAvailable && <section className="mb-6 rounded-xl border border-purple-500/25 bg-purple-500/5 p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-sm font-semibold text-white">⚡ Saved Meals &amp; Recipes</p>
-              <p className="mt-1 text-xs leading-5 text-slate-400">Log the meals you have already checked—without running a new AI estimate.</p>
+        {savedMealsAvailable && <section aria-labelledby="saved-meals-heading" className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 flex-1 basis-52">
+              <h2 id="saved-meals-heading" className="text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl">⚡ Saved Meals &amp; Recipes</h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-700">Log the meals you have already checked—without running a new AI estimate.</p>
             </div>
             <button
               onClick={() => router.push('/athlete/meals/saved')}
-              className="shrink-0 rounded-lg border border-purple-500/30 px-2.5 py-1.5 text-xs font-semibold text-purple-200 hover:bg-purple-500/10"
+              className={`min-h-11 rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-purple-600 hover:bg-purple-600/10 ${athleteFocusStyle}`}
             >
               Manage
             </button>
           </div>
           {savedMeals.length > 0 ? (
-            <div className="mt-3 space-y-2">
+            <div className="mt-4 space-y-3">
               {savedMeals.slice(0, 3).map(meal => {
                 const loggingKey = `saved-${meal.id}`
                 return (
@@ -569,83 +567,84 @@ export default function MealsPage() {
                     key={meal.id}
                     onClick={() => quickLogSavedMeal(meal)}
                     disabled={quickLogging === loggingKey || quickLogSuccess === loggingKey}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-800/70 p-3 text-left transition-all hover:border-purple-500/40 hover:bg-slate-800 disabled:opacity-60"
+                    aria-busy={quickLogging === loggingKey}
+                    className={`min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-left transition-colors hover:border-purple-600 hover:bg-purple-600/5 disabled:cursor-not-allowed disabled:opacity-60 ${athleteFocusStyle}`}
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-white">{quickLogSuccess === loggingKey ? '✓ ' : ''}{meal.title}</p>
-                        <p className="mt-0.5 text-xs text-slate-400">{meal.calories} kcal · {meal.protein}g P · {meal.carbs}g C · {meal.fat}g F</p>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0 flex-1 basis-40">
+                        <p className="break-words text-base font-bold text-slate-950">{quickLogSuccess === loggingKey ? '✓ ' : ''}{meal.title}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-slate-700">{meal.calories} kcal · {meal.protein}g P · {meal.carbs}g C · {meal.fat}g F</p>
                       </div>
-                      <span className="shrink-0 rounded bg-purple-500/10 px-2 py-1 text-xs font-semibold text-purple-300">
+                      <span role="status" className={`shrink-0 rounded-lg px-3 py-2 text-sm font-bold ${quickLogSuccess === loggingKey ? 'bg-green-50 text-green-800' : 'bg-white text-purple-600'}`}>
                         {quickLogging === loggingKey ? 'Adding...' : quickLogSuccess === loggingKey ? 'Added' : '+ Log'}
                       </span>
                     </div>
                   </button>
                 )
               })}
-              <button onClick={() => router.push('/athlete/meals/saved')} className="w-full pt-1 text-xs font-semibold text-purple-300 hover:text-purple-100">View all saved meals →</button>
+              <button onClick={() => router.push('/athlete/meals/saved')} className={`min-h-11 w-full rounded-xl px-2 py-3 text-sm font-bold text-purple-600 hover:bg-purple-600/10 ${athleteFocusStyle}`}>View all saved meals →</button>
             </div>
           ) : (
-            <button onClick={() => router.push('/athlete/meals/saved')} className="mt-3 text-xs font-semibold text-purple-300 hover:text-purple-100">Create your first saved meal or recipe →</button>
+            <button onClick={() => router.push('/athlete/meals/saved')} className={`mt-4 min-h-11 rounded-xl border border-slate-200 px-4 py-3 text-left text-sm font-bold text-purple-600 hover:bg-purple-600/10 ${athleteFocusStyle}`}>Create your first saved meal or recipe →</button>
           )}
         </section>}
 
         {/* Previously Logged Meals - Collapsible Dropdown */}
         {(recentMeals.length > 0 || frequentMeals.length > 0) && (
-          <div className="mb-6">
+          <section className="mb-6">
             <button
               onClick={() => setShowQuickAdd(!showQuickAdd)}
-              className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-700 bg-slate-800/50 hover:bg-slate-800 hover:border-purple-500/40 transition-all active:scale-[0.98]"
+              aria-expanded={showQuickAdd}
+              aria-controls="previous-meals"
+              className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-left transition-colors hover:border-purple-600 hover:bg-purple-600/5 ${athleteFocusStyle}`}
             >
-              <span className="text-sm font-semibold text-slate-300">📋 Previously Logged Meals</span>
-              <span className={`text-slate-400 transition-transform ${showQuickAdd ? 'rotate-180' : ''}`}>
+              <span className="text-base font-extrabold text-slate-950">📋 Previously Logged Meals</span>
+              <span aria-hidden="true" className={`shrink-0 text-purple-600 transition-transform motion-reduce:transition-none ${showQuickAdd ? 'rotate-180' : ''}`}>
                 ▼
               </span>
             </button>
-
-            {/* Dropdown Content */}
             {showQuickAdd && (
-              <div className="mt-2 p-4 rounded-xl border border-slate-700 bg-slate-800/30 space-y-4">
-                {/* Recent Meals */}
+              <div id="previous-meals" className="mt-3 space-y-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
                 {recentMeals.length > 0 && (
                   <div>
-                    <p className="text-xs text-slate-500 mb-2 font-medium uppercase tracking-wider">Recent</p>
+                    <h2 className="mb-3 text-sm font-extrabold uppercase tracking-wider text-slate-700">Recent</h2>
                     <div className="space-y-2">
                       {recentMeals.map((meal, i) => (
                         <button
                           key={`recent-${i}`}
                           onClick={() => quickLog(meal)}
                           disabled={quickLogging === meal.meal_title || quickLogSuccess === meal.meal_title}
-                          className={`w-full flex items-center justify-between p-3 rounded-lg border transition-all active:scale-[0.98] ${
+                          aria-busy={quickLogging === meal.meal_title}
+                          className={`flex min-h-11 w-full flex-wrap items-center justify-between gap-3 rounded-xl border p-4 transition-colors disabled:cursor-not-allowed ${athleteFocusStyle} ${
                             quickLogSuccess === meal.meal_title
-                              ? 'bg-green-500/15 border-green-500/30'
+                              ? 'border-green-200 bg-green-50'
                               : quickLogging === meal.meal_title
-                              ? 'bg-slate-700 border-slate-600 opacity-60'
-                              : 'bg-slate-700/50 border-slate-600 hover:border-purple-500/40 hover:bg-slate-700'
+                              ? 'border-slate-200 bg-slate-100 opacity-60'
+                              : 'border-slate-200 bg-slate-50 hover:border-purple-600 hover:bg-purple-600/5'
                           }`}
                         >
-                          <div className="flex-1 text-left min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-medium text-white truncate">
+                          <div className="min-w-0 flex-1 basis-40 text-left">
+                            <div className="flex items-start gap-2">
+                              <span className="break-words text-base font-bold text-slate-950">
                                 {quickLogSuccess === meal.meal_title ? '\u2705 ' : ''}{meal.meal_title}
                               </span>
                               {meal.meal_type && (
-                                <span className="text-xs text-slate-500 flex-shrink-0">
+                                <span className="shrink-0 text-sm text-slate-700" aria-label={meal.meal_type}>
                                   {meal.meal_type === 'breakfast' ? '\ud83c\udf05' : meal.meal_type === 'lunch' ? '\u2600\ufe0f' : meal.meal_type === 'dinner' ? '\ud83c\udf19' : '\ud83c\udf4e'}
                                 </span>
                               )}
                             </div>
-                            <p className="text-xs text-slate-500 mt-0.5">
-                              {meal.calories} kcal \u00b7 {meal.protein}g P \u00b7 {meal.carbs}g C \u00b7 {meal.fat}g F
+                            <p className="mt-1 text-sm leading-relaxed text-slate-700">
+                              {meal.calories} kcal · {meal.protein}g P · {meal.carbs}g C · {meal.fat}g F
                             </p>
                           </div>
-                          <div className="flex-shrink-0 ml-3">
+                          <div role="status" className="shrink-0">
                             {quickLogging === meal.meal_title ? (
-                              <span className="text-xs text-slate-400">\u23f3</span>
+                              <span className="text-sm font-semibold text-slate-700">Adding...</span>
                             ) : quickLogSuccess === meal.meal_title ? (
-                              <span className="text-xs text-green-400">Logged!</span>
+                              <span className="text-sm font-bold text-green-800">Logged!</span>
                             ) : (
-                              <span className="text-xs text-purple-400 font-medium px-2 py-1 bg-purple-500/10 rounded">+ Log</span>
+                              <span className="rounded-lg bg-white px-3 py-2 text-sm font-bold text-purple-600">+ Log</span>
                             )}
                           </div>
                         </button>
@@ -653,45 +652,44 @@ export default function MealsPage() {
                     </div>
                   </div>
                 )}
-
-                {/* Frequent Meals */}
                 {frequentMeals.length > 0 && (
                   <div>
-                    <p className="text-xs text-slate-500 mb-2 font-medium uppercase tracking-wider">Frequently Logged</p>
+                    <h2 className="mb-3 text-sm font-extrabold uppercase tracking-wider text-slate-700">Frequently Logged</h2>
                     <div className="space-y-2">
                       {frequentMeals.map((meal, i) => (
                         <button
                           key={`freq-${i}`}
                           onClick={() => quickLog(meal)}
                           disabled={quickLogging === meal.meal_title || quickLogSuccess === meal.meal_title}
-                          className={`w-full flex items-center justify-between p-3 rounded-lg border transition-all active:scale-[0.98] ${
+                          aria-busy={quickLogging === meal.meal_title}
+                          className={`flex min-h-11 w-full flex-wrap items-center justify-between gap-3 rounded-xl border p-4 transition-colors disabled:cursor-not-allowed ${athleteFocusStyle} ${
                             quickLogSuccess === meal.meal_title
-                              ? 'bg-green-500/15 border-green-500/30'
+                              ? 'border-green-200 bg-green-50'
                               : quickLogging === meal.meal_title
-                              ? 'bg-slate-700 border-slate-600 opacity-60'
-                              : 'bg-slate-700/50 border-slate-600 hover:border-purple-500/40 hover:bg-slate-700'
+                              ? 'border-slate-200 bg-slate-100 opacity-60'
+                              : 'border-slate-200 bg-slate-50 hover:border-purple-600 hover:bg-purple-600/5'
                           }`}
                         >
-                          <div className="flex-1 text-left min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-medium text-white truncate">
+                          <div className="min-w-0 flex-1 basis-40 text-left">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="break-words text-base font-bold text-slate-950">
                                 {quickLogSuccess === meal.meal_title ? '\u2705 ' : ''}{meal.meal_title}
                               </span>
-                              <span className="text-xs px-1.5 py-0.5 rounded bg-slate-600 text-slate-400">
+                              <span className="rounded-lg bg-slate-200 px-2 py-1 text-xs font-bold text-slate-800">
                                 {meal.count}x
                               </span>
                             </div>
-                            <p className="text-xs text-slate-500 mt-0.5">
-                              {meal.calories} kcal \u00b7 {meal.protein}g P \u00b7 {meal.carbs}g C \u00b7 {meal.fat}g F
+                            <p className="mt-1 text-sm leading-relaxed text-slate-700">
+                              {meal.calories} kcal · {meal.protein}g P · {meal.carbs}g C · {meal.fat}g F
                             </p>
                           </div>
-                          <div className="flex-shrink-0 ml-3">
+                          <div role="status" className="shrink-0">
                             {quickLogging === meal.meal_title ? (
-                              <span className="text-xs text-slate-400">\u23f3</span>
+                              <span className="text-sm font-semibold text-slate-700">Adding...</span>
                             ) : quickLogSuccess === meal.meal_title ? (
-                              <span className="text-xs text-green-400">Logged!</span>
+                              <span className="text-sm font-bold text-green-800">Logged!</span>
                             ) : (
-                              <span className="text-xs text-purple-400 font-medium px-2 py-1 bg-purple-500/10 rounded">+ Log</span>
+                              <span className="rounded-lg bg-white px-3 py-2 text-sm font-bold text-purple-600">+ Log</span>
                             )}
                           </div>
                         </button>
@@ -701,139 +699,148 @@ export default function MealsPage() {
                 )}
               </div>
             )}
-          </div>
+          </section>
         )}
 
-        {/* Divider */}
         {(recentMeals.length > 0 || frequentMeals.length > 0) && (
-          <div className="flex items-center gap-3 mb-6">
-            <div className="flex-1 border-t border-slate-700" />
-            <span className="text-xs text-slate-500 font-medium">or log a new meal</span>
-            <div className="flex-1 border-t border-slate-700" />
+          <div className="mb-6 flex items-center gap-3">
+            <div className="flex-1 border-t border-slate-300" />
+            <span className="text-sm font-bold text-slate-700">or log a new meal</span>
+            <div className="flex-1 border-t border-slate-300" />
           </div>
         )}
 
-        {/* Photo Upload */}
-        <Card className="mb-6">
-          <CardHeader title="Meal Photo" />
-          <CardContent>
-            <div className="relative">
-              {photoPreview ? (
-                <div className="relative">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- local blob/data URL preview */}
-                  <img
-                    src={photoPreview}
-                    alt="Meal preview"
-                    className="w-full h-64 object-cover rounded-lg"
-                  />
-                  <button
-                    onClick={() => {
-                      setPhotoPreview(null)
-                      update('photo', null)
-                    }}
-                    className="absolute top-2 right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-2 transition-colors"
-                  >
-                    ✕
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {/* Take Photo Button - opens camera directly on mobile */}
-                  <label className="flex items-center justify-center gap-3 w-full h-28 border-2 border-dashed border-purple-600/50 rounded-lg cursor-pointer bg-purple-600/5 hover:bg-purple-600/10 hover:border-purple-600 transition-all active:scale-[0.98]">
-                    <div className="flex flex-col items-center">
-                      <div className="text-4xl mb-1">📷</div>
-                      <p className="text-sm font-semibold text-purple-300">Take Photo</p>
-                      <p className="text-xs text-slate-500">Open camera to snap your plate</p>
-                    </div>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      capture="environment"
-                      onChange={handlePhotoChange}
-                      className="hidden"
+        <div className="mb-6 grid min-w-0 gap-6 md:grid-cols-2">
+          {/* Photo Upload */}
+          <Card>
+            <CardHeader title="Meal Photo" />
+            <CardContent>
+              <div className="relative">
+                {photoPreview ? (
+                  <div className="relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- local blob/data URL preview */}
+                    <img
+                      src={photoPreview}
+                      alt="Meal preview"
+                      className="h-64 w-full rounded-xl object-cover sm:h-80"
                     />
-                  </label>
-
-                  {/* Upload from Gallery */}
-                  <label className="flex items-center justify-center gap-3 w-full h-20 border-2 border-dashed border-slate-600 rounded-lg cursor-pointer hover:border-slate-500 hover:bg-slate-800/50 transition-all active:scale-[0.98]">
-                    <div className="flex flex-col items-center">
-                      <div className="text-2xl mb-1">🖼️</div>
-                      <p className="text-sm text-slate-400">Upload from Gallery</p>
-                    </div>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handlePhotoChange}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Meal Type */}
-        <Card className="mb-6">
-          <CardHeader title="Meal Type" />
-          <CardContent>
-            <div className="grid grid-cols-4 gap-2">
-              {([
-                { value: 'breakfast', label: 'Breakfast', icon: '🌅' },
-                { value: 'lunch', label: 'Lunch', icon: '☀️' },
-                { value: 'dinner', label: 'Dinner', icon: '🌙' },
-                { value: 'snack', label: 'Snack', icon: '🍎' },
-              ] as const).map(option => (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => update('mealType', form.mealType === option.value ? '' : option.value)}
-                  className={`flex flex-col items-center gap-1.5 py-3 px-2 rounded-xl border-2 transition-all active:scale-[0.96] ${
-                    form.mealType === option.value
-                      ? 'border-green-500 bg-green-500/15 text-white'
-                      : 'border-slate-700 bg-slate-800/50 text-slate-400 hover:border-slate-600'
-                  }`}
-                >
-                  <span className="text-2xl">{option.icon}</span>
-                  <span className="text-xs font-semibold">{option.label}</span>
-                </button>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Meal Details */}
-        <Card className="mb-6">
-          <CardHeader title="Meal Details" />
-          <CardContent>
-            <div className="space-y-4">
-              <Input
-                label="Meal Name"
-                value={form.mealTitle}
-                onChange={e => update('mealTitle', e.target.value)}
-                placeholder="e.g., Grilled Chicken & Rice"
-              />
-              <div>
-                <label className="text-sm font-medium text-slate-300 mb-2 block">
-                  Description (optional)
-                </label>
-                <textarea
-                  value={form.description}
-                  onChange={e => update('description', e.target.value)}
-                  placeholder="Describe what you ate..."
-                  rows={3}
-                  className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-4 py-3 placeholder-slate-400 focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-600/20 transition-all resize-none"
-                />
+                    <button
+                      onClick={() => {
+                        setPhotoPreview(null)
+                        update('photo', null)
+                      }}
+                      aria-label="Remove meal photo"
+                      className={`absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-red-700 text-white transition-colors hover:bg-red-800 ${athleteFocusStyle}`}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {/* File inputs remain focusable; the full visible labels show keyboard focus. */}
+                    <label htmlFor="meal-camera" className="relative flex min-h-44 w-full cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-purple-600/50 bg-purple-600/5 px-4 py-6 text-center transition-colors hover:border-purple-600 hover:bg-purple-600/10 focus-within:ring-2 focus-within:ring-purple-600 focus-within:ring-offset-2 focus-within:ring-offset-white">
+                      <span className="flex flex-col items-center">
+                        <span aria-hidden="true" className="mb-2 text-4xl">📷</span>
+                        <span className="text-base font-extrabold text-purple-600">Take Photo</span>
+                        <span className="mt-1 text-sm text-slate-700">Open camera to snap your plate</span>
+                      </span>
+                      <input
+                        id="meal-camera"
+                        aria-label="Take a meal photo with your camera"
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        onChange={handlePhotoChange}
+                        className="sr-only"
+                      />
+                    </label>
+                    <label htmlFor="meal-gallery" className="relative flex min-h-28 w-full cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-center transition-colors hover:border-slate-500 hover:bg-slate-100 focus-within:ring-2 focus-within:ring-purple-600 focus-within:ring-offset-2 focus-within:ring-offset-white">
+                      <span className="flex flex-col items-center">
+                        <span aria-hidden="true" className="mb-2 text-2xl">🖼️</span>
+                        <span className="text-base font-bold text-slate-800">Upload from Gallery</span>
+                      </span>
+                      <input
+                        id="meal-gallery"
+                        aria-label="Upload a meal photo from your gallery"
+                        type="file"
+                        accept="image/*"
+                        onChange={handlePhotoChange}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+                )}
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+
+          <div className="min-w-0 space-y-6">
+            {/* Meal Type */}
+            <Card>
+              <CardHeader title="Meal Type" />
+              <CardContent>
+                <div role="group" aria-label="Meal type (optional)" className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-4">
+                  {([
+                    { value: 'breakfast', label: 'Breakfast', icon: '🌅' },
+                    { value: 'lunch', label: 'Lunch', icon: '☀️' },
+                    { value: 'dinner', label: 'Dinner', icon: '🌙' },
+                    { value: 'snack', label: 'Snack', icon: '🍎' },
+                  ] as const).map(option => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => update('mealType', form.mealType === option.value ? '' : option.value)}
+                      aria-pressed={form.mealType === option.value}
+                      className={`flex min-h-11 min-w-0 flex-col items-center gap-1.5 rounded-xl border-2 px-2 py-3 transition-colors ${athleteFocusStyle} ${
+                        form.mealType === option.value
+                          ? 'border-purple-600 bg-purple-600/10 text-purple-600'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50'
+                      }`}
+                    >
+                      <span aria-hidden="true" className="text-2xl">{option.icon}</span>
+                      <span className="text-xs font-bold">{option.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Meal Details */}
+            <Card>
+              <CardHeader title="Meal Details" />
+              <CardContent>
+                <div className="space-y-4">
+                  <Input
+                    id="meal-name"
+                    label="Meal Name"
+                    value={form.mealTitle}
+                    onChange={e => update('mealTitle', e.target.value)}
+                    placeholder="e.g., Grilled Chicken & Rice"
+                  />
+                  <div>
+                    <label htmlFor="meal-description" className="mb-2 block text-base font-bold text-slate-950">
+                      Description (optional)
+                    </label>
+                    <textarea
+                      id="meal-description"
+                      value={form.description}
+                      onChange={e => update('description', e.target.value)}
+                      placeholder="Describe what you ate..."
+                      rows={3}
+                      className={`min-h-28 w-full min-w-0 resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 placeholder:text-slate-500 ${athleteFocusStyle}`}
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
 
         {/* Error Message */}
         {error && (
-          <Card className="mb-6 bg-red-500/10 border-red-500/20">
+          <Card className="mb-6 border-red-200 bg-red-50">
             <CardContent>
-              <p className="text-sm text-red-400">{error}</p>
+              <p role="alert" className="text-base font-semibold text-red-800">{error}</p>
             </CardContent>
           </Card>
         )}
@@ -841,14 +848,13 @@ export default function MealsPage() {
         {/* Analysis Results */}
         {analysis && (
           <div className="mb-6 space-y-4">
-            {/* Macros */}
             <div>
-              <div className="flex items-start justify-between gap-4 mb-3">
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider">
+              <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1 basis-52">
+                  <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">
                     {analysis.needsClarification ? 'Preliminary Estimate' : macroSource === 'label' ? 'Nutrition-label macros' : 'Review Your Macros'}
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-1">
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-700">
                     {analysis.needsClarification
                       ? 'Answer the portion question below to improve this estimate.'
                       : macroSource === 'label'
@@ -857,33 +863,34 @@ export default function MealsPage() {
                   </p>
                 </div>
                 {!analysis.needsClarification && (
-                  <span className={`text-xs border px-2 py-1 rounded-full whitespace-nowrap ${macroSource === 'label' ? 'text-blue-200 bg-blue-500/10 border-blue-500/20' : 'text-green-300 bg-green-500/10 border-green-500/20'}`}>
+                  <span className={`rounded-full border px-3 py-2 text-sm font-bold ${macroSource === 'label' ? 'border-blue-200 bg-blue-50 text-blue-800' : 'border-green-200 bg-green-50 text-green-800'}`}>
                     {macroSource === 'label' ? 'Verified entry' : 'Editable'}
                   </span>
                 )}
               </div>
 
               {analysis.needsClarification ? (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                   <StatCard label="Calories" value={analysis.calories} unit="kcal" icon="🔥" color="red" size="sm" />
                   <StatCard label="Protein" value={analysis.protein} unit="g" icon="💪" color="green" size="sm" />
                   <StatCard label="Carbs" value={analysis.carbs} unit="g" icon="🌾" color="yellow" size="sm" />
                   <StatCard label="Fat" value={analysis.fat} unit="g" icon="🧈" color="yellow" size="sm" />
                 </div>
               ) : (
-                <Card className="border-slate-700">
+                <Card>
                   <CardContent>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 lg:grid-cols-4">
                       {([
                         { key: 'calories', label: 'Calories', unit: 'kcal', step: '1' },
                         { key: 'protein', label: 'Protein', unit: 'g', step: '0.1' },
                         { key: 'carbs', label: 'Carbohydrates', unit: 'g', step: '0.1' },
                         { key: 'fat', label: 'Fat', unit: 'g', step: '0.1' },
                       ] as const).map(item => (
-                        <label key={item.key} className="block">
-                          <span className="text-xs text-slate-400 font-medium">{item.label}</span>
-                          <div className="relative mt-1">
+                        <label key={item.key} htmlFor={`meal-macro-${item.key}`} className="block min-w-0">
+                          <span className="text-sm font-bold text-slate-800">{item.label}</span>
+                          <div className="relative mt-2">
                             <input
+                              id={`meal-macro-${item.key}`}
                               type="number"
                               inputMode="decimal"
                               min="0"
@@ -894,22 +901,24 @@ export default function MealsPage() {
                                 setMacroDraftError('')
                               }}
                               aria-label={`${item.label} estimate`}
-                              className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2.5 pr-12 text-base font-semibold text-white focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20"
+                              aria-invalid={macroDraftError ? true : undefined}
+                              aria-describedby={macroDraftError ? 'meal-macro-error' : 'meal-macro-help'}
+                              className={`min-h-14 w-full min-w-0 rounded-xl border border-slate-300 bg-white py-3 pl-3 pr-14 text-2xl font-black tracking-tight text-purple-600 ${athleteFocusStyle}`}
                             />
-                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">
+                            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-700">
                               {item.unit}
                             </span>
                           </div>
                         </label>
                       ))}
                     </div>
-                    <p className="text-xs text-slate-500 mt-3">
+                    <p id="meal-macro-help" className="mt-4 text-sm leading-relaxed text-slate-700">
                       {macroSource === 'label'
                         ? 'These are your verified values. Any changes you make here become the saved meal values.'
                         : 'The values shown are estimates. Any changes you make here become the saved meal values.'}
                     </p>
                     {macroDraftError && (
-                      <p className="text-sm text-red-400 mt-2" role="alert">{macroDraftError}</p>
+                      <p id="meal-macro-error" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-800" role="alert">{macroDraftError}</p>
                     )}
                   </CardContent>
                 </Card>
@@ -919,12 +928,12 @@ export default function MealsPage() {
             {/* Confidence Badge */}
             {macroSource === 'ai' && <Card>
               <CardContent>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-slate-400">AI Confidence</span>
-                  <span className={`text-xs font-bold uppercase px-3 py-1 rounded-full ${
-                    analysis.confidence === 'high' ? 'bg-green-500/20 text-green-400' :
-                    analysis.confidence === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                    'bg-red-500/20 text-red-400'
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-base font-bold text-slate-800">AI Confidence</span>
+                  <span className={`rounded-full px-3 py-2 text-sm font-extrabold uppercase ${
+                    analysis.confidence === 'high' ? 'bg-green-50 text-green-800' :
+                    analysis.confidence === 'medium' ? 'bg-amber-50 text-amber-800' :
+                    'bg-red-50 text-red-800'
                   }`}>
                     {analysis.confidence}
                   </span>
@@ -933,16 +942,17 @@ export default function MealsPage() {
             </Card>}
 
             {!analysis.needsClarification && savedMealsAvailable && (
-              <label className="flex items-start gap-3 rounded-xl border border-purple-500/25 bg-purple-500/5 p-4 cursor-pointer">
+              <label htmlFor="meal-save-template" className="flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 bg-white p-5 focus-within:ring-2 focus-within:ring-purple-600 focus-within:ring-offset-2 focus-within:ring-offset-white">
                 <input
+                  id="meal-save-template"
                   type="checkbox"
                   checked={saveAsTemplate}
                   onChange={event => setSaveAsTemplate(event.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-slate-500 bg-slate-700 text-purple-600 focus:ring-purple-500"
+                  className={`mt-0.5 h-5 w-5 shrink-0 rounded border-slate-400 accent-purple-600 ${athleteFocusStyle}`}
                 />
-                <span>
-                  <span className="block text-sm font-semibold text-white">Save this as a reusable meal</span>
-                  <span className="mt-1 block text-xs leading-5 text-slate-400">After you review or correct the macros, keep this meal and its ingredient notes for one-tap logging later.</span>
+                <span className="min-w-0">
+                  <span className="block text-base font-bold text-slate-950">Save this as a reusable meal</span>
+                  <span className="mt-1 block text-sm leading-relaxed text-slate-700">After you review or correct the macros, keep this meal and its ingredient notes for one-tap logging later.</span>
                 </span>
               </label>
             )}
@@ -951,17 +961,17 @@ export default function MealsPage() {
             {macroSource === 'ai' && <Card>
               <CardHeader title="Coach Feedback" />
               <CardContent>
-                <p className="text-sm text-slate-300 leading-relaxed">
+                <p className="text-base leading-relaxed text-slate-700">
                   {analysis.feedback}
                 </p>
               </CardContent>
             </Card>}
 
             {/* Next Step */}
-            {macroSource === 'ai' && <Card className="border-green-500/30 bg-green-500/5">
+            {macroSource === 'ai' && <Card className="border-green-200 bg-green-50">
               <CardHeader title="Next Step" />
               <CardContent>
-                <p className="text-sm text-green-300 leading-relaxed">
+                <p className="text-base leading-relaxed text-green-800">
                   💡 {analysis.nextStep}
                 </p>
               </CardContent>
@@ -969,13 +979,16 @@ export default function MealsPage() {
 
             {/* Clarifying Question */}
             {analysis.needsClarification && analysis.clarifyingQuestion && (
-              <Card className="border-blue-500/30 bg-blue-500/5">
+              <Card className="border-blue-200 bg-blue-50">
                 <CardHeader title="One detail will improve this estimate" />
                 <CardContent>
-                  <p className="text-sm text-blue-200 leading-relaxed">
+                  <p id="meal-portion-question" className="text-base leading-relaxed text-blue-800">
                     {analysis.clarifyingQuestion}
                   </p>
+                  <label htmlFor="meal-clarification" className="mb-2 mt-4 block text-base font-bold text-slate-950">Portion detail</label>
                   <textarea
+                    id="meal-clarification"
+                    aria-describedby="meal-portion-question meal-portion-help"
                     value={clarificationAnswer}
                     onChange={event => {
                       setClarificationAnswer(event.target.value)
@@ -983,9 +996,9 @@ export default function MealsPage() {
                     }}
                     placeholder="Add the missing portion detail..."
                     rows={2}
-                    className="w-full mt-3 bg-slate-800 border border-blue-500/30 text-white rounded-lg px-4 py-3 placeholder-slate-500 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20 transition-all resize-none"
+                    className={`min-h-28 w-full min-w-0 resize-y rounded-xl border border-blue-300 bg-white px-4 py-3 text-base text-slate-950 placeholder:text-slate-500 ${athleteFocusStyle}`}
                   />
-                  <p className="text-xs text-slate-500 mt-2">
+                  <p id="meal-portion-help" className="mt-2 text-sm leading-relaxed text-slate-700">
                     Example: “The 14 oz was weighed cooked” or “I had half of one pancake.”
                   </p>
                 </CardContent>
@@ -994,26 +1007,25 @@ export default function MealsPage() {
           </div>
         )}
 
-        {/* Action Buttons */}
-        <div className="space-y-3">
+        {/* In-flow actions never cover meal fields or analysis. */}
+        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6" aria-busy={analyzing || loading}>
           {!analysis ? (
             <>
               <Button
                 onClick={() => analyzeMeal()}
                 isLoading={analyzing}
                 size="lg"
-                className="bg-purple-600 hover:bg-purple-700"
               >
                 {analyzing ? 'Analyzing...' : 'Analyze with AI'}
               </Button>
               <button
                 type="button"
                 onClick={startNutritionLabelEntry}
-                className="w-full rounded-lg border border-slate-600 bg-slate-800 px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:border-blue-400 hover:bg-blue-500/10 hover:text-white"
+                className={`min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-bold text-slate-900 transition-colors hover:border-blue-400 hover:bg-blue-50 ${athleteFocusStyle}`}
               >
                 Enter macros from a nutrition label instead
               </button>
-              <p className="px-1 text-center text-xs leading-5 text-slate-500">Best for packaged foods, restaurant nutrition listings, or a meal with macros you already know.</p>
+              <p className="px-1 text-center text-sm leading-relaxed text-slate-700">Best for packaged foods, restaurant nutrition listings, or a meal with macros you already know.</p>
             </>
           ) : analysis.needsClarification ? (
             <>
@@ -1022,7 +1034,6 @@ export default function MealsPage() {
                 isLoading={analyzing}
                 disabled={!clarificationAnswer.trim()}
                 size="lg"
-                className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {analyzing ? 'Updating estimate...' : 'Update Estimate'}
               </Button>
@@ -1045,7 +1056,6 @@ export default function MealsPage() {
                 onClick={handleSubmit}
                 isLoading={loading}
                 size="lg"
-                className="bg-purple-600 hover:bg-purple-700"
               >
                 {loading ? 'Saving...' : 'Save Meal'}
               </Button>
@@ -1067,6 +1077,7 @@ export default function MealsPage() {
               </Button>
             </>
           )}
+          {(analyzing || loading) && <p role="status" className="text-center text-sm font-semibold text-slate-700">{analyzing ? 'Analyzing your meal. Please wait…' : 'Saving your meal. Please wait…'}</p>}
         </div>
       </div>
     </main>

@@ -34,6 +34,8 @@ interface ChatPanelProps {
   skipMarkRead?: boolean
   /** Called once the viewer's whole thread has no unread messages after a successful read. */
   onMessagesRead?: () => void
+  /** Athlete-only visual variant; existing coach/admin callers retain the dark default. */
+  appearance?: 'dark' | 'light'
 }
 
 function formatTime(dateStr: string): string {
@@ -53,8 +55,15 @@ export default function ChatPanel(props: ChatPanelProps) {
 
 function ChatConversation({
   athleteId, currentUserId, otherUserId, otherUserName, otherUserRole = 'Coach',
-  compact = false, skipMarkRead = false, onMessagesRead,
+  compact = false, skipMarkRead = false, onMessagesRead, appearance = 'dark',
 }: ChatPanelProps) {
+  const light = appearance === 'light'
+  const textColor = light ? '#0f172a' : '#f1f5f9'
+  const mutedColor = light ? '#475569' : '#6b7280'
+  const borderColor = light ? '#cbd5e1' : 'rgba(255,255,255,0.08)'
+  const surfaceColor = light ? '#ffffff' : 'rgba(255,255,255,0.03)'
+  const accentColor = light ? 'rgb(var(--org-primary-rgb,147 51 234))' : '#7c3aed'
+  const focusClass = light ? 'focus-visible:!outline-2 focus-visible:!outline-offset-2 focus-visible:!outline-purple-600' : undefined
   const supabase = useMemo(() => createClient(), [])
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [newMessage, setNewMessage] = useState('')
@@ -402,20 +411,20 @@ function ChatConversation({
 
   if (compact && !isOpen) {
     return (
-      <button onClick={() => { followLatestRef.current = true; setIsOpen(true) }} style={{
+      <button className={focusClass} onClick={() => { followLatestRef.current = true; setIsOpen(true) }} style={{
         width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)',
-        borderRadius: '12px', padding: '14px 18px', cursor: 'pointer', color: '#f1f5f9', textAlign: 'left',
+        background: surfaceColor, border: `1px solid ${borderColor}`,
+        borderRadius: '12px', padding: '14px 18px', cursor: 'pointer', color: textColor, textAlign: 'left',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <span style={{ fontSize: '18px' }}>💬</span>
           <div>
             <div style={{ fontSize: '14px', fontWeight: 600 }}>Messages</div>
-            <div style={{ fontSize: '11px', color: '#6b7280' }}>Open conversation with {otherUserName}</div>
+            <div style={{ fontSize: light ? '13px' : '11px', color: mutedColor }}>Open conversation with {otherUserName}</div>
           </div>
         </div>
         {unreadCount > 0 && <span style={{
-          background: '#7c3aed', color: 'white', fontSize: '11px', fontWeight: 700,
+          background: accentColor, color: 'white', fontSize: '11px', fontWeight: 700,
           padding: '2px 8px', borderRadius: '20px', minWidth: '22px', textAlign: 'center',
         }}>{unreadCount}</span>}
       </button>
@@ -424,43 +433,43 @@ function ChatConversation({
 
   return (
     <div style={{
-      background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)',
+      background: surfaceColor, border: `1px solid ${borderColor}`, color: light ? textColor : undefined,
       borderRadius: '12px', overflow: 'hidden', display: 'flex', flexDirection: 'column',
       maxHeight: compact ? '400px' : '500px',
     }}>
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px',
-        borderBottom: '1px solid rgba(255,255,255,0.06)', background: 'rgba(255,255,255,0.02)',
+        borderBottom: light ? `1px solid ${borderColor}` : '1px solid rgba(255,255,255,0.06)', background: light ? '#f8fafc' : 'rgba(255,255,255,0.02)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <span style={{ fontSize: '16px' }}>💬</span>
           <div>
-            <div style={{ fontSize: '14px', fontWeight: 600, color: '#f1f5f9' }}>{otherUserName}</div>
-            <div style={{ fontSize: '11px', color: '#6b7280' }}>{otherUserRole}</div>
+            <div style={{ fontSize: light ? '16px' : '14px', fontWeight: light ? 800 : 600, color: textColor }}>{otherUserName}</div>
+            <div style={{ fontSize: light ? '13px' : '11px', color: mutedColor }}>{otherUserRole}</div>
           </div>
         </div>
-        {compact && <button onClick={() => setIsOpen(false)} aria-label="Close messages" style={{
-          background: 'none', border: 'none', color: '#6b7280', cursor: 'pointer', fontSize: '18px', padding: '4px',
+        {compact && <button className={focusClass} onClick={() => setIsOpen(false)} aria-label="Close messages" style={{
+          background: 'none', border: 'none', color: mutedColor, cursor: 'pointer', fontSize: '18px', padding: '4px', minWidth: light ? '44px' : undefined, minHeight: light ? '44px' : undefined,
         }}>✕</button>}
       </div>
-      {error && <div role="alert" style={{ padding: '8px 16px', color: '#fca5a5', fontSize: '12px' }}>
-        {error} <button onClick={() => actionsRef.current.retry()} style={{ color: '#c4b5fd', textDecoration: 'underline' }}>Retry refresh</button>
+      {error && <div role="alert" style={{ padding: '8px 16px', color: light ? '#991b1b' : '#fca5a5', fontSize: light ? '14px' : '12px' }}>
+        {error} <button className={focusClass} onClick={() => actionsRef.current.retry()} style={{ color: light ? accentColor : '#c4b5fd', textDecoration: 'underline', minHeight: light ? '44px' : undefined }}>Retry refresh</button>
       </div>}
       <div ref={messagesContainerRef} onScroll={() => {
         const container = messagesContainerRef.current
         if (container) followLatestRef.current = container.scrollHeight - container.scrollTop - container.clientHeight < 80
       }} style={{ flex: 1, overflowY: 'auto', padding: '12px 16px', minHeight: '120px', maxHeight: compact ? '260px' : '340px' }}>
-        {hasOlder && <button disabled={loadingOlder} onClick={() => actionsRef.current.older()} style={{
-          width: '100%', padding: '8px', marginBottom: '10px', color: '#c4b5fd', fontSize: '12px',
+        {hasOlder && <button className={focusClass} disabled={loadingOlder} onClick={() => actionsRef.current.older()} style={{
+          width: '100%', padding: '8px', marginBottom: '10px', color: light ? accentColor : '#c4b5fd', fontSize: light ? '14px' : '12px', minHeight: light ? '44px' : undefined,
           background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.2)', borderRadius: '8px', cursor: 'pointer',
         }}>{loadingOlder ? 'Loading older messages...' : 'Load older messages'}</button>}
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '20px', color: '#6b7280', fontSize: '13px' }}>Loading messages...</div>
+          <div role={light ? 'status' : undefined} style={{ textAlign: 'center', padding: '20px', color: mutedColor, fontSize: light ? '14px' : '13px' }}>Loading messages...</div>
         ) : messages.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '30px 10px', color: '#4b5563' }}>
+          <div style={{ textAlign: 'center', padding: '30px 10px', color: light ? mutedColor : '#4b5563' }}>
             <div style={{ fontSize: '28px', marginBottom: '8px' }}>💬</div>
-            <p style={{ fontSize: '13px' }}>{error ? 'Messages unavailable' : 'No messages yet'}</p>
-            <p style={{ fontSize: '11px', marginTop: '4px' }}>{error ? 'Retry to load your conversation.' : 'Send a message to start the conversation'}</p>
+            <p style={{ fontSize: light ? '15px' : '13px' }}>{error ? 'Messages unavailable' : 'No messages yet'}</p>
+            <p style={{ fontSize: light ? '13px' : '11px', marginTop: '4px' }}>{error ? 'Retry to load your conversation.' : 'Send a message to start the conversation'}</p>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -469,11 +478,11 @@ function ChatConversation({
               return <div key={msg.id} style={{ display: 'flex', flexDirection: 'column', alignItems: isMine ? 'flex-end' : 'flex-start' }}>
                 <div style={{
                   maxWidth: '80%', padding: '10px 14px', borderRadius: isMine ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
-                  background: isMine ? '#7c3aed' : 'rgba(255,255,255,0.08)', color: isMine ? '#ffffff' : '#e2e8f0',
-                  fontSize: '13px', lineHeight: '1.5', wordBreak: 'break-word', whiteSpace: 'pre-wrap',
+                  background: isMine ? accentColor : light ? '#f1f5f9' : 'rgba(255,255,255,0.08)', color: isMine ? '#ffffff' : light ? textColor : '#e2e8f0',
+                  fontSize: light ? '15px' : '13px', lineHeight: '1.5', wordBreak: 'break-word', whiteSpace: 'pre-wrap',
                 }}>{msg.message}</div>
-                <div style={{ fontSize: '10px', color: '#4b5563', marginTop: '3px', paddingLeft: isMine ? '0' : '4px', paddingRight: isMine ? '4px' : '0' }}>
-                  {formatTime(msg.created_at)}{isMine && msg.read && <span style={{ marginLeft: '4px', color: '#7c3aed' }}>✓</span>}
+                <div style={{ fontSize: light ? '12px' : '10px', color: light ? mutedColor : '#4b5563', marginTop: '3px', paddingLeft: isMine ? '0' : '4px', paddingRight: isMine ? '4px' : '0' }}>
+                  {formatTime(msg.created_at)}{isMine && msg.read && <span style={{ marginLeft: '4px', color: accentColor }}>✓</span>}
                 </div>
               </div>
             })}
@@ -481,16 +490,16 @@ function ChatConversation({
           </div>
         )}
       </div>
-      <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', padding: '10px 12px', display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
-        <textarea ref={inputRef} value={newMessage} onChange={event => setNewMessage(event.target.value)}
+      <div style={{ borderTop: light ? `1px solid ${borderColor}` : '1px solid rgba(255,255,255,0.06)', padding: '10px 12px', display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
+        <textarea className={focusClass} ref={inputRef} value={newMessage} onChange={event => setNewMessage(event.target.value)}
           onKeyDown={handleKeyDown} placeholder="Type a message..." rows={1} aria-label="Message" style={{
-            flex: 1, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)',
-            borderRadius: '10px', padding: '10px 14px', color: '#f1f5f9', fontSize: '13px', resize: 'none',
+            flex: 1, minWidth: light ? 0 : undefined, minHeight: light ? '44px' : undefined, background: light ? '#ffffff' : 'rgba(255,255,255,0.06)', border: light ? `1px solid ${borderColor}` : '1px solid rgba(255,255,255,0.1)',
+            borderRadius: '10px', padding: '10px 14px', color: textColor, fontSize: light ? '16px' : '13px', resize: 'none',
             outline: 'none', fontFamily: 'inherit', maxHeight: '80px', overflowY: 'auto',
           }} />
-        <button onClick={() => void handleSend()} disabled={!newMessage.trim() || sending} style={{
-          background: newMessage.trim() ? '#7c3aed' : 'rgba(255,255,255,0.06)', border: 'none', borderRadius: '10px',
-          padding: '10px 16px', color: newMessage.trim() ? '#ffffff' : '#4b5563', fontSize: '13px', fontWeight: 600,
+        <button className={focusClass} onClick={() => void handleSend()} disabled={!newMessage.trim() || sending} style={{
+          background: light ? (newMessage.trim() ? '#AAFF00' : '#e2e8f0') : newMessage.trim() ? '#7c3aed' : 'rgba(255,255,255,0.06)', border: 'none', borderRadius: '10px', minHeight: light ? '44px' : undefined,
+          padding: '10px 16px', color: light ? (newMessage.trim() ? '#0f172a' : '#475569') : newMessage.trim() ? '#ffffff' : '#4b5563', fontSize: light ? '15px' : '13px', fontWeight: light ? 800 : 600,
           cursor: newMessage.trim() ? 'pointer' : 'default', transition: 'all 0.15s', whiteSpace: 'nowrap',
         }}>{sending ? '...' : 'Send'}</button>
       </div>
