@@ -3,6 +3,9 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
+import AuthPageShell from '@/components/AuthPageShell'
+import { Button, Input, athleteFocusStyle } from '@/components/athlete-ui'
+import { Check } from 'lucide-react'
 
 export default function ResetPasswordPage() {
   const supabase = createClient()
@@ -66,93 +69,74 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 flex flex-col items-center justify-center p-6">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <svg viewBox="0 0 100 160" className="w-8 h-12">
-              <polygon points="58,0 10,90 45,90 42,160 90,65 55,65" fill="#4ade80" />
-            </svg>
-            <h1 className="text-2xl font-bold text-white tracking-tight">FUEL DIFFERENT</h1>
+    <AuthPageShell
+      title={success ? 'Password Updated!' : !sessionReady ? 'Verifying Reset Link' : 'Set New Password'}
+      subtitle={success ? 'Your password has been successfully reset. Redirecting to login...' : !sessionReady ? 'Please wait while we verify your reset link...' : 'Enter your new password below.'}
+      footer={
+        <button
+          onClick={() => router.push('/login')}
+          className={`min-h-11 rounded-lg px-3 text-sm font-bold text-purple-600 transition-colors hover:text-purple-700 ${athleteFocusStyle}`}
+        >
+          ← Back to Login
+        </button>
+      }
+    >
+      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+        {success ? (
+          <div role="status" className="text-center">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#AAFF00]/20 text-slate-950">
+              <Check aria-hidden="true" className="h-8 w-8" />
+            </div>
+            <p className="sr-only">Your password has been successfully reset. Redirecting to login...</p>
           </div>
-        </div>
-
-        <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl border border-slate-700/50 p-8">
-          {success ? (
-            <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <h2 className="text-xl font-bold text-white mb-2">Password Updated!</h2>
-              <p className="text-slate-400 text-sm">Your password has been successfully reset. Redirecting to login...</p>
+        ) : !sessionReady ? (
+          <div role="status" className="text-center">
+            <div aria-hidden="true" className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-purple-600 border-t-transparent motion-reduce:animate-none" />
+            <p className="sr-only">Please wait while we verify your reset link...</p>
+            <p className="text-xs leading-relaxed text-slate-600">If this takes more than 10 seconds, your link may have expired. Please request a new one from the login page.</p>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label htmlFor="reset-new-password" className="mb-2 block text-sm font-bold text-slate-950">New Password</label>
+              <Input
+                id="reset-new-password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter new password"
+                required
+                minLength={6}
+              />
             </div>
-          ) : !sessionReady ? (
-            <div className="text-center">
-              <div className="animate-spin w-8 h-8 border-2 border-green-400 border-t-transparent rounded-full mx-auto mb-4"></div>
-              <h2 className="text-xl font-bold text-white mb-2">Verifying Reset Link</h2>
-              <p className="text-slate-400 text-sm">Please wait while we verify your reset link...</p>
-              <p className="text-slate-500 text-xs mt-4">If this takes more than 10 seconds, your link may have expired. Please request a new one from the login page.</p>
+
+            <div>
+              <label htmlFor="reset-confirm-password" className="mb-2 block text-sm font-bold text-slate-950">Confirm Password</label>
+              <Input
+                id="reset-confirm-password"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Confirm new password"
+                required
+                minLength={6}
+              />
             </div>
-          ) : (
-            <>
-              <h2 className="text-xl font-bold text-white mb-2 text-center">Set New Password</h2>
-              <p className="text-slate-400 text-sm mb-6 text-center">Enter your new password below.</p>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1.5">New Password</label>
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500"
-                    placeholder="Enter new password"
-                    required
-                    minLength={6}
-                  />
-                </div>
+            {error && (
+              <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-800">{error}</p>
+            )}
 
-                <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1.5">Confirm Password</label>
-                  <input
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-green-500/50 focus:border-green-500"
-                    placeholder="Confirm new password"
-                    required
-                    minLength={6}
-                  />
-                </div>
-
-                {error && (
-                  <p className="text-red-400 text-sm text-center">{error}</p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-xl transition-colors disabled:opacity-50"
-                >
-                  {loading ? 'Updating...' : 'Update Password'}
-                </button>
-              </form>
-            </>
-          )}
-
-          <div className="mt-6 text-center">
-            <button
-              onClick={() => router.push('/login')}
-              className="text-slate-400 hover:text-white text-sm transition-colors"
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 text-base"
             >
-              ← Back to Login
-            </button>
-          </div>
-        </div>
+              {loading ? 'Updating...' : 'Update Password'}
+            </Button>
+          </form>
+        )}
       </div>
-    </main>
+    </AuthPageShell>
   )
 }

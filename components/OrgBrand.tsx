@@ -10,6 +10,8 @@ interface OrgBrandProps {
   showName?: boolean
   /** Additional className for the container */
   className?: string
+  /** Opt-in light styling for athlete and authentication screens. */
+  appearance?: 'dark' | 'light'
 }
 
 const sizeMap = {
@@ -24,7 +26,7 @@ const sizeMap = {
  * 
  * Use this anywhere you'd normally hardcode the app logo/name.
  */
-export default function OrgBrand({ size = 'md', showName = true, className = '' }: OrgBrandProps) {
+export default function OrgBrand({ size = 'md', showName = true, className = '', appearance = 'dark' }: OrgBrandProps) {
   const { org, isDefault } = useOrganization()
   const s = sizeMap[size]
 
@@ -40,8 +42,8 @@ export default function OrgBrand({ size = 'md', showName = true, className = '' 
         <LightningBolt className={s.bolt} />
       )}
       {showName && (
-        <span className={`font-bold text-white ${s.text}`}>
-          {org.name}
+        <span className={`${appearance === 'light' ? 'font-black tracking-tight text-slate-950' : 'font-bold text-white'} ${s.text}`}>
+          {appearance === 'light' && isDefault ? 'FUEL DIFFERENT' : org.name}
         </span>
       )}
     </div>
