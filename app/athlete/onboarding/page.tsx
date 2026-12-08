@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
 import { Button, athletePageStyle, athleteFocusStyle } from '@/components/athlete-ui'
 import { getLocalDateString } from '@/lib/utils/date'
+import OrgBrand from '@/components/OrgBrand'
+import { ArrowLeft, ArrowRight, BarChart3, Camera, Check, Dumbbell, Hand, ImagePlus, ShieldCheck, Trophy } from 'lucide-react'
 
 type Fuel42Status = {
   eligible: boolean
@@ -40,8 +42,8 @@ const FUEL42_STEPS = [
   'Training',
 ]
 
-const fieldStyle = `w-full min-w-0 min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 placeholder:text-slate-500 transition-colors ${athleteFocusStyle}`
-const choiceStyle = `min-h-11 rounded-xl border text-left transition-colors ${athleteFocusStyle}`
+const fieldStyle = `w-full min-w-0 min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 placeholder:text-slate-500 transition-colors hover:border-slate-400 focus:border-purple-600 ${athleteFocusStyle}`
+const choiceStyle = `group min-h-11 min-w-0 rounded-xl border text-left leading-relaxed transition-colors motion-reduce:transition-none ${athleteFocusStyle}`
 
 export default function OnboardingPage() {
   const router = useRouter()
@@ -556,7 +558,8 @@ export default function OnboardingPage() {
   if (fuel42StatusLoading) {
     return (
       <main style={athletePageStyle} className="flex min-h-screen items-center justify-center bg-[#f6f7fa] p-4 text-slate-950 sm:p-6">
-        <div role="status" className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+        <div role="status" className="w-full min-w-0 max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+          <OrgBrand appearance="light" size="md" className="mb-6 justify-center" />
           <div aria-hidden="true" className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-purple-600 border-t-transparent motion-reduce:animate-none" />
           <p className="mt-4 text-base font-semibold text-slate-700">Checking your program access…</p>
         </div>
@@ -565,17 +568,17 @@ export default function OnboardingPage() {
   }
 
   return (
-    <main style={athletePageStyle} className="min-h-screen bg-[#f6f7fa] px-4 py-6 text-slate-950 sm:px-6 sm:py-10">
+    <main style={athletePageStyle} className="min-h-screen min-w-0 bg-[#f6f7fa] px-4 py-6 text-slate-950 [overflow-wrap:anywhere] sm:px-6 sm:py-10">
       <div className="mx-auto w-full min-w-0 max-w-2xl">
-        <header className="mb-8 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <p className="text-lg font-black tracking-tight text-purple-600">FUEL DIFFERENT</p>
-          <Link href="/athlete/dashboard" className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-purple-600 hover:bg-purple-600/10 ${athleteFocusStyle}`}>
-            <span aria-hidden="true">←</span> Dashboard
+        <header className="mb-8 flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-slate-200 pb-5">
+          <OrgBrand appearance="light" size="md" className="min-w-0 max-w-full" />
+          <Link href="/athlete/dashboard" className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-bold text-purple-600 hover:bg-purple-600/10 ${athleteFocusStyle}`}>
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Dashboard
           </Link>
         </header>
         {isFuel42 && (
-          <div role="status" className="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
-            <p className="text-sm font-extrabold uppercase tracking-wider text-emerald-800">FUEL 42 Purchase Verified</p>
+          <div role="status" className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+            <p className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-purple-600"><ShieldCheck aria-hidden="true" className="h-5 w-5 shrink-0" /> FUEL 42 Purchase Verified</p>
             <p className="mt-2 text-sm leading-6 text-slate-800">Your challenge access is included. Complete this regular intake with Kelly, then you’ll continue to your private FUEL 42 goals—no additional payment is required.</p>
           </div>
         )}
@@ -588,10 +591,10 @@ export default function OnboardingPage() {
 
         {/* Welcome-back nudge for returning users */}
         {step === 0 && (
-          <div className="mb-6 flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 p-4">
-            <span aria-hidden="true" className="text-xl flex-shrink-0">👋</span>
-            <div>
-              <p className="text-green-800 text-sm leading-relaxed mt-0.5">
+          <div className="mb-6 flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600"><Hand className="h-5 w-5" /></span>
+            <div className="min-w-0">
+              <p className="mt-0.5 text-sm leading-relaxed text-slate-700">
                 You're almost there — just a few quick steps to unlock your personalized nutrition plan.
               </p>
             </div>
@@ -600,7 +603,7 @@ export default function OnboardingPage() {
 
         {/* Header */}
         <div className="mb-7">
-          <h1 className="mb-3 text-[2rem] font-black leading-[1.08] tracking-tight text-slate-950 sm:text-5xl">{isFuel42 ? 'Build Your FUEL 42 Foundation' : "Let's Get Started"}</h1>
+          <h1 className="mb-3 text-[2rem] font-black leading-[1.08] tracking-tight text-purple-600 sm:text-5xl">{isFuel42 ? 'Build Your FUEL 42 Foundation' : "Let's Get Started"}</h1>
           <p className="text-base leading-relaxed text-slate-700">{isFuel42 ? 'A few quick details will personalize your 42-day challenge.' : 'Complete your profile to unlock personalized fueling insights'}</p>
         </div>
 
@@ -615,7 +618,7 @@ export default function OnboardingPage() {
               <li
                 key={s}
                 aria-current={i === step ? 'step' : undefined}
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${i <= step ? 'bg-purple-600/10 text-purple-600' : 'bg-slate-100 text-slate-600'}`}
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${i <= step ? 'bg-purple-600/10 text-purple-600 aria-[current=step]:bg-purple-600 aria-[current=step]:text-white' : 'bg-slate-100 text-slate-600'}`}
               >
                 <span className="sr-only">{s}: step </span>{i + 1}
               </li>
@@ -635,7 +638,7 @@ export default function OnboardingPage() {
           {/* Step: User Type Selection */}
           {currentStepName === 'User type' && (
             <div className="flex min-w-0 flex-col gap-5">
-              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 mb-1 sm:text-3xl">Welcome to Fuel Different</h2>
+              <h2 className="mb-1 text-2xl font-extrabold tracking-tight text-purple-600 sm:text-3xl">Welcome to Fuel Different</h2>
               <p className="text-slate-700 text-sm">How would you like to use the app?</p>
               
               <button
@@ -649,10 +652,10 @@ export default function OnboardingPage() {
                 }`}
               >
                 <div className="flex items-start gap-3 sm:gap-4">
-                  <div className="w-11 h-11 shrink-0 rounded-xl bg-purple-600/10 flex items-center justify-center text-2xl">
-                    🏆
+                  <div aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+                    <Trophy className="h-6 w-6" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="font-extrabold text-lg">Athlete</div>
                     <div className="text-sm text-slate-700">I play a sport and want sport-specific nutrition guidance</div>
                   </div>
@@ -670,10 +673,10 @@ export default function OnboardingPage() {
                 }`}
               >
                 <div className="flex items-start gap-3 sm:gap-4">
-                  <div className="w-11 h-11 shrink-0 rounded-xl bg-purple-600/10 flex items-center justify-center text-2xl">
-                    💪
+                  <div aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+                    <Dumbbell className="h-6 w-6" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="font-extrabold text-lg">General Fitness</div>
                     <div className="text-sm text-slate-700">I train at the gym and want personalized nutrition coaching</div>
                   </div>
@@ -685,7 +688,7 @@ export default function OnboardingPage() {
           {/* Step: Personal info */}
           {currentStepName === 'Personal info' && (
             <div className="flex min-w-0 flex-col gap-5">
-              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 mb-1 sm:text-3xl">Personal info</h2>
+              <h2 className="mb-1 text-2xl font-extrabold tracking-tight text-purple-600 sm:text-3xl">Personal info</h2>
               
               <div>
                 <label htmlFor="onboarding-dob" className="text-slate-950 text-base font-bold mb-2 block">Date of birth</label>
@@ -747,7 +750,7 @@ export default function OnboardingPage() {
           {/* Step: Sport & team (athletes only) */}
           {currentStepName === 'Sport & team' && (
             <div className="flex min-w-0 flex-col gap-5">
-              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 mb-1 sm:text-3xl">Sport & team</h2>
+              <h2 className="mb-1 text-2xl font-extrabold tracking-tight text-purple-600 sm:text-3xl">Sport & team</h2>
               
               <div>
                 <label htmlFor="onboarding-sport" className="text-slate-950 text-base font-bold mb-2 block">Sport</label>
@@ -823,7 +826,7 @@ export default function OnboardingPage() {
                 </div>
                 {teamLookup && (
                   <div role="status" className="mt-2 flex items-center gap-2 bg-green-50 border border-green-200 text-green-800 text-sm px-3 py-2 rounded-lg">
-                    <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                    <Check aria-hidden="true" className="h-4 w-4 shrink-0" />
                     <span>Joining <strong>{teamLookup.name}</strong>{teamLookup.sport ? ` — ${teamLookup.sport.replace(/_/g, ' ')}` : ''}</span>
                   </div>
                 )}
@@ -839,15 +842,15 @@ export default function OnboardingPage() {
           {/* Step: Body stats */}
           {currentStepName === 'Body stats' && (
             <div className="flex min-w-0 flex-col gap-5">
-              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 mb-1 sm:text-3xl">Body stats</h2>
+              <h2 className="mb-1 text-2xl font-extrabold tracking-tight text-purple-600 sm:text-3xl">Body stats</h2>
               <p className="text-slate-700 text-sm">Used to calculate your personal fueling targets.</p>
 
               {/* InBody scan upload — optional */}
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
                 <div className="flex items-start gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-xl bg-purple-600/10 flex items-center justify-center text-lg flex-shrink-0">📊</div>
-                  <div>
-                    <p className="text-slate-950 font-extrabold text-lg">Have an InBody scan?</p>
+                  <div aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600"><BarChart3 className="h-5 w-5" /></div>
+                  <div className="min-w-0">
+                    <p className="text-purple-600 font-extrabold text-lg">Have an InBody scan?</p>
                     <p className="text-slate-700 text-sm leading-relaxed mt-1">Upload a photo of your InBody printout for the most accurate macro targets. This is optional — you can skip and enter your stats manually.</p>
                     <p className="text-slate-700 text-sm mt-3 leading-relaxed">By uploading your InBody scan, you consent to Fuel Different collecting, processing, and securely storing your body composition data to provide personalized nutrition recommendations. This data is shared only with your assigned coach and is never sold to third parties. You may request deletion at any time. <a href="/privacy" target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center rounded text-purple-600 font-semibold underline underline-offset-4 ${athleteFocusStyle}`}>Privacy Policy</a></p>
                   </div>
@@ -856,13 +859,13 @@ export default function OnboardingPage() {
                 {!inbodyScanPreview && !inbodyData && (
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <label className="relative flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white px-3 py-3 transition-colors hover:border-purple-600 hover:bg-purple-600/5 focus-within:ring-2 focus-within:ring-purple-600 focus-within:ring-offset-2 focus-within:ring-offset-white">
-                      <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                      <span className="text-sm text-slate-800 font-medium">Take Photo</span>
+                      <Camera aria-hidden="true" className="h-5 w-5 shrink-0 text-purple-600" />
+                      <span className="text-sm text-slate-800 font-bold">Take Photo</span>
                       <input type="file" accept="image/*" capture="environment" onChange={handleInBodyUpload} className="sr-only" />
                     </label>
                     <label className="relative flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white px-3 py-3 transition-colors hover:border-purple-600 hover:bg-purple-600/5 focus-within:ring-2 focus-within:ring-purple-600 focus-within:ring-offset-2 focus-within:ring-offset-white">
-                      <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                      <span className="text-sm text-slate-800 font-medium">Photo Library</span>
+                      <ImagePlus aria-hidden="true" className="h-5 w-5 shrink-0 text-purple-600" />
+                      <span className="text-sm text-slate-800 font-bold">Photo Library</span>
                       <input type="file" accept="image/*" onChange={handleInBodyUpload} className="sr-only" />
                     </label>
                   </div>
@@ -884,7 +887,7 @@ export default function OnboardingPage() {
                 {inbodyData && !inbodyScanning && (
                   <div className="mt-2">
                     <div role="status" className="flex items-center gap-2 bg-green-50 border border-green-200 text-green-800 text-sm px-3 py-2 rounded-lg mb-3">
-                      <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                      <Check aria-hidden="true" className="h-4 w-4 shrink-0" />
                       <span>InBody data extracted successfully!</span>
                     </div>
                     <div className="grid grid-cols-1 gap-3 text-sm min-[400px]:grid-cols-2">
@@ -949,7 +952,7 @@ export default function OnboardingPage() {
           {/* Step: Goals */}
           {currentStepName === 'Goals' && (
             <div className="flex min-w-0 flex-col gap-5">
-              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 mb-1 sm:text-3xl">Your goal</h2>
+              <h2 className="mb-1 text-2xl font-extrabold tracking-tight text-purple-600 sm:text-3xl">Your goal</h2>
               
               <div>
                 <p id="onboarding-primary-goal" className="text-slate-950 text-base font-bold mb-3 block">Primary goal</p>
@@ -974,8 +977,13 @@ export default function OnboardingPage() {
                             : 'border-slate-300 bg-white text-slate-950 hover:border-purple-600 hover:bg-slate-50'
                         }`}
                       >
-                        <div className="font-bold">{g.label}</div>
-                        <div className="text-sm text-slate-600">{g.desc}</div>
+                        <div className="flex min-w-0 items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="font-bold">{g.label}</div>
+                            <div className="text-sm text-slate-600">{g.desc}</div>
+                          </div>
+                          <Check aria-hidden="true" className="invisible mt-1 h-5 w-5 shrink-0 text-purple-600 group-aria-pressed:visible" />
+                        </div>
                       </button>
                     ))
                   ) : (
@@ -997,8 +1005,13 @@ export default function OnboardingPage() {
                             : 'border-slate-300 bg-white text-slate-950 hover:border-purple-600 hover:bg-slate-50'
                         }`}
                       >
-                        <div className="font-bold">{g.label}</div>
-                        <div className="text-sm text-slate-600">{g.desc}</div>
+                        <div className="flex min-w-0 items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="font-bold">{g.label}</div>
+                            <div className="text-sm text-slate-600">{g.desc}</div>
+                          </div>
+                          <Check aria-hidden="true" className="invisible mt-1 h-5 w-5 shrink-0 text-purple-600 group-aria-pressed:visible" />
+                        </div>
                       </button>
                     ))
                   )}
@@ -1025,14 +1038,12 @@ export default function OnboardingPage() {
                       aria-labelledby="onboarding-cycleTrackingEnabled-label"
                       className={`${athleteFocusStyle} min-h-11 w-11 rounded-xl border-2 flex items-center justify-center shrink-0 transition-colors ${
                         form.cycleTrackingEnabled
-                          ? 'bg-[#AAFF00] border-slate-950'
+                          ? 'bg-purple-600 border-purple-600'
                           : 'border-slate-300 bg-white'
                       }`}
                     >
                       {form.cycleTrackingEnabled && (
-                        <svg className="w-5 h-5 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
+                        <Check aria-hidden="true" className="h-5 w-5 text-white" strokeWidth={3} />
                       )}
                     </button>
                     <div>
@@ -1075,14 +1086,12 @@ export default function OnboardingPage() {
                           aria-labelledby="onboarding-cycleShareWithCoach-label"
                           className={`${athleteFocusStyle} min-h-11 w-11 rounded-xl border-2 flex items-center justify-center shrink-0 transition-colors ${
                             form.cycleShareWithCoach
-                              ? 'bg-[#AAFF00] border-slate-950'
+                              ? 'bg-purple-600 border-purple-600'
                               : 'border-slate-300 bg-white'
                           }`}
                         >
                           {form.cycleShareWithCoach && (
-                            <svg className="w-5 h-5 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                            </svg>
+                            <Check aria-hidden="true" className="h-5 w-5 text-white" strokeWidth={3} />
                           )}
                         </button>
                         <p id="onboarding-cycleShareWithCoach-label" className="text-slate-700 text-sm leading-relaxed">
@@ -1109,7 +1118,7 @@ export default function OnboardingPage() {
           {/* Step: Training */}
           {currentStepName === 'Training' && (
             <div className="flex min-w-0 flex-col gap-5">
-              <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 mb-1 sm:text-3xl">Training</h2>
+              <h2 className="mb-1 text-2xl font-extrabold tracking-tight text-purple-600 sm:text-3xl">Training</h2>
 
               {form.userType === 'member' && (
                 <>
@@ -1134,8 +1143,13 @@ export default function OnboardingPage() {
                               : 'border-slate-300 bg-white text-slate-950 hover:border-purple-600 hover:bg-slate-50'
                           }`}
                         >
-                          <div className="font-bold">{a.label}</div>
-                          <div className="text-sm text-slate-600">{a.desc}</div>
+                          <div className="flex min-w-0 items-start justify-between gap-3">
+                            <div className="min-w-0 flex-1">
+                              <div className="font-bold">{a.label}</div>
+                              <div className="text-sm text-slate-600">{a.desc}</div>
+                            </div>
+                            <Check aria-hidden="true" className="invisible mt-1 h-5 w-5 shrink-0 text-purple-600 group-aria-pressed:visible" />
+                          </div>
                         </button>
                       ))}
                     </div>
@@ -1163,8 +1177,16 @@ export default function OnboardingPage() {
                               : 'border-slate-300 bg-white text-slate-950 hover:border-purple-600 hover:bg-slate-50'
                           }`}
                         >
-                          <div className="font-bold">{t.label}</div>
-                          <div className="text-sm text-slate-600">{t.desc}</div>
+                          <div className="flex min-w-0 items-start justify-between gap-3">
+                            <div className="min-w-0 flex-1">
+                              <div className="font-bold">{t.label}</div>
+                              <div className="text-sm text-slate-600">{t.desc}</div>
+                              <span aria-hidden="true" className="hidden text-xs font-bold text-purple-600 group-aria-pressed:inline">Selected</span>
+                            </div>
+                            <span aria-hidden="true" className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-purple-600 group-aria-pressed:border-purple-600 group-aria-pressed:bg-purple-600 group-aria-pressed:text-white">
+                              <Check className="invisible h-4 w-4 group-aria-pressed:visible" strokeWidth={3} />
+                            </span>
+                          </div>
                         </button>
                       ))}
                     </div>
@@ -1209,9 +1231,9 @@ export default function OnboardingPage() {
               <Button
                 variant="secondary"
                 onClick={back}
-                className="flex-1"
+                className="min-w-24 flex-1 basis-24 whitespace-nowrap"
               >
-                Back
+                <ArrowLeft aria-hidden="true" className="h-4 w-4 shrink-0" /> Back
               </Button>
             )}
             {currentStepName !== 'User type' && (
@@ -1220,7 +1242,7 @@ export default function OnboardingPage() {
                   onClick={next}
                   className="min-w-0 flex-1 basis-36"
                 >
-                  Next
+                  Next <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
                 </Button>
               ) : (
                 <Button
