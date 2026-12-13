@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import RouteLoading from '@/components/ui/RouteLoading'
 
 type AthleteOption = {
   id: string
@@ -250,11 +251,7 @@ export default function ScheduledMessagesPage() {
   }
 
   if (loading) {
-    return (
-      <main className="min-h-screen bg-slate-900 text-white flex items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-purple-500 border-t-transparent" />
-      </main>
-    )
+    return <RouteLoading appearance="light" compact label="Loading scheduled messages..." />
   }
 
   return (

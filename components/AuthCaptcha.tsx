@@ -92,7 +92,7 @@ export function useAuthCaptcha() {
 
 export function AuthCaptcha({ captcha: {
   enabled, widgetKey, attachWidget, onScriptError, onSuccess, onExpire, onError, error, retry,
-} }: { captcha: ReturnType<typeof useAuthCaptcha> }) {
+}, appearance = 'dark' }: { captcha: ReturnType<typeof useAuthCaptcha>; appearance?: 'dark' | 'light' }) {
   if (!enabled) return null
 
   return (
@@ -101,7 +101,7 @@ export function AuthCaptcha({ captcha: {
         key={widgetKey}
         ref={attachWidget}
         siteKey={siteKey}
-        options={{ theme: 'dark', size: 'compact', refreshExpired: 'manual', retry: 'never', responseField: false }}
+        options={{ theme: appearance, size: 'compact', refreshExpired: 'manual', retry: 'never', responseField: false }}
         scriptOptions={{ onError: onScriptError }}
         onSuccess={onSuccess}
         onExpire={onExpire}
@@ -109,8 +109,8 @@ export function AuthCaptcha({ captcha: {
         onTimeout={onExpire}
         onUnsupported={onError}
       />
-      {error && <p role="alert" className="text-red-400 text-sm text-center">{error}</p>}
-      <button type="button" onClick={retry} className="text-slate-300 text-sm underline hover:text-white">
+      {error && <p role="alert" className={`${appearance === 'light' ? 'text-red-800' : 'text-red-400'} text-sm text-center`}>{error}</p>}
+      <button type="button" onClick={retry} className={appearance === 'light' ? 'min-h-11 rounded-xl px-3 text-sm font-bold text-purple-600 underline underline-offset-4 hover:bg-purple-600/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white' : 'text-slate-300 text-sm underline hover:text-white'}>
         Retry security check
       </button>
     </div>

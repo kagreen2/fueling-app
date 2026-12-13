@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import RouteLoading from '@/components/ui/RouteLoading'
 
 interface Team {
   id: string
@@ -210,11 +211,7 @@ export default function CoachInvitePage() {
   const acceptedCount = invitations.filter(i => i.status === 'accepted').length
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-500" />
-      </div>
-    )
+    return <RouteLoading appearance="light" compact label="Loading invitations..." />
   }
 
   return (
@@ -375,7 +372,7 @@ export default function CoachInvitePage() {
               >
                 {sending ? (
                   <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+                    <div aria-hidden="true" className="animate-spin rounded-full h-4 w-4 border-b-2 border-current motion-reduce:animate-none" />
                     Sending Invitations...
                   </>
                 ) : (

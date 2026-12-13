@@ -159,19 +159,12 @@ export default function ProfilePage() {
       return
     }
 
-    const { data: profileData } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', user.id)
-      .single()
+    const [{ data: profileData }, { data: athleteData }] = await Promise.all([
+      supabase.from('profiles').select('*').eq('id', user.id).single(),
+      supabase.from('athletes').select('*').eq('profile_id', user.id).single(),
+    ])
 
     if (profileData) setProfile(profileData)
-
-    const { data: athleteData } = await supabase
-      .from('athletes')
-      .select('*')
-      .eq('profile_id', user.id)
-      .single()
 
     if (athleteData) {
       setAthlete(athleteData)
@@ -184,20 +177,13 @@ export default function ProfilePage() {
         setShareWithCoach(athleteData.share_cycle_with_coach || false)
       }
 
-      // Load nutrition recommendations
-      const { data: recsData } = await supabase
-        .from('nutrition_recommendations')
-        .select('*')
-        .eq('athlete_id', athleteData.id)
-        .single()
+      // These reads are independent once the athlete ID is known.
+      const [{ data: recsData }, { data: memberships }] = await Promise.all([
+        supabase.from('nutrition_recommendations').select('*').eq('athlete_id', athleteData.id).single(),
+        supabase.from('team_members').select('team_id').eq('athlete_id', athleteData.id),
+      ])
 
       if (recsData) setRecs(recsData)
-
-      // Load current team memberships
-      const { data: memberships } = await supabase
-        .from('team_members')
-        .select('team_id')
-        .eq('athlete_id', athleteData.id)
 
       if (memberships && memberships.length > 0) {
         const teamIds = memberships.map(m => m.team_id)

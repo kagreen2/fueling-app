@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fuel-different-v1';
+const CACHE_NAME = 'fuel-different-v2-light-loading';
 
 // Assets to cache on install (app shell)
 const PRECACHE_ASSETS = [

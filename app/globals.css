@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
+/* Keep startup and route transitions light before their content is ready. */
+html,
+body {
+  min-height: 100%;
+  background-color: #f6f7fa;
+}
+
 /*
  * White-label theming via CSS custom properties.
- * 
+ *
  * The OrganizationProvider sets --org-primary-rgb (e.g. "147 51 234")
  * on the <html> element at runtime. These @theme overrides make all
  * Tailwind purple-* utilities automatically use the org's primary color.

@@ -10,7 +10,7 @@ import AthleteDashboardView from '@/components/AthleteDashboardView'
 import { DashboardDialog } from '@/components/AthleteDashboardNavigation'
 import { X } from 'lucide-react'
 const ChatPanel = dynamicImport(() => import('@/components/ChatPanel'), {
-  loading: () => <p role="status" className="p-4 text-sm text-slate-400">Opening messages...</p>,
+  loading: () => <p role="status" className="bg-white p-4 text-sm font-semibold text-slate-700">Opening messages...</p>,
 })
 import LightningBolt from '@/components/ui/LightningBolt'
 import { calculateFuelScore } from '@/lib/fuel-score'

@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Card, CardHeader, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
+import RouteLoading from '@/components/ui/RouteLoading'
 
 interface Profile {
   id: string
@@ -158,14 +159,7 @@ export default function AdminUserProfilePage() {
   }
 
   if (loading) {
-    return (
-      <main className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-slate-400 text-sm">Loading user profile...</p>
-        </div>
-      </main>
-    )
+    return <RouteLoading appearance="light" compact label="Loading user profile..." />
   }
 
   if (!profile) {
@@ -321,7 +315,7 @@ export default function AdminUserProfilePage() {
               >
                 {sendingReminder ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <div aria-hidden="true" className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin motion-reduce:animate-none" />
                     Sending...
                   </>
                 ) : (

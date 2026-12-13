@@ -4,17 +4,16 @@ import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
-import { useOrganization, useOrgStyles } from '@/lib/organizations'
-import OrgBrand from '@/components/OrgBrand'
+import { Button, Input, athleteFocusStyle } from '@/components/athlete-ui'
+import { useOrganization } from '@/lib/organizations'
+import AuthPageShell from '@/components/AuthPageShell'
+import { Mail } from 'lucide-react'
 import { AuthCaptcha, useAuthCaptcha } from '@/components/AuthCaptcha'
 
 export default function LoginPage( ) {
   const router = useRouter()
   const supabase = createClient()
   const { org } = useOrganization()
-  const styles = useOrgStyles()
 
   // Listen for auth state changes and mirror session to localStorage for PWA persistence
   useEffect(() => {
@@ -194,165 +193,153 @@ export default function LoginPage( ) {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 flex flex-col items-center justify-center p-6">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-72 h-72 rounded-full blur-3xl" style={{ backgroundColor: styles.colors.primary + '18' }} />
-        <div className="absolute bottom-20 right-10 w-72 h-72 rounded-full blur-3xl" style={{ backgroundColor: styles.colors.primary + '18' }} />
-      </div>
-
-      <div className="w-full max-w-md relative z-10">
-        <div className="mb-8 text-center">
-          <div className="inline-block mb-4">
-            <OrgBrand size="lg" showName={false} />
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-white mb-2">Welcome Back</h1>
-          <p className="text-slate-400">Sign in to your {org.name} account</p>
-        </div>
-
-        {showForgotPassword ? (
-          <>
-            {resetSent ? (
-              <div className="bg-slate-800/50 border border-slate-700 rounded-2xl p-6 sm:p-8 text-center">
-                <div className="text-4xl mb-4">📧</div>
-                <h2 className="text-xl font-bold text-white mb-2">Check Your Email</h2>
-                <p className="text-slate-400 text-sm mb-6">
-                  We sent a password reset link to <span className="text-white font-medium">{resetEmail}</span>
-                </p>
-                <button
-                  onClick={() => { setShowForgotPassword(false); setResetSent(false); setResetError('') }}
-                  style={styles.primaryText}
-                  className="hover:opacity-80 text-sm font-medium transition-colors"
-                >
-                  Back to sign in
-                </button>
-              </div>
-            ) : (
-              <div className="bg-slate-800/50 border border-slate-700 rounded-2xl p-6 sm:p-8">
-                <h2 className="text-xl font-bold text-white mb-2">Reset Password</h2>
-                <p className="text-slate-400 text-sm mb-6">Enter your email and we&apos;ll send you a reset link.</p>
-                <form onSubmit={handleForgotPassword} className="flex flex-col gap-4">
-                  <div>
-                    <label className="text-slate-300 text-sm font-medium mb-2 block">Email</label>
-                    <Input
-                      type="email"
-                      value={resetEmail}
-                      onChange={e => setResetEmail(e.target.value)}
-                      autoComplete="email"
-                      maxLength={254}
-                      required
-                      placeholder="you@example.com"
-                    />
-                  </div>
-
-                  {resetError && (
-                    <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-xl">
-                      {resetError}
-                    </div>
-                  )}
-
-                  <AuthCaptcha captcha={recoveryCaptcha} />
-
-                  <Button
-                    type="submit"
-                    disabled={resetLoading || (recoveryCaptcha.enabled && !recoveryCaptcha.ready)}
-                    style={styles.primaryButton}
-                    className="w-full disabled:opacity-50 text-white font-semibold py-3 rounded-xl text-lg transition-colors"
-                  >
-                    {resetLoading ? 'Sending...' : 'Send Reset Link'}
-                  </Button>
-
-                  <button
-                    type="button"
-                    disabled={resetLoading}
-                    onClick={() => { recoveryCaptcha.reset(); setShowForgotPassword(false); setResetError('') }}
-                    className="text-slate-400 hover:text-slate-300 text-sm transition-colors"
-                  >
-                    Back to sign in
-                  </button>
-                </form>
-              </div>
-            )}
-          </>
-        ) : (
-          <>
-            <form onSubmit={handleLogin} className="flex flex-col gap-4 bg-slate-800/50 border border-slate-700 rounded-2xl p-6 sm:p-8 backdrop-blur">
-
-              <div>
-                <label className="text-slate-300 text-sm font-medium mb-2 block">Email</label>
-                <Input
-                  type="email"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  autoComplete="email"
-                  maxLength={254}
-                  required
-                  placeholder="you@example.com"
-                />
-              </div>
-
-              <div>
-                <label className="text-slate-300 text-sm font-medium mb-2 block">Password</label>
-                <Input
-                  type="password"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                  required
-                  placeholder="••••••••"
-                />
-              </div>
-
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => { loginCaptcha.reset(); setShowForgotPassword(true); setResetEmail(email); setError('') }}
-                  style={styles.primaryText}
-                  className="hover:opacity-80 text-sm font-medium transition-colors"
-                >
-                  Forgot password?
-                </button>
-              </div>
-
-              {error && (
-                <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3 rounded-xl">
-                  {error}
-                </div>
-              )}
-
-              <AuthCaptcha captcha={loginCaptcha} />
-
-              <Button
-                type="submit"
-                disabled={loading || (loginCaptcha.enabled && !loginCaptcha.ready)}
-                style={styles.primaryButton}
-                className="w-full disabled:opacity-50 text-white font-semibold py-3 rounded-xl text-lg transition-colors mt-2"
-              >
-                {loading ? 'Signing in...' : 'Sign In'}
-              </Button>
-
-            </form>
-          </>
-        )}
-
-        <div className="mt-8 text-center space-y-3">
-          <p className="text-slate-400 text-sm">
+    <AuthPageShell
+      title="Welcome Back"
+      subtitle={<>Sign in to your {org.name} account</>}
+      footer={
+        <div className="space-y-1 text-center text-sm text-slate-600">
+          <p>
             New athlete?{' '}
-            <Link href={signupHref} style={styles.primaryText} className="hover:opacity-80 font-medium transition">
+            <Link href={signupHref} className={`inline-flex min-h-11 items-center font-bold text-purple-600 hover:text-purple-700 ${athleteFocusStyle}`}>
               Create account
             </Link>
           </p>
-          <Link href="/" className="text-slate-500 text-sm hover:text-slate-400 transition block">
+          <Link href="/" className={`flex min-h-11 items-center justify-center rounded-lg hover:text-purple-600 ${athleteFocusStyle}`}>
             Back to home
           </Link>
           <a
             href={`mailto:${org.contact_email || 'kelly@crossfitironflag.com'}?subject=${org.name} — Login Help`}
-            className="text-slate-500 text-sm hover:text-slate-400 transition block mt-2"
+            className={`flex min-h-11 items-center justify-center rounded-lg hover:text-purple-600 ${athleteFocusStyle}`}
           >
             Need help? Contact support
           </a>
         </div>
-      </div>
-    </main>
+      }
+    >
+      {showForgotPassword ? (
+        <>
+          {resetSent ? (
+            <div role="status" className="rounded-3xl border border-slate-200 bg-white p-5 text-center shadow-sm sm:p-8">
+              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-50 text-purple-600">
+                <Mail aria-hidden="true" className="h-7 w-7" />
+              </div>
+              <h2 className="mb-2 text-2xl font-extrabold tracking-tight text-slate-950">Check Your Email</h2>
+              <p className="mb-6 text-sm leading-relaxed text-slate-600">
+                We sent a password reset link to <span className="break-words font-semibold text-slate-950">{resetEmail}</span>
+              </p>
+              <button
+                onClick={() => { setShowForgotPassword(false); setResetSent(false); setResetError('') }}
+                className={`min-h-11 rounded-lg px-3 text-sm font-bold text-purple-600 transition-colors hover:text-purple-700 ${athleteFocusStyle}`}
+              >
+                Back to sign in
+              </button>
+            </div>
+          ) : (
+            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+              <h2 className="mb-2 text-2xl font-extrabold tracking-tight text-slate-950">Reset Password</h2>
+              <p className="mb-6 text-sm leading-relaxed text-slate-600">Enter your email and we&apos;ll send you a reset link.</p>
+              <form onSubmit={handleForgotPassword} className="flex flex-col gap-5">
+                <div>
+                  <label htmlFor="login-reset-email" className="mb-2 block text-sm font-bold text-slate-950">Email</label>
+                  <Input
+                    id="login-reset-email"
+                    type="email"
+                    value={resetEmail}
+                    onChange={e => setResetEmail(e.target.value)}
+                    autoComplete="email"
+                    maxLength={254}
+                    required
+                    placeholder="you@example.com"
+                  />
+                </div>
+
+                {resetError && (
+                  <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-800">
+                    {resetError}
+                  </div>
+                )}
+
+                <AuthCaptcha captcha={recoveryCaptcha} appearance="light" />
+
+                <Button
+                  type="submit"
+                  disabled={resetLoading || (recoveryCaptcha.enabled && !recoveryCaptcha.ready)}
+                  className="w-full py-3.5 text-base"
+                >
+                  {resetLoading ? 'Sending...' : 'Send Reset Link'}
+                </Button>
+
+                <button
+                  type="button"
+                  disabled={resetLoading}
+                  onClick={() => { recoveryCaptcha.reset(); setShowForgotPassword(false); setResetError('') }}
+                  className={`min-h-11 rounded-lg text-sm font-bold text-purple-600 transition-colors hover:text-purple-700 disabled:opacity-50 ${athleteFocusStyle}`}
+                >
+                  Back to sign in
+                </button>
+              </form>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <form onSubmit={handleLogin} className="flex flex-col gap-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+            <div>
+              <label htmlFor="login-email" className="mb-2 block text-sm font-bold text-slate-950">Email</label>
+              <Input
+                id="login-email"
+                type="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                autoComplete="email"
+                maxLength={254}
+                required
+                placeholder="you@example.com"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="login-password" className="mb-2 block text-sm font-bold text-slate-950">Password</label>
+              <Input
+                id="login-password"
+                type="password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                autoComplete="current-password"
+                required
+                placeholder="••••••••"
+              />
+            </div>
+
+            <div className="-my-2 flex justify-end">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => { loginCaptcha.reset(); setShowForgotPassword(true); setResetEmail(email); setError('') }}
+                className={`min-h-11 rounded-lg px-1 text-sm font-bold text-purple-600 transition-colors hover:text-purple-700 disabled:opacity-50 ${athleteFocusStyle}`}
+              >
+                Forgot password?
+              </button>
+            </div>
+
+            {error && (
+              <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-800">
+                {error}
+              </div>
+            )}
+
+            <AuthCaptcha captcha={loginCaptcha} appearance="light" />
+
+            <Button
+              type="submit"
+              disabled={loading || (loginCaptcha.enabled && !loginCaptcha.ready)}
+              className="mt-1 w-full py-3.5 text-base"
+            >
+              {loading ? 'Signing in...' : 'Sign In'}
+            </Button>
+          </form>
+        </>
+      )}
+    </AuthPageShell>
   )
 }

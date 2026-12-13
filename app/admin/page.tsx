@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Card, CardHeader, CardContent } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
-import LightningBolt from '@/components/ui/LightningBolt'
+import RouteLoading from '@/components/ui/RouteLoading'
 
 interface Profile {
   id: string
@@ -926,14 +926,7 @@ export default function AdminDashboard() {
   }
 
   if (loading) {
-    return (
-      <main className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <LightningBolt className="w-10 h-10 mx-auto mb-4" />
-          <p className="text-slate-400">Loading admin dashboard...</p>
-        </div>
-      </main>
-    )
+    return <RouteLoading appearance="light" compact label="Loading admin dashboard..." />
   }
 
   return (
