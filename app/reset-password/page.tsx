@@ -60,10 +60,8 @@ export default function ResetPasswordPage() {
       setError(error.message)
     } else {
       setSuccess(true)
-      // Redirect to login after 3 seconds
-      setTimeout(() => {
-        router.push('/login')
-      }, 3000)
+      // The password update has completed successfully; no cosmetic pause is needed.
+      router.push('/login')
     }
     setLoading(false)
   }

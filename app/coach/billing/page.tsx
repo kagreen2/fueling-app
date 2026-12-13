@@ -154,8 +154,8 @@ export default function BillingPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 flex items-center justify-center">
-        <div className="w-10 h-10 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
+      <main style={{ fontFamily: 'var(--font-geist-sans), sans-serif', colorScheme: 'light' }} className="min-h-screen bg-[#f6f7fa] text-purple-600 flex items-center justify-center" aria-busy="true">
+        <div role="status"><div aria-hidden="true" className="w-10 h-10 border-2 border-purple-600 border-t-transparent rounded-full motion-safe:animate-spin" /><span className="sr-only">Loading</span></div>
       </main>
     )
   }

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import RouteLoading from '@/components/ui/RouteLoading'
 
 export default function ParentDashboard() {
   const router = useRouter()
@@ -131,11 +132,7 @@ export default function ParentDashboard() {
   }
 
   if (loading) {
-    return (
-      <main className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-zinc-400 text-sm">Loading...</div>
-      </main>
-    )
+    return <RouteLoading appearance="light" compact label="Loading parent portal..." />
   }
 
   return (

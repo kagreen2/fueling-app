@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/Button'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
+import RouteLoading from '@/components/ui/RouteLoading'
 
 const InteractiveDemo = dynamic(() => import('@/components/InteractiveDemo'), { ssr: false })
 
@@ -61,14 +62,7 @@ export default function Home() {
 
   // Show a clean loading screen while checking PWA status or redirecting
   if (checking || isPWA) {
-    return (
-      <main className="min-h-screen bg-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <LightningBolt className="w-12 h-12 mx-auto mb-4 animate-pulse" />
-          <p className="text-slate-400 text-sm">Loading...</p>
-        </div>
-      </main>
-    )
+    return <RouteLoading compact />
   }
 
   return (

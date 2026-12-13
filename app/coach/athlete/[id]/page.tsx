@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import InBodyProgressCharts from '@/components/InBodyProgressCharts'
 import ChatPanel from '@/components/ChatPanel'
 import WellnessSpotlight from '@/components/WellnessSpotlight'
+import RouteLoading from '@/components/ui/RouteLoading'
 import { getCyclePhase, type CyclePhaseInfo } from '@/lib/cycle-tracker'
 import { getZoneInfo } from '@/lib/fuel-score'
 
@@ -562,14 +563,7 @@ export default function CoachAthleteDetailPage() {
   }, [dailyData, recs])
 
   if (loading) {
-    return (
-      <main className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-10 h-10 border-2 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-slate-400">Loading athlete data...</p>
-        </div>
-      </main>
-    )
+    return <RouteLoading appearance="light" compact label="Loading athlete data..." />
   }
 
   const targetCal = recs?.daily_calories || 0

@@ -222,15 +222,13 @@ export default function ProgressPage() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { router.push('/login'); return }
 
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('full_name, first_name')
-        .eq('id', user.id)
-        .single()
+      const [{ data: profile }, { data: athlete }] = await Promise.all([
+        supabase.from('profiles').select('full_name, first_name').eq('id', user.id).single(),
+        supabase.from('athletes').select('id').eq('profile_id', user.id).single(),
+      ])
       if (profile) setAthleteName((profile as any).first_name || (profile as any).full_name || '')
 
-      // Look up athlete record to get the correct athlete_id
-      const { data: athlete } = await supabase.from('athletes').select('id').eq('profile_id', user.id).single()
+      // Use the athlete record to get the correct athlete_id.
       const athleteId = athlete?.id || user.id  // fallback to user.id if no athlete record
 
       const { data, error } = await supabase
