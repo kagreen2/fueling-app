@@ -1,5 +1,9 @@
 # Fuel Different application requirements
 
+## Coach athlete-detail cards
+
+When a coach opens an athlete profile, match the approved light athlete/admin design: white cards on the light gray canvas, bold purple headings and key numbers, dark readable labels, lime primary actions, and generous responsive spacing. Make daily targets, check-in scores, activity, meal-log summaries, body composition, supplement reviews, private notes, and messages easy to scan. Keep daily activity visible, including a clear empty state when no recent check-ins exist. Preserve coach/admin access checks, restricted meal-summary reads, existing calculations, all save and delete actions, the message read policy, and opt-in cycle privacy. Shared components use opt-in light appearances so unrelated coach screens and athlete features do not change.
+
 ## Admin design refresh
 
 Apply the current approved light athlete-side visual language and navigation polish to the existing live application's admin experience. Follow `docs/athlete-visual-standard.md`: light gray `#f6f7fa` canvas, white cards, subtle slate borders, bold organization-aware purple headings/values, lime `#AAFF00` primary actions with dark text, explicit Geist through the shared page style, and canonical green `LightningBolt`. Keep the layout clean, compact, readable, and usable on mobile and desktop, with visible keyboard focus and 44px primary touch targets. No marketing-site replacement or separate demo is part of this work.

@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react'
 import { getZoneInfo } from '@/lib/fuel-score'
+import LightningBolt from '@/components/ui/LightningBolt'
 
 interface CheckinData {
   date: string
@@ -11,6 +12,7 @@ interface CheckinData {
 interface WellnessSpotlightProps {
   checkins: CheckinData[]
   compact?: boolean
+  appearance?: 'light' | 'dark'
   role?: 'athlete' | 'coach'
   streak?: number
   onScoreClick?: (date: string) => void
@@ -64,8 +66,8 @@ function getCoachInsight(avg: number | null, trend: 'up' | 'down' | 'stable'): s
   return 'Red Flag — critical wellness level. High injury risk. Recommend reduced volume and direct check-in.'
 }
 
-export default function WellnessSpotlight({ checkins, compact = false, role = 'athlete', streak = 0, onScoreClick }: WellnessSpotlightProps) {
-  const { todayScore, avg7, trend, last7Scores, yesterdayScore, last4Dates } = useMemo(() => {
+export default function WellnessSpotlight({ checkins, compact = false, appearance = 'dark', role = 'athlete', streak = 0, onScoreClick }: WellnessSpotlightProps) {
+  const { todayScore, avg7, trend, last7Scores, yesterdayScore, last4Dates, latestScoreDate } = useMemo(() => {
     const sorted = [...checkins]
       .filter(c => c.wellness_score !== null && c.wellness_score !== undefined)
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
@@ -94,7 +96,7 @@ export default function WellnessSpotlight({ checkins, compact = false, role = 'a
       else trend = 'stable'
     }
 
-    return { todayScore: today, avg7, trend, last7Scores, yesterdayScore: yesterday, last4Dates }
+    return { todayScore: today, avg7, trend, last7Scores, yesterdayScore: yesterday, last4Dates, latestScoreDate: sorted[0]?.date }
   }, [checkins])
 
   // Compact mode for coach table — number + trend arrow only
@@ -114,11 +116,29 @@ export default function WellnessSpotlight({ checkins, compact = false, role = 'a
 
   // Empty state
   if (avg7 === null && todayScore === null) {
+    if (appearance === 'light') {
+      return (
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          <h4 className="mb-3 flex items-center gap-2 text-lg font-extrabold tracking-tight text-purple-600">
+            <span aria-hidden="true"><LightningBolt className="h-7 w-5 shrink-0" /></span>
+            Fuel Score
+          </h4>
+          <p className="text-base font-bold text-slate-900">No check-ins yet.</p>
+          <p className="mt-2 text-sm leading-relaxed text-slate-700">
+            {role === 'coach'
+              ? 'The athlete’s check-in and Fuel Score will appear here.'
+              : 'Complete a check-in to see your Fuel Score.'}
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-slate-700">Your Fuel Score reflects how well you&apos;re fueling your body — energy, stress, soreness, and hydration combined into one number that drives your performance.</p>
+        </div>
+      )
+    }
+
     return (
       <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-5">
         <h4 className="text-sm font-semibold text-white mb-2">⚡ Fuel Score</h4>
         <p className="text-slate-400 text-sm">Complete your daily check-in to see your Fuel Score.</p>
-        <p className="text-slate-500 text-xs mt-2">Your Fuel Score reflects how well you're fueling your body — energy, stress, soreness, and hydration combined into one number that drives your performance.</p>
+        <p className="text-slate-500 text-xs mt-2">Your Fuel Score reflects how well you&apos;re fueling your body — energy, stress, soreness, and hydration combined into one number that drives your performance.</p>
       </div>
     )
   }
@@ -132,6 +152,121 @@ export default function WellnessSpotlight({ checkins, compact = false, role = 'a
 
   // Gauge bar position (0-100 mapped to percentage)
   const gaugePercent = Math.min(100, Math.max(0, displayScore))
+
+  if (appearance === 'light') {
+    const getLightZoneStyles = (score: number) => {
+      if (score >= 85) return { text: 'text-green-700', border: 'border-green-700', bar: 'bg-green-700', ring: 'ring-green-700/40' }
+      if (score >= 70) return { text: 'text-blue-700', border: 'border-blue-700', bar: 'bg-blue-700', ring: 'ring-blue-700/40' }
+      if (score >= 50) return { text: 'text-amber-800', border: 'border-amber-800', bar: 'bg-amber-800', ring: 'ring-amber-800/40' }
+      return { text: 'text-red-700', border: 'border-red-700', bar: 'bg-red-700', ring: 'ring-red-700/40' }
+    }
+    const lightZone = getLightZoneStyles(displayScore)
+    const last4 = last7Scores.slice(-4)
+    const lightHistoryDates = [...checkins]
+      .filter(checkin => checkin.wellness_score != null)
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 4).reverse().map(checkin => checkin.date)
+    // Check-in dates are calendar dates; local noon avoids UTC date-only shifts.
+    const latestDate = latestScoreDate ? new Date(`${latestScoreDate.slice(0, 10)}T12:00:00`) : null
+    const latestDateLabel = latestDate && !Number.isNaN(latestDate.getTime())
+      ? latestDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      : latestScoreDate
+
+    return (
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h4 className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-purple-600">
+            <span aria-hidden="true"><LightningBolt className="h-7 w-5 shrink-0" /></span>
+            Fuel Score
+          </h4>
+          {streak >= 5 && (
+            <span className="text-sm font-semibold text-orange-800">
+              🔥 {streak}-day streak {streak >= 14 ? '(+5)' : streak >= 7 ? '(+4)' : streak >= 6 ? '(+3)' : '(+2)'}
+            </span>
+          )}
+        </div>
+
+        <p className="mb-2 flex flex-wrap items-center gap-x-2 text-sm text-slate-700">
+          <span className="font-bold">Latest check-in</span>
+          {latestScoreDate && <time dateTime={latestScoreDate}>{latestDateLabel}</time>}
+        </p>
+        <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className={`text-5xl font-black tracking-tight sm:text-6xl ${lightZone.text}`}>{displayScore}</span>
+          <span className={`text-xl font-extrabold ${lightZone.text}`}>{zone.label}</span>
+        </div>
+        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
+          <span className={trend === 'up' ? 'text-green-700' : trend === 'down' ? 'text-red-700' : 'text-slate-700'}>
+            {trend === 'up' ? 'Trending up' : trend === 'down' ? 'Trending down' : 'Stable'}
+          </span>
+          {dayChange !== null && dayChange !== 0 && (
+            <span className={dayChange > 0 ? 'text-green-700' : 'text-red-700'}>
+              {dayChange > 0 ? '+' : ''}{dayChange} from previous check-in
+            </span>
+          )}
+        </div>
+        {avg7 !== null && (
+          <p className="mb-4 text-sm text-slate-700">
+            Last {last7Scores.length} {last7Scores.length === 1 ? 'check-in' : 'check-ins'} average: <span className="font-bold text-slate-900">{avg7}</span>
+          </p>
+        )}
+
+        <div className="relative h-3 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+          <div className="absolute inset-0 flex">
+            <div className="w-[50%] bg-red-100" />
+            <div className="w-[20%] bg-amber-100" />
+            <div className="w-[15%] bg-blue-100" />
+            <div className="w-[15%] bg-green-100" />
+          </div>
+          <div className={`absolute top-0 h-full rounded-full ${lightZone.bar} transition-all duration-500`} style={{ width: `${gaugePercent}%` }} />
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-sm font-semibold">
+          <span className="text-red-700">Red Flag · &lt;50</span>
+          <span className="text-amber-800">Dial It In · 50–69</span>
+          <span className="text-blue-700">On Track · 70–84</span>
+          <span className="text-green-700">Locked In · 85+</span>
+        </div>
+        <p className="mb-4 mt-3 text-sm leading-relaxed text-slate-700">
+          <span className="font-bold text-green-700">85+</span> is the Locked In zone — where recovery, performance, and body comp gains are maximized.
+        </p>
+
+        {last7Scores.length >= 2 && (
+          <div className="mb-4 border-t border-slate-200 pt-4">
+            <p className="mb-3 text-sm font-bold text-slate-700">Last {last4.length} check-ins</p>
+            <div className="flex items-center justify-between gap-3">
+              {last4.map((score, i) => {
+                const isLatest = i === last4.length - 1
+                const scoreZone = getLightZoneStyles(score)
+                const circle = (
+                  <span className={`flex h-11 w-11 items-center justify-center rounded-full border-2 text-sm font-bold ${scoreZone.border} ${scoreZone.text} ${isLatest ? `ring-2 ring-offset-2 ring-offset-white ${scoreZone.ring}` : ''}`}>
+                    {score}
+                  </span>
+                )
+                return onScoreClick ? (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => onScoreClick(lightHistoryDates[i])}
+                    aria-label={`View check-in ${i + 1} of ${last4.length}, Fuel Score ${score}${isLatest ? ', latest' : ''}`}
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded-full transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-4"
+                  >
+                    {circle}
+                  </button>
+                ) : (
+                  <span key={i}>{circle}</span>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
+        {insight && (
+          <div className="border-t border-slate-200 pt-4">
+            <p className="text-sm leading-relaxed text-slate-700">{insight}</p>
+          </div>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className={`bg-slate-800/50 border rounded-xl p-5 ${zone.border}`}>
@@ -236,21 +371,26 @@ export default function WellnessSpotlight({ checkins, compact = false, role = 'a
               {last4.map((score, i) => {
                 const isLatest = i === last4.length - 1
                 const date = last4Dates[i]
-                return (
+                const circle = (
+                  <div
+                    className={`w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold border-2 ${getCircleClasses(score)} ${
+                      isLatest ? `ring-2 ring-offset-2 ring-offset-slate-800 ${getRingClass(score)}` : 'opacity-75'
+                    } ${onScoreClick ? 'hover:opacity-100 cursor-pointer' : ''} transition-opacity`}
+                  >
+                    {score}
+                  </div>
+                )
+                return onScoreClick ? (
                   <button
                     key={i}
                     type="button"
-                    onClick={() => onScoreClick?.(date)}
-                    className="flex flex-col items-center gap-1 hover:opacity-100 transition-opacity cursor-pointer"
+                    onClick={() => onScoreClick(date)}
+                    className="flex min-h-11 min-w-11 flex-col items-center gap-1 rounded-full hover:opacity-100 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-4 focus-visible:ring-offset-slate-800"
                   >
-                    <div
-                      className={`w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold border-2 ${getCircleClasses(score)} ${
-                        isLatest ? `ring-2 ring-offset-2 ring-offset-slate-800 ${getRingClass(score)}` : 'opacity-75'
-                      } hover:opacity-100 cursor-pointer transition-opacity`}
-                    >
-                      {score}
-                    </div>
+                    {circle}
                   </button>
+                ) : (
+                  <div key={i} className="flex flex-col items-center gap-1">{circle}</div>
                 )
               })}
             </div>

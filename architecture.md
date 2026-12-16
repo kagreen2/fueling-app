@@ -15,3 +15,7 @@ Extract admin header/navigation and alert presentation into small components. Us
 ## Validation and release
 
 Use persistent offline regression checks for section parsing/history, alert priority/dismissal, dashboard authorization/read failure, and existing navigation/write safety. Type-check and production-build the integrated app. UI verification uses synthetic fixtures outside production; no authorization bypass or fixture route is shipped. Never expose private provider secrets. A deployment is live only after the exact Git-triggered Vercel release is READY and assigned to the production domain.
+
+## Coach athlete-detail design
+
+The existing `app/coach/athlete/[id]/page.tsx` follows the same light-page standard. Keep its established data reads, restricted coach views, authorization checks, and mutations unchanged. Use the shared page style and opt-in light `ChatPanel`, `InBodyProgressCharts`, and `WellnessSpotlight` variants; do not change global styles or other coach screens. Place Fuel Score beside an always-visible daily activity/check-in card on wide screens and stack them on phones. Increase card headings, key values, labels, form touch targets, and responsive spacing. Synthetic fixture verification remains outside shipped routes and must never send messages, resets, or write live records.

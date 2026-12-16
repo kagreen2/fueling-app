@@ -8,6 +8,8 @@ import InBodyProgressCharts from '@/components/InBodyProgressCharts'
 import ChatPanel from '@/components/ChatPanel'
 import WellnessSpotlight from '@/components/WellnessSpotlight'
 import RouteLoading from '@/components/ui/RouteLoading'
+import { athletePageStyle } from '@/components/athlete-ui'
+import LightningBolt from '@/components/ui/LightningBolt'
 import { getCyclePhase, type CyclePhaseInfo } from '@/lib/cycle-tracker'
 import { getZoneInfo } from '@/lib/fuel-score'
 
@@ -570,10 +572,10 @@ export default function CoachAthleteDetailPage() {
   const targetPro = recs?.daily_protein_g || 0
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800">
+    <main style={athletePageStyle} className="min-h-screen bg-[#f6f7fa] text-slate-950 [&_button]:min-h-11 [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-offset-2 [&_button]:focus-visible:outline-purple-600 [&_input]:min-h-11 [&_select]:min-h-11">
       {/* Header */}
-      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4">
+      <header className="border-b border-slate-200 bg-white/95 backdrop-blur md:sticky md:top-0 z-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4">
           <button
             onClick={() => {
               const dashUrl = (isAdmin && !cameFromCoachDashboard) ? '/admin' : '/coach/dashboard'
@@ -583,44 +585,45 @@ export default function CoachAthleteDetailPage() {
               const qs = params.toString()
               router.push(qs ? `${dashUrl}?${qs}` : dashUrl)
             }}
-            className="flex items-center gap-2 text-slate-400 hover:text-white text-sm mb-3 transition-colors"
+            className="flex items-center gap-2 min-h-11 rounded-lg text-purple-600 hover:text-purple-800 text-sm font-bold mb-2 transition-colors"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
             {(isAdmin && !cameFromCoachDashboard) ? 'Back to Admin Dashboard' : 'Back to Dashboard'}
           </button>
+          <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-700"><LightningBolt className="h-6 w-4" /><span>Fuel Different <span className="font-medium">/ Athlete overview</span></span></div>
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-purple-600/20 flex items-center justify-center text-purple-400 text-lg font-bold flex-shrink-0">
+            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-purple-600/10 flex items-center justify-center text-purple-600 text-2xl font-black flex-shrink-0">
                 {profile?.full_name?.charAt(0)?.toUpperCase() || '?'}
               </div>
-              <div>
-                <h1 className="text-xl font-bold text-white">{profile?.full_name || 'Unknown'}</h1>
-                <p className="text-slate-400 text-sm">
+              <div className="min-w-0">
+                <h1 className="break-words text-3xl font-black leading-tight tracking-tight text-purple-600 sm:text-4xl">{profile?.full_name || 'Unknown'}</h1>
+                <p className="text-slate-700 text-sm">
                   {formatSport(athlete?.sport)}{athlete?.position ? ` · ${athlete.position}` : ''} · {formatSeason(athlete?.season_phase)}
                 </p>
               </div>
             </div>
-            <Link href={`/coach/athlete/${athleteId}/resources`} className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-400/10 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-400/20">
-              📚 Assign Resource
+            <Link href={`/coach/athlete/${athleteId}/resources`} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#AAFF00] px-4 py-3 text-sm font-bold text-slate-950 hover:bg-[#9aeb00] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600">
+              Assign Resource
             </Link>
           </div>
         </div>
       </header>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         {/* Athlete Info Card */}
-        <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-white font-semibold">Athlete Info</h3>
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <h3 className="text-purple-600 font-extrabold text-xl tracking-tight">Athlete Info</h3>
             {profile?.id && (
               <div className="flex items-center gap-2">
                 {resetSent ? (
-                  <span className="text-green-400 text-xs">If eligible, a reset email has been requested.</span>
+                  <span className="text-green-800 text-sm">If eligible, a reset email has been requested.</span>
                 ) : (
                   <button
                     onClick={handlePasswordReset}
                     disabled={resetSending}
-                    className="text-xs px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-300 hover:text-white rounded-lg transition-colors disabled:opacity-50"
+                    className="text-sm px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 hover:text-purple-600 rounded-lg transition-colors disabled:opacity-50"
                   >
                     {resetSending ? 'Sending...' : '🔑 Reset Password'}
                   </button>
@@ -630,97 +633,93 @@ export default function CoachAthleteDetailPage() {
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <p className="text-slate-500 text-xs uppercase tracking-wider">Weight</p>
-              <p className="text-white text-sm font-medium">{athlete?.weight_lbs ? `${athlete.weight_lbs} lbs` : 'N/A'}</p>
+              <p className="text-slate-600 text-sm uppercase tracking-wider">Weight</p>
+              <p className="text-purple-600 text-lg font-bold">{athlete?.weight_lbs ? `${athlete.weight_lbs} lbs` : 'N/A'}</p>
             </div>
             <div>
-              <p className="text-slate-500 text-xs uppercase tracking-wider">Height</p>
-              <p className="text-white text-sm font-medium">
+              <p className="text-slate-600 text-sm uppercase tracking-wider">Height</p>
+              <p className="text-purple-600 text-lg font-bold">
                 {athlete?.height_inches ? `${Math.floor(athlete.height_inches / 12)}'${athlete.height_inches % 12}"` : 'N/A'}
               </p>
             </div>
             <div>
-              <p className="text-slate-500 text-xs uppercase tracking-wider">Goal</p>
-              <p className="text-white text-sm font-medium">{formatGoal(athlete?.goal_phase)}</p>
+              <p className="text-slate-600 text-sm uppercase tracking-wider">Goal</p>
+              <p className="text-purple-600 text-lg font-bold">{formatGoal(athlete?.goal_phase)}</p>
             </div>
             <div>
-              <p className="text-slate-500 text-xs uppercase tracking-wider">Grade</p>
-              <p className="text-white text-sm font-medium">{athlete?.grade || 'N/A'}</p>
+              <p className="text-slate-600 text-sm uppercase tracking-wider">Grade</p>
+              <p className="text-purple-600 text-lg font-bold">{athlete?.grade || 'N/A'}</p>
             </div>
           </div>
         </div>
 
         {/* Cycle Phase Indicator — only shows if athlete opted in AND shares with coach */}
         {cycleInfo && (
-          <div className={`border rounded-xl p-4 ${cycleInfo.borderColor} ${cycleInfo.bgColor}`}>
-            <div className="flex items-center justify-between">
+          <div className="border border-purple-200 bg-white rounded-2xl p-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="text-xl">{cycleInfo.emoji}</span>
                 <div>
-                  <h3 className={`text-sm font-bold ${cycleInfo.color}`}>{cycleInfo.label} Phase</h3>
-                  <p className="text-xs text-slate-400">Day {cycleInfo.dayOfCycle} • {cycleInfo.daysUntilNextPeriod}d until next period</p>
+                  <h3 className="text-xl font-extrabold text-purple-600">{cycleInfo.label} Phase</h3>
+                  <p className="text-sm text-slate-700">Day {cycleInfo.dayOfCycle} • {cycleInfo.daysUntilNextPeriod}d until next period</p>
                 </div>
               </div>
-              <span className="text-xs text-slate-500 italic">Shared by athlete</span>
+              <span className="text-sm text-slate-600 italic">Shared by athlete</span>
             </div>
-            <p className="text-slate-300 text-xs mt-2">{cycleInfo.description}</p>
-            <div className="bg-slate-800/50 rounded-lg p-2 mt-2">
-              <p className="text-purple-400 text-xs font-medium">🍽 Coaching Insight: {cycleInfo.nutritionTip}</p>
+            <p className="text-slate-800 text-sm mt-2">{cycleInfo.description}</p>
+            <div className="bg-slate-50 rounded-lg p-2 mt-2">
+              <p className="text-purple-600 text-sm font-semibold">🍽 Coaching Insight: {cycleInfo.nutritionTip}</p>
             </div>
             {cycleInfo.phase === 'luteal' && (
-              <p className="text-yellow-400/80 text-xs mt-2 italic">
+              <p className="text-amber-800 text-sm mt-2 italic">
                 Note: Weight may fluctuate 2-5 lbs due to water retention during luteal phase.
               </p>
             )}
           </div>
         )}
 
-        {/* Wellness Spotlight */}
-        <WellnessSpotlight checkins={recentCheckins} role="coach" />
-
-        {/* Recent Check-ins with Training Type */}
-        {recentCheckins.length > 0 && (
-          <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-5">
-            <h3 className="text-white font-semibold mb-3">Recent Check-ins</h3>
-            <div className="space-y-2">
-              {recentCheckins.slice(0, 7).map((checkin, i) => (
-                <div key={i} className="flex items-center justify-between py-2 border-b border-slate-700/50 last:border-0">
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-slate-500 w-16">{new Date(checkin.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
-                    <div className="flex items-center gap-1.5">
-                      <span className={`text-sm font-bold ${checkin.wellness_score ? getZoneInfo(checkin.wellness_score).color : 'text-slate-500'}`}>{checkin.wellness_score || '—'}</span>
-                      {checkin.wellness_score && (
-                        <span className={`text-[10px] ${getZoneInfo(checkin.wellness_score).color}`}>{getZoneInfo(checkin.wellness_score).label}</span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {checkin.training_type ? (
-                      <div className="flex flex-wrap gap-1 justify-end">
-                        {checkin.training_type.split(',').map((type: string, j: number) => (
-                          <span key={j} className="px-2 py-0.5 text-[10px] font-medium bg-slate-700 text-slate-300 rounded-full">
-                            {type.trim()}
-                          </span>
-                        ))}
+        <div className="grid min-w-0 gap-6 lg:grid-cols-2">
+          <WellnessSpotlight checkins={recentCheckins} role="coach" appearance="light" />
+          <section aria-labelledby="athlete-activity-heading" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 id="athlete-activity-heading" className="text-xl font-extrabold tracking-tight text-purple-600">Daily activity & check-ins</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-700">Recent Fuel Scores and the activities shared by this athlete.</p>
+            {recentCheckins.length === 0 ? (
+              <p className="mt-5 rounded-xl bg-slate-50 p-4 text-base text-slate-700">No recent check-ins yet. Logged activity will appear here.</p>
+            ) : (
+              <div className="mt-4 divide-y divide-slate-200">
+                {recentCheckins.slice(0, 7).map(checkin => {
+                  const zone = checkin.wellness_score != null ? getZoneInfo(checkin.wellness_score) : null
+                  const scoreColors: Record<string, string> = { 'text-green-400': 'text-green-800', 'text-blue-400': 'text-blue-800', 'text-amber-400': 'text-amber-800', 'text-red-400': 'text-red-800' }
+                  return (
+                    <div key={checkin.date} className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-2 py-3">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <time dateTime={checkin.date} className="w-16 text-sm font-bold text-slate-800">{new Date(checkin.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</time>
+                        <div className={zone ? scoreColors[zone.color] || 'text-slate-800' : 'text-slate-600'}>
+                          <span className="text-xl font-black tabular-nums">{checkin.wellness_score ?? '—'}</span>
+                          {zone && <span className="ml-2 text-sm font-semibold">{zone.label}</span>}
+                        </div>
                       </div>
-                    ) : (
-                      <span className="text-[10px] text-slate-600">No activity logged</span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+                      <div className="flex min-w-0 flex-wrap gap-2">
+                        {checkin.training_type ? checkin.training_type.split(',').map((type: string, index: number) => (
+                          <span key={index} className="max-w-full break-words rounded-lg bg-purple-600/10 px-3 py-1.5 text-sm font-semibold text-purple-600">{type.trim()}</span>
+                        )) : <span className="text-sm text-slate-600">No activity logged</span>}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+        </div>
 
         {/* Nutrition Targets */}
-        <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-white font-semibold">Daily Targets</h3>
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <h3 className="text-purple-600 font-extrabold text-xl tracking-tight">Daily Targets</h3>
             {!editingMacros ? (
               <button
                 onClick={startEditMacros}
-                className="px-3 py-1 text-xs font-medium bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-lg transition-colors"
+                className="px-3 py-1 text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg transition-colors"
               >
                 Edit Macros
               </button>
@@ -728,14 +727,14 @@ export default function CoachAthleteDetailPage() {
               <div className="flex gap-2">
                 <button
                   onClick={() => setEditingMacros(false)}
-                  className="px-3 py-1 text-xs font-medium bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-lg transition-colors"
+                  className="px-3 py-1 text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={saveMacroOverride}
                   disabled={savingMacros}
-                  className="px-3 py-1 text-xs font-medium bg-purple-600 hover:bg-purple-700 disabled:bg-slate-700 text-white rounded-lg transition-colors"
+                  className="px-3 py-1 text-sm font-semibold bg-[#AAFF00] hover:bg-[#9aeb00] disabled:bg-slate-100 text-slate-950 rounded-lg transition-colors"
                 >
                   {savingMacros ? 'Saving...' : 'Save'}
                 </button>
@@ -745,223 +744,226 @@ export default function CoachAthleteDetailPage() {
           {!editingMacros ? (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div className="text-center">
-                <p className="text-xl sm:text-2xl font-bold text-purple-400">{targetCal > 0 ? targetCal : '—'}</p>
-                <p className="text-slate-500 text-xs">Calories</p>
+                <p className="text-3xl sm:text-4xl font-black tabular-nums text-purple-600">{targetCal > 0 ? targetCal : '—'}</p>
+                <p className="text-slate-600 text-sm">Calories</p>
               </div>
               <div className="text-center">
-                <p className="text-xl sm:text-2xl font-bold text-blue-400">{recs?.daily_protein_g ? `${recs.daily_protein_g}g` : '—'}</p>
-                <p className="text-slate-500 text-xs">Protein</p>
+                <p className="text-3xl sm:text-4xl font-black tabular-nums text-purple-600">{recs?.daily_protein_g ? `${recs.daily_protein_g}g` : '—'}</p>
+                <p className="text-slate-600 text-sm">Protein</p>
               </div>
               <div className="text-center">
-                <p className="text-xl sm:text-2xl font-bold text-purple-400">{recs?.daily_carbs_g ? `${recs.daily_carbs_g}g` : '—'}</p>
-                <p className="text-slate-500 text-xs">Carbs</p>
+                <p className="text-3xl sm:text-4xl font-black tabular-nums text-purple-600">{recs?.daily_carbs_g ? `${recs.daily_carbs_g}g` : '—'}</p>
+                <p className="text-slate-600 text-sm">Carbs</p>
               </div>
               <div className="text-center">
-                <p className="text-xl sm:text-2xl font-bold text-yellow-400">{recs?.daily_fat_g ? `${recs.daily_fat_g}g` : '—'}</p>
-                <p className="text-slate-500 text-xs">Fat</p>
+                <p className="text-3xl sm:text-4xl font-black tabular-nums text-purple-600">{recs?.daily_fat_g ? `${recs.daily_fat_g}g` : '—'}</p>
+                <p className="text-slate-600 text-sm">Fat</p>
               </div>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div>
-                <label className="text-slate-500 text-xs block mb-1">Calories</label>
+                <label className="text-slate-600 text-sm block mb-1">Calories</label>
                 <input
                   type="number"
-                  value={macroForm.daily_calories}
+                  aria-label="Daily calories" value={macroForm.daily_calories}
                   onChange={e => setMacroForm(prev => ({ ...prev, daily_calories: parseInt(e.target.value) || 0 }))}
-                  className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-center text-lg font-bold focus:outline-none focus:border-purple-500"
+                  className="w-full bg-slate-100 border border-slate-300 text-slate-950 rounded-lg px-3 py-2 text-center text-lg font-bold focus:outline-none focus:border-purple-500"
                 />
               </div>
               <div>
-                <label className="text-slate-500 text-xs block mb-1">Protein (g)</label>
+                <label className="text-slate-600 text-sm block mb-1">Protein (g)</label>
                 <input
                   type="number"
-                  value={macroForm.daily_protein_g}
+                  aria-label="Daily protein in grams" value={macroForm.daily_protein_g}
                   onChange={e => setMacroForm(prev => ({ ...prev, daily_protein_g: parseInt(e.target.value) || 0 }))}
-                  className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-center text-lg font-bold focus:outline-none focus:border-blue-500"
+                  className="w-full bg-slate-100 border border-slate-300 text-slate-950 rounded-lg px-3 py-2 text-center text-lg font-bold focus:outline-none focus:border-blue-500"
                 />
               </div>
               <div>
-                <label className="text-slate-500 text-xs block mb-1">Carbs (g)</label>
+                <label className="text-slate-600 text-sm block mb-1">Carbs (g)</label>
                 <input
                   type="number"
-                  value={macroForm.daily_carbs_g}
+                  aria-label="Daily carbs in grams" value={macroForm.daily_carbs_g}
                   onChange={e => setMacroForm(prev => ({ ...prev, daily_carbs_g: parseInt(e.target.value) || 0 }))}
-                  className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-center text-lg font-bold focus:outline-none focus:border-purple-500"
+                  className="w-full bg-slate-100 border border-slate-300 text-slate-950 rounded-lg px-3 py-2 text-center text-lg font-bold focus:outline-none focus:border-purple-500"
                 />
               </div>
               <div>
-                <label className="text-slate-500 text-xs block mb-1">Fat (g)</label>
+                <label className="text-slate-600 text-sm block mb-1">Fat (g)</label>
                 <input
                   type="number"
-                  value={macroForm.daily_fat_g}
+                  aria-label="Daily fat in grams" value={macroForm.daily_fat_g}
                   onChange={e => setMacroForm(prev => ({ ...prev, daily_fat_g: parseInt(e.target.value) || 0 }))}
-                  className="w-full bg-slate-700 border border-slate-600 text-white rounded-lg px-3 py-2 text-center text-lg font-bold focus:outline-none focus:border-yellow-500"
+                  className="w-full bg-slate-100 border border-slate-300 text-slate-950 rounded-lg px-3 py-2 text-center text-lg font-bold focus:outline-none focus:border-yellow-500"
                 />
               </div>
             </div>
           )}
           {recs?.reasoning && recs.reasoning.startsWith('Manually') && (
-            <p className="text-xs text-yellow-400/70 mt-3 text-center"><span className="text-green-400">●</span> {recs.reasoning}</p>
+            <p className="text-sm text-amber-800 mt-3 text-center"><span className="text-green-800">●</span> {recs.reasoning}</p>
           )}
         </div>
 
         {/* Stats Summary */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-          <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-4 text-center relative group">
-            <p className="text-slate-400 text-xs uppercase tracking-wider">
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 text-center relative group">
+            <p className="text-slate-700 text-sm uppercase tracking-wider">
               Compliance
-              <span className="text-slate-500 cursor-help text-[10px] ml-1">ⓘ</span>
+              <span className="text-slate-600 cursor-help text-sm ml-1">ⓘ</span>
             </p>
-            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-slate-700 text-white text-xs px-3 py-2 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">
+            <div className="absolute bottom-full left-0 mb-2 bg-slate-100 text-slate-950 text-base px-3 py-2 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity pointer-events-none max-w-64 w-56 whitespace-normal z-50">
               40% logging consistency + 60% macro accuracy (80–120%)
             </div>
             {stats.hasTargets ? (
-              <p className={`text-2xl font-bold mt-1 ${
-                stats.compliance >= 70 ? 'text-green-400' : stats.compliance >= 40 ? 'text-yellow-400' : 'text-red-400'
+              <p className={`text-3xl font-black tabular-nums mt-2 ${
+                stats.compliance >= 70 ? 'text-green-800' : stats.compliance >= 40 ? 'text-amber-800' : 'text-red-800'
               }`}>{stats.compliance}%</p>
             ) : (
-              <p className="text-sm text-slate-500 italic mt-2">No targets set</p>
+              <p className="text-sm text-slate-600 italic mt-2">No targets set</p>
             )}
           </div>
-          <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-4 text-center">
-            <p className="text-slate-400 text-xs uppercase tracking-wider">Streak</p>
-            <p className="text-2xl font-bold text-white mt-1">{stats.streak} <span className="text-sm text-slate-500">days</span></p>
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 text-center">
+            <p className="text-slate-700 text-sm uppercase tracking-wider">Streak</p>
+            <p className="text-3xl font-black tabular-nums text-purple-600 mt-1">{stats.streak} <span className="text-sm text-slate-600">days</span></p>
           </div>
-          <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-4 text-center">
-            <p className="text-slate-400 text-xs uppercase tracking-wider">Days Active</p>
-            <p className="text-2xl font-bold text-white mt-1">{stats.daysActive}<span className="text-sm text-slate-500">/{dailyData.length}</span></p>
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 text-center">
+            <p className="text-slate-700 text-sm uppercase tracking-wider">Days Active</p>
+            <p className="text-3xl font-black tabular-nums text-purple-600 mt-1">{stats.daysActive}<span className="text-sm text-slate-600">/{dailyData.length}</span></p>
           </div>
-          <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-4 text-center">
-            <p className="text-slate-400 text-xs uppercase tracking-wider">Avg Calories</p>
-            <p className="text-2xl font-bold text-white mt-1">{stats.avgCalories}</p>
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 text-center">
+            <p className="text-slate-700 text-sm uppercase tracking-wider">Avg Calories</p>
+            <p className="text-3xl font-black tabular-nums text-purple-600 mt-1">{stats.avgCalories}</p>
           </div>
-          <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-4 text-center">
-            <p className="text-slate-400 text-xs uppercase tracking-wider">Avg Protein</p>
-            <p className="text-2xl font-bold text-white mt-1">{stats.avgProtein}g</p>
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 text-center">
+            <p className="text-slate-700 text-sm uppercase tracking-wider">Avg Protein</p>
+            <p className="text-3xl font-black tabular-nums text-purple-600 mt-1">{stats.avgProtein}g</p>
           </div>
         </div>
 
         {/* Daily Calorie Chart */}
-        <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-white font-semibold">Daily Calories</h3>
-            <div className="flex bg-slate-700 rounded-lg p-0.5">
-              {[7, 14, 30].map(d => (
-                <button
-                  key={d}
-                  onClick={() => setTimeRange(d)}
-                  className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
-                    timeRange === d ? 'bg-purple-600 text-white' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {d}d
-                </button>
-              ))}
+        <div className="grid min-w-0 gap-6 lg:grid-cols-2">
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <h3 className="text-purple-600 font-extrabold text-xl tracking-tight">Daily Calories</h3>
+              <div className="flex bg-slate-100 rounded-lg p-0.5">
+                {[7, 14, 30].map(d => (
+                  <button
+                    key={d}
+                    onClick={() => setTimeRange(d)}
+                    aria-pressed={timeRange === d}
+                    className={`px-3 py-1 text-sm font-semibold rounded-md transition-colors ${
+                      timeRange === d ? 'bg-purple-600 text-white' : 'text-slate-700 hover:text-purple-600'
+                    }`}
+                  >
+                    {d}d
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
 
-          {/* Bar chart */}
-          <div className="flex items-end gap-1 h-40">
-            {dailyData.map((d, i) => {
-              const maxVal = Math.max(stats.maxCalories, targetCal)
-              const height = maxVal > 0 ? (d.calories / maxVal) * 100 : 0
-              const targetLine = maxVal > 0 ? (targetCal / maxVal) * 100 : 0
-              const isToday = i === dailyData.length - 1
-              const hitTarget = d.calories >= targetCal * 0.8
+            {/* Bar chart */}
+            <div className="flex items-end gap-1 h-40">
+              {dailyData.map((d, i) => {
+                const maxVal = Math.max(stats.maxCalories, targetCal)
+                const height = maxVal > 0 ? (d.calories / maxVal) * 100 : 0
+                const targetLine = maxVal > 0 ? (targetCal / maxVal) * 100 : 0
+                const isToday = i === dailyData.length - 1
+                const hitTarget = d.calories >= targetCal * 0.8
 
-              return (
-                <div key={d.date} className="flex-1 flex flex-col items-center relative group" style={{ minWidth: 0 }}>
-                  {/* Tooltip */}
-                  <div className="absolute bottom-full mb-2 bg-slate-700 text-white text-xs px-2 py-1 rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
-                    {d.label}: {d.calories} cal · {d.protein}g pro · {d.mealCount} meals
+                return (
+                  <div key={d.date} tabIndex={0} role="img" aria-label={`${d.label}: ${d.calories} calories, ${d.protein}g protein, ${d.mealCount} meals`} className="h-full flex-1 flex flex-col justify-end items-center relative group rounded-sm focus-visible:outline-2 focus-visible:outline-purple-600" style={{ minWidth: 0 }}>
+                    {/* Tooltip */}
+                    <div className={`absolute bottom-full ${i < dailyData.length / 2 ? 'left-0' : 'right-0'} mb-2 bg-slate-100 text-slate-950 text-base px-2 py-1 rounded shadow-lg opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity pointer-events-none max-w-32 w-32 whitespace-normal z-10`}>
+                      {d.label}: {d.calories} cal · {d.protein}g pro · {d.mealCount} meals
+                    </div>
+                    <div
+                      className={`w-full rounded-t transition-all ${
+                        d.mealCount === 0 ? 'bg-slate-100' :
+                        hitTarget ? 'bg-green-500' :
+                        d.calories > 0 ? 'bg-yellow-500' : 'bg-slate-100'
+                      } ${isToday ? 'ring-2 ring-purple-500 ring-offset-1 ring-offset-white' : ''}`}
+                      style={{ height: `${Math.max(height, 2)}%` }}
+                    />
                   </div>
-                  <div
-                    className={`w-full rounded-t transition-all ${
-                      d.mealCount === 0 ? 'bg-slate-700/50' :
-                      hitTarget ? 'bg-green-500' :
-                      d.calories > 0 ? 'bg-yellow-500' : 'bg-slate-700/50'
-                    } ${isToday ? 'ring-2 ring-purple-500 ring-offset-1 ring-offset-slate-900' : ''}`}
-                    style={{ height: `${Math.max(height, 2)}%` }}
-                  />
-                </div>
-              )
-            })}
-          </div>
+                )
+              })}
+            </div>
 
-          {/* Target line label */}
-          <div className="flex items-center gap-3 mt-3 text-xs text-slate-500">
-            <div className="flex items-center gap-1">
-              <span className="w-3 h-3 rounded-sm bg-green-500 inline-block" /> Hit target (80%+)
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="w-3 h-3 rounded-sm bg-yellow-500 inline-block" /> Below target
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="w-3 h-3 rounded-sm bg-slate-700/50 inline-block" /> No logs
+            {/* Target line label */}
+            <div className="flex flex-wrap items-center gap-3 mt-4 text-sm text-slate-700">
+              <div className="flex items-center gap-1">
+                <span className="w-3 h-3 rounded-sm bg-green-500 inline-block" /> Hit target (80%+)
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="w-3 h-3 rounded-sm bg-yellow-500 inline-block" /> Below target
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="w-3 h-3 rounded-sm bg-slate-100 inline-block" /> No logs
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Daily Protein Chart */}
-        <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-5">
-          <h3 className="text-white font-semibold mb-4">Daily Protein</h3>
-          <div className="flex items-end gap-1 h-32">
-            {dailyData.map((d, i) => {
-              const maxPro = Math.max(...dailyData.map(x => x.protein), targetPro)
-              const height = maxPro > 0 ? (d.protein / maxPro) * 100 : 0
-              const hitTarget = d.protein >= targetPro * 0.8
-              const isToday = i === dailyData.length - 1
+          {/* Daily Protein Chart */}
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+            <h3 className="text-purple-600 font-extrabold mb-4 text-xl tracking-tight">Daily Protein</h3>
+            <div className="flex items-end gap-1 h-32">
+              {dailyData.map((d, i) => {
+                const maxPro = Math.max(...dailyData.map(x => x.protein), targetPro)
+                const height = maxPro > 0 ? (d.protein / maxPro) * 100 : 0
+                const hitTarget = d.protein >= targetPro * 0.8
+                const isToday = i === dailyData.length - 1
 
-              return (
-                <div key={d.date} className="flex-1 flex flex-col items-center relative group" style={{ minWidth: 0 }}>
-                  <div className="absolute bottom-full mb-2 bg-slate-700 text-white text-xs px-2 py-1 rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10">
-                    {d.label}: {d.protein}g protein
+                return (
+                  <div key={d.date} tabIndex={0} role="img" aria-label={`${d.label}: ${d.calories} calories, ${d.protein}g protein, ${d.mealCount} meals`} className="h-full flex-1 flex flex-col justify-end items-center relative group rounded-sm focus-visible:outline-2 focus-visible:outline-purple-600" style={{ minWidth: 0 }}>
+                    <div className={`absolute bottom-full ${i < dailyData.length / 2 ? 'left-0' : 'right-0'} mb-2 bg-slate-100 text-slate-950 text-base px-2 py-1 rounded shadow-lg opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity pointer-events-none max-w-32 w-32 whitespace-normal z-10`}>
+                      {d.label}: {d.protein}g protein
+                    </div>
+                    <div
+                      className={`w-full rounded-t transition-all ${
+                        d.mealCount === 0 ? 'bg-slate-100' :
+                        hitTarget ? 'bg-blue-500' :
+                        d.protein > 0 ? 'bg-blue-500/40' : 'bg-slate-100'
+                      } ${isToday ? 'ring-2 ring-purple-500 ring-offset-1 ring-offset-white' : ''}`}
+                      style={{ height: `${Math.max(height, 2)}%` }}
+                    />
                   </div>
-                  <div
-                    className={`w-full rounded-t transition-all ${
-                      d.mealCount === 0 ? 'bg-slate-700/50' :
-                      hitTarget ? 'bg-blue-500' :
-                      d.protein > 0 ? 'bg-blue-500/40' : 'bg-slate-700/50'
-                    } ${isToday ? 'ring-2 ring-purple-500 ring-offset-1 ring-offset-slate-900' : ''}`}
-                    style={{ height: `${Math.max(height, 2)}%` }}
-                  />
-                </div>
-              )
-            })}
-          </div>
-          <div className="flex items-center gap-3 mt-3 text-xs text-slate-500">
-            <div className="flex items-center gap-1">
-              <span className="w-3 h-3 rounded-sm bg-blue-500 inline-block" /> Hit target (80%+)
+                )
+              })}
             </div>
-            <div className="flex items-center gap-1">
-              <span className="w-3 h-3 rounded-sm bg-blue-500/40 inline-block" /> Below target
+            <div className="flex flex-wrap items-center gap-3 mt-4 text-sm text-slate-700">
+              <div className="flex items-center gap-1">
+                <span className="w-3 h-3 rounded-sm bg-blue-500 inline-block" /> Hit target (80%+)
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="w-3 h-3 rounded-sm bg-blue-500/40 inline-block" /> Below target
+              </div>
             </div>
           </div>
         </div>
 
         {/* Daily Log History */}
-        <div className="bg-slate-800/50 border border-slate-700 rounded-xl overflow-hidden">
-          <div className="px-5 py-3 border-b border-slate-700">
-            <h3 className="text-white font-semibold">Daily Log History</h3>
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div className="px-5 py-3 border-b border-slate-200">
+            <h3 className="text-purple-600 font-extrabold text-xl tracking-tight">Daily Log History</h3>
           </div>
-          <div className="divide-y divide-slate-700/50">
+          <div className="divide-y divide-slate-200">
             {[...dailyData].reverse().slice(0, 14).map(d => {
               const calPct = targetCal > 0 ? Math.round((d.calories / targetCal) * 100) : 0
               const proPct = targetPro > 0 ? Math.round((d.protein / targetPro) * 100) : 0
               return (
-                <div key={d.date} className="px-5 py-3 flex items-center gap-4">
+                <div key={d.date} className="px-5 py-4 flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4">
                   <div className="w-24 flex-shrink-0">
-                    <p className="text-white text-sm font-medium">{d.label}</p>
-                    <p className="text-slate-500 text-xs">{d.mealCount} meal{d.mealCount !== 1 ? 's' : ''}</p>
+                    <p className="text-purple-600 text-lg font-bold">{d.label}</p>
+                    <p className="text-slate-600 text-sm">{d.mealCount} meal{d.mealCount !== 1 ? 's' : ''}</p>
                   </div>
-                  <div className="flex-1 grid grid-cols-2 gap-4">
+                  <div className="min-w-0 basis-full sm:basis-auto flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-slate-400 text-xs">Calories</span>
-                        <span className="text-slate-300 text-xs font-mono">{d.calories}/{targetCal}</span>
+                      <div className="flex flex-wrap items-center justify-between gap-1 mb-2">
+                        <span className="text-slate-700 text-sm">Calories</span>
+                        <span className="text-slate-800 text-sm tabular-nums">{d.calories}/{targetCal}</span>
                       </div>
-                      <div className="w-full bg-slate-700 rounded-full h-1.5">
+                      <div className="w-full bg-slate-100 rounded-full h-1.5">
                         <div
                           className={`h-1.5 rounded-full ${calPct >= 80 ? 'bg-green-500' : calPct > 0 ? 'bg-yellow-500' : 'bg-slate-600'}`}
                           style={{ width: `${Math.min(calPct, 100)}%` }}
@@ -969,11 +971,11 @@ export default function CoachAthleteDetailPage() {
                       </div>
                     </div>
                     <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-slate-400 text-xs">Protein</span>
-                        <span className="text-slate-300 text-xs font-mono">{d.protein}/{targetPro}g</span>
+                      <div className="flex flex-wrap items-center justify-between gap-1 mb-2">
+                        <span className="text-slate-700 text-sm">Protein</span>
+                        <span className="text-slate-800 text-sm tabular-nums">{d.protein}/{targetPro}g</span>
                       </div>
-                      <div className="w-full bg-slate-700 rounded-full h-1.5">
+                      <div className="w-full bg-slate-100 rounded-full h-1.5">
                         <div
                           className={`h-1.5 rounded-full ${proPct >= 80 ? 'bg-blue-500' : proPct > 0 ? 'bg-blue-500/40' : 'bg-slate-600'}`}
                           style={{ width: `${Math.min(proPct, 100)}%` }}
@@ -983,11 +985,11 @@ export default function CoachAthleteDetailPage() {
                   </div>
                   <div className="flex-shrink-0">
                     {d.mealCount > 0 ? (
-                      <span className={`text-xs font-semibold ${calPct >= 80 ? 'text-green-400' : 'text-yellow-400'}`}>
+                      <span className={`text-sm font-bold ${calPct >= 80 ? 'text-green-800' : 'text-amber-800'}`}>
                         {calPct}%
                       </span>
                     ) : (
-                      <span className="text-xs text-slate-600">—</span>
+                      <span className="text-sm text-slate-600">—</span>
                     )}
                   </div>
                 </div>
@@ -997,13 +999,13 @@ export default function CoachAthleteDetailPage() {
         </div>
 
         {/* Supplements Review */}
-        <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-700/50 flex items-center justify-between">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="text-lg">💊</span>
-              <h3 className="font-semibold text-white">Supplements</h3>
+              <h3 className="font-extrabold text-purple-600 text-xl tracking-tight">Supplements</h3>
               {supplements.filter(s => s.status === 'pending').length > 0 && (
-                <span className="bg-yellow-500/20 text-yellow-400 text-xs font-medium px-2 py-0.5 rounded-full">
+                <span className="bg-yellow-500/20 text-amber-800 text-sm font-semibold px-2 py-0.5 rounded-full">
                   {supplements.filter(s => s.status === 'pending').length} pending
                 </span>
               )}
@@ -1015,82 +1017,82 @@ export default function CoachAthleteDetailPage() {
             </div>
           ) : supplements.length === 0 ? (
             <div className="px-5 py-8 text-center">
-              <p className="text-slate-500 text-sm">No supplement requests from this athlete.</p>
+              <p className="text-slate-600 text-sm">No supplement requests from this athlete.</p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-700/50">
+            <div className="divide-y divide-slate-200">
               {supplements.map(s => {
                 const statusStyles: Record<string, string> = {
-                  pending: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/30',
-                  approved: 'bg-green-500/10 text-green-400 border-green-500/30',
-                  denied: 'bg-red-500/10 text-red-400 border-red-500/30',
-                  needs_info: 'bg-blue-500/10 text-blue-400 border-blue-500/30',
+                  pending: 'bg-yellow-500/10 text-amber-800 border-yellow-500/30',
+                  approved: 'bg-green-500/10 text-green-800 border-green-500/30',
+                  denied: 'bg-red-500/10 text-red-800 border-red-500/30',
+                  needs_info: 'bg-blue-500/10 text-blue-800 border-blue-500/30',
                 }
                 const riskStyles: Record<string, string> = {
-                  low: 'text-green-400',
-                  moderate: 'text-yellow-400',
-                  high: 'text-red-400',
+                  low: 'text-green-800',
+                  moderate: 'text-amber-800',
+                  high: 'text-red-800',
                   banned: 'text-red-500 font-bold',
                 }
                 return (
                   <div key={s.id} className="px-5 py-4">
                     <div className="flex items-start justify-between gap-3 mb-2">
                       <div>
-                        <h4 className="font-medium text-white">{s.name}</h4>
-                        <div className="flex items-center gap-2 mt-1">
-                          {s.brand && <span className="text-slate-400 text-xs">{s.brand}</span>}
-                          {s.category && <span className="text-slate-500 text-xs capitalize">· {s.category.replace('_', ' ')}</span>}
-                          {s.risk_level && <span className={`text-xs capitalize ${riskStyles[s.risk_level] || 'text-slate-400'}`}>· {s.risk_level} risk</span>}
+                        <h4 className="font-extrabold text-purple-600">{s.name}</h4>
+                        <div className="flex flex-wrap items-center gap-2 mt-1">
+                          {s.brand && <span className="text-slate-700 text-sm">{s.brand}</span>}
+                          {s.category && <span className="text-slate-600 text-sm capitalize">· {s.category.replace('_', ' ')}</span>}
+                          {s.risk_level && <span className={`text-sm capitalize ${riskStyles[s.risk_level] || 'text-slate-700'}`}>· {s.risk_level} risk</span>}
                         </div>
                       </div>
-                      <span className={`text-xs px-2.5 py-1 rounded-full border capitalize whitespace-nowrap ${statusStyles[s.status] || ''}`}>
+                      <span className={`text-sm px-2.5 py-1 rounded-full border capitalize whitespace-nowrap ${statusStyles[s.status] || ''}`}>
                         {s.status.replace('_', ' ')}
                       </span>
                     </div>
                     {s.ai_explanation && (
-                      <p className="text-slate-400 text-xs leading-relaxed mb-2 bg-slate-700/30 rounded-lg p-3">
-                        <span className="text-slate-500 font-medium">AI Review:</span> {s.ai_explanation}
+                      <p className="text-slate-700 text-sm leading-relaxed mb-2 bg-slate-50 rounded-lg p-3">
+                        <span className="text-slate-600 font-semibold">AI Review:</span> {s.ai_explanation}
                       </p>
                     )}
                     {s.reviewer_notes && (
-                      <p className="text-slate-300 text-xs leading-relaxed mb-2 bg-purple-500/10 border border-purple-500/20 rounded-lg p-3">
-                        <span className="text-purple-400 font-medium">Coach Notes:</span> {s.reviewer_notes}
+                      <p className="text-slate-800 text-sm leading-relaxed mb-2 bg-purple-500/10 border border-purple-500/20 rounded-lg p-3">
+                        <span className="text-purple-600 font-semibold">Coach Notes:</span> {s.reviewer_notes}
                       </p>
                     )}
                     {reviewingSupp === s.id ? (
                       <div className="mt-3 space-y-3">
                         <textarea
-                          value={reviewNotes}
+                          aria-label="Supplement review notes" value={reviewNotes}
                           onChange={e => setReviewNotes(e.target.value)}
                           placeholder="Add notes (optional)..."
-                          className="w-full bg-slate-700/50 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-purple-500 resize-none"
+                          className="w-full bg-slate-100 border border-slate-300 rounded-lg px-3 py-2 text-base text-slate-950 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-purple-500 resize-none"
                           rows={2}
                         />
-                        <div className="flex gap-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                           <button
                             onClick={() => reviewSupplement(s.id, 'approved')}
                             disabled={savingReview}
-                            className="flex-1 px-3 py-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-xs font-medium rounded-lg transition-colors"
+                            className="flex-1 px-3 py-2 bg-green-700 hover:bg-green-800 disabled:opacity-50 text-white text-sm font-semibold rounded-lg transition-colors"
                           >
                             ✓ Approve
                           </button>
                           <button
                             onClick={() => reviewSupplement(s.id, 'denied')}
                             disabled={savingReview}
-                            className="flex-1 px-3 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-xs font-medium rounded-lg transition-colors"
+                            className="flex-1 px-3 py-2 bg-red-700 hover:bg-red-800 disabled:opacity-50 text-white text-sm font-semibold rounded-lg transition-colors"
                           >
                             ✕ Deny
                           </button>
                           <button
                             onClick={() => reviewSupplement(s.id, 'needs_info')}
                             disabled={savingReview}
-                            className="flex-1 px-3 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-xs font-medium rounded-lg transition-colors"
+                            className="flex-1 px-3 py-2 bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-sm font-semibold rounded-lg transition-colors"
                           >
                             ? Need Info
                           </button>
                           <button
                             onClick={() => { setReviewingSupp(null); setReviewNotes('') }}
-                            className="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs font-medium rounded-lg transition-colors"
+                            className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold rounded-lg transition-colors"
                           >
                             Cancel
                           </button>
@@ -1099,7 +1101,7 @@ export default function CoachAthleteDetailPage() {
                     ) : (
                       <button
                         onClick={() => { setReviewingSupp(s.id); setReviewNotes(s.reviewer_notes || '') }}
-                        className="mt-2 text-xs text-purple-400 hover:text-purple-300 transition-colors"
+                        className="mt-2 text-sm text-purple-600 hover:text-purple-800 transition-colors"
                       >
                         {s.status === 'pending' ? 'Review this supplement' : 'Update review'}
                       </button>
@@ -1112,16 +1114,16 @@ export default function CoachAthleteDetailPage() {
         </div>
 
         {/* Body Composition / Biometric Scans */}
-        <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
-          <div className="px-5 py-3 border-b border-slate-700 flex items-center justify-between">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div className="px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="text-lg">📊</span>
-              <h3 className="text-white font-semibold">Body Composition</h3>
-              <span className="text-slate-500 text-xs">{biometricScans.length} scan{biometricScans.length !== 1 ? 's' : ''}</span>
+              <h3 className="text-purple-600 font-extrabold text-xl tracking-tight">Body Composition</h3>
+              <span className="text-slate-600 text-sm">{biometricScans.length} scan{biometricScans.length !== 1 ? 's' : ''}</span>
             </div>
             <button
               onClick={() => { setShowBiometricForm(!showBiometricForm); setBiometricForm({ ...emptyBiometricForm }); setBiometricScanPreview(null); setBiometricScanFile(null); setBiometricScanError(null) }}
-              className="text-xs px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
+              className="text-sm px-3 py-1.5 bg-[#AAFF00] hover:bg-[#9aeb00] text-slate-950 rounded-lg transition-colors"
             >
               {showBiometricForm ? 'Cancel' : '+ Add Scan'}
             </button>
@@ -1129,92 +1131,92 @@ export default function CoachAthleteDetailPage() {
 
           {/* Add Scan Form */}
           {showBiometricForm && (
-            <div className="px-5 py-4 border-b border-slate-700/50 space-y-4">
+            <div className="px-5 py-4 border-b border-slate-200 space-y-4">
               {/* Scan Type Selector */}
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Scan Type</label>
-                <select value={biometricForm.scan_type} onChange={e => setBiometricForm(prev => ({ ...prev, scan_type: e.target.value }))} className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm">
+                <label className="block text-sm text-slate-700 mb-1">Scan Type</label>
+                <select aria-label="Scan type" value={biometricForm.scan_type} onChange={e => setBiometricForm(prev => ({ ...prev, scan_type: e.target.value }))} className="w-full bg-slate-100 border border-slate-300 rounded-lg px-3 py-2 text-slate-950 text-base">
                   {SCAN_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                 </select>
               </div>
               {/* Photo Upload */}
-              <div className="bg-slate-700/30 rounded-lg p-4 border border-dashed border-slate-600 text-center">
-                <p className="text-white text-sm font-medium mb-1">📸 Scan {SCAN_TYPES.find(t => t.value === biometricForm.scan_type)?.label || 'Body Comp'} Printout (Optional)</p>
-                <p className="text-slate-400 text-xs mb-3">Upload a photo of the printout and we'll extract the numbers automatically</p>
+              <div className="bg-slate-50 rounded-lg p-4 border border-dashed border-slate-300 text-center">
+                <p className="text-purple-600 text-lg font-bold mb-1">📸 Scan {SCAN_TYPES.find(t => t.value === biometricForm.scan_type)?.label || 'Body Comp'} Printout (Optional)</p>
+                <p className="text-slate-700 text-sm mb-3">Upload a photo of the printout and we&apos;ll extract the numbers automatically</p>
                 {!biometricScanPreview ? (
-                  <label className="inline-block cursor-pointer px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-medium rounded-lg transition-colors">
+                  <label className="inline-flex min-h-11 items-center cursor-pointer px-4 py-3 bg-[#AAFF00] hover:bg-[#9aeb00] text-slate-950 text-base font-bold rounded-lg transition-colors">
                     📷 Upload Photo
                     <input type="file" accept="image/*" onChange={handleBiometricPhoto} className="hidden" />
                   </label>
                 ) : (
                   <div className="space-y-2">
-                    <img src={biometricScanPreview} alt="Scan" className="max-h-32 mx-auto rounded-lg border border-slate-600" />
-                    {biometricScanning && <div className="flex items-center justify-center gap-2 text-purple-400"><div className="animate-spin h-4 w-4 border-2 border-purple-400 border-t-transparent rounded-full"></div><span className="text-xs">Reading scan...</span></div>}
-                    {biometricScanError && <p className="text-yellow-400 text-xs">⚠️ {biometricScanError}</p>}
-                    {!biometricScanning && !biometricScanError && <p className="text-green-400 text-xs">✅ Numbers extracted! Review below.</p>}
-                    <button onClick={() => { setBiometricScanPreview(null); setBiometricScanFile(null); setBiometricScanError(null) }} className="text-slate-400 hover:text-white text-xs underline">Remove photo</button>
+                    <img src={biometricScanPreview} alt="Scan" className="max-h-32 mx-auto rounded-lg border border-slate-300" />
+                    {biometricScanning && <div className="flex items-center justify-center gap-2 text-purple-600"><div className="animate-spin h-4 w-4 border-2 border-purple-400 border-t-transparent rounded-full"></div><span className="text-sm">Reading scan...</span></div>}
+                    {biometricScanError && <p className="text-amber-800 text-sm">⚠️ {biometricScanError}</p>}
+                    {!biometricScanning && !biometricScanError && <p className="text-green-800 text-sm">✅ Numbers extracted! Review below.</p>}
+                    <button onClick={() => { setBiometricScanPreview(null); setBiometricScanFile(null); setBiometricScanError(null) }} className="text-slate-700 hover:text-purple-600 text-sm underline">Remove photo</button>
                   </div>
                 )}
               </div>
               {/* Date */}
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Scan Date</label>
-                <input type="date" value={biometricForm.scan_date} onChange={e => setBiometricForm(prev => ({ ...prev, scan_date: e.target.value }))} className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm" />
+                <label className="block text-sm text-slate-700 mb-1">Scan Date</label>
+                <input type="date" aria-label="Scan date" value={biometricForm.scan_date} onChange={e => setBiometricForm(prev => ({ ...prev, scan_date: e.target.value }))} className="w-full bg-slate-100 border border-slate-300 rounded-lg px-3 py-2 text-slate-950 text-base" />
               </div>
               {/* Body Composition Analysis */}
               <div>
-                <p className="text-xs text-slate-400 mb-2 font-medium">Body Composition Analysis</p>
+                <p className="text-sm text-slate-700 mb-2 font-semibold">Body Composition Analysis</p>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                   {[{k:'weight_lbs',l:'Weight (lbs)',p:'130.3'},{k:'intracellular_water_lbs',l:'ICW (lbs)',p:'36.6'},{k:'extracellular_water_lbs',l:'ECW (lbs)',p:'24.3'},{k:'dry_lean_mass_lbs',l:'Dry Lean (lbs)',p:'21.6'},{k:'body_fat_mass_lbs',l:'Body Fat Mass (lbs)',p:'47.8'},{k:'total_body_water_lbs',l:'TBW (lbs)',p:'60.8'},{k:'fat_free_mass_lbs',l:'FFM (lbs)',p:'82.5'}].map(f => (
                     <div key={f.k}>
-                      <label className="block text-xs text-slate-500 mb-0.5">{f.l}</label>
-                      <input type="number" step="0.1" value={(biometricForm as any)[f.k]} onChange={e => setBiometricForm(prev => ({ ...prev, [f.k]: e.target.value }))} placeholder={f.p} className="w-full bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-white text-sm placeholder-slate-500" />
+                      <label className="block text-sm text-slate-600 mb-0.5">{f.l}</label>
+                      <input type="number" step="0.1" aria-label={f.l} value={(biometricForm as any)[f.k]} onChange={e => setBiometricForm(prev => ({ ...prev, [f.k]: e.target.value }))} placeholder={f.p} className="w-full bg-slate-100 border border-slate-300 rounded-lg px-2 py-1.5 text-slate-950 text-base placeholder-slate-500" />
                     </div>
                   ))}
                 </div>
               </div>
               {/* Muscle-Fat & Obesity */}
               <div>
-                <p className="text-xs text-slate-400 mb-2 font-medium">Muscle-Fat & Obesity Analysis</p>
-                <div className="grid grid-cols-3 gap-2">
+                <p className="text-sm text-slate-700 mb-2 font-semibold">Muscle-Fat & Obesity Analysis</p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {[{k:'skeletal_muscle_mass_lbs',l:'SMM (lbs)',p:'43.4'},{k:'bmi',l:'BMI',p:'24.0'},{k:'percent_body_fat',l:'PBF (%)',p:'36.7'}].map(f => (
                     <div key={f.k}>
-                      <label className="block text-xs text-slate-500 mb-0.5">{f.l}</label>
-                      <input type="number" step="0.1" value={(biometricForm as any)[f.k]} onChange={e => setBiometricForm(prev => ({ ...prev, [f.k]: e.target.value }))} placeholder={f.p} className="w-full bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-white text-sm placeholder-slate-500" />
+                      <label className="block text-sm text-slate-600 mb-0.5">{f.l}</label>
+                      <input type="number" step="0.1" aria-label={f.l} value={(biometricForm as any)[f.k]} onChange={e => setBiometricForm(prev => ({ ...prev, [f.k]: e.target.value }))} placeholder={f.p} className="w-full bg-slate-100 border border-slate-300 rounded-lg px-2 py-1.5 text-slate-950 text-base placeholder-slate-500" />
                     </div>
                   ))}
                 </div>
               </div>
               {/* Segmental Lean */}
               <div>
-                <p className="text-xs text-slate-400 mb-2 font-medium">Segmental Lean Analysis (lbs)</p>
-                <div className="grid grid-cols-5 gap-2">
+                <p className="text-sm text-slate-700 mb-2 font-semibold">Segmental Lean Analysis (lbs)</p>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                   {[{k:'seg_lean_right_arm_lbs',l:'R. Arm'},{k:'seg_lean_left_arm_lbs',l:'L. Arm'},{k:'seg_lean_trunk_lbs',l:'Trunk'},{k:'seg_lean_right_leg_lbs',l:'R. Leg'},{k:'seg_lean_left_leg_lbs',l:'L. Leg'}].map(f => (
                     <div key={f.k}>
-                      <label className="block text-xs text-slate-500 mb-0.5">{f.l}</label>
-                      <input type="number" step="0.1" value={(biometricForm as any)[f.k]} onChange={e => setBiometricForm(prev => ({ ...prev, [f.k]: e.target.value }))} className="w-full bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-white text-sm placeholder-slate-500" />
+                      <label className="block text-sm text-slate-600 mb-0.5">{f.l}</label>
+                      <input type="number" step="0.1" aria-label={f.l} value={(biometricForm as any)[f.k]} onChange={e => setBiometricForm(prev => ({ ...prev, [f.k]: e.target.value }))} className="w-full bg-slate-100 border border-slate-300 rounded-lg px-2 py-1.5 text-slate-950 text-base placeholder-slate-500" />
                     </div>
                   ))}
                 </div>
               </div>
               {/* ECW/TBW & Visceral Fat */}
               <div>
-                <p className="text-xs text-slate-400 mb-2 font-medium">ECW/TBW & Visceral Fat</p>
+                <p className="text-sm text-slate-700 mb-2 font-semibold">ECW/TBW & Visceral Fat</p>
                 <div className="grid grid-cols-2 gap-2">
                   {[{k:'ecw_tbw_ratio',l:'ECW/TBW',p:'0.398'},{k:'visceral_fat_area_cm2',l:'VFA (cm²)',p:'128.0'}].map(f => (
                     <div key={f.k}>
-                      <label className="block text-xs text-slate-500 mb-0.5">{f.l}</label>
-                      <input type="number" step="0.001" value={(biometricForm as any)[f.k]} onChange={e => setBiometricForm(prev => ({ ...prev, [f.k]: e.target.value }))} placeholder={f.p} className="w-full bg-slate-700 border border-slate-600 rounded-lg px-2 py-1.5 text-white text-sm placeholder-slate-500" />
+                      <label className="block text-sm text-slate-600 mb-0.5">{f.l}</label>
+                      <input type="number" step="0.001" aria-label={f.l} value={(biometricForm as any)[f.k]} onChange={e => setBiometricForm(prev => ({ ...prev, [f.k]: e.target.value }))} placeholder={f.p} className="w-full bg-slate-100 border border-slate-300 rounded-lg px-2 py-1.5 text-slate-950 text-base placeholder-slate-500" />
                     </div>
                   ))}
                 </div>
               </div>
               {/* Notes */}
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Notes</label>
-                <input type="text" value={biometricForm.notes} onChange={e => setBiometricForm(prev => ({ ...prev, notes: e.target.value }))} placeholder="e.g. Fasted morning scan" className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-500" />
+                <label className="block text-sm text-slate-700 mb-1">Notes</label>
+                <input type="text" aria-label="Scan notes" value={biometricForm.notes} onChange={e => setBiometricForm(prev => ({ ...prev, notes: e.target.value }))} placeholder="e.g. Fasted morning scan" className="w-full bg-slate-100 border border-slate-300 rounded-lg px-3 py-2 text-slate-950 text-base placeholder-slate-500" />
               </div>
-              <button onClick={saveBiometricScan} disabled={savingBiometric || biometricScanning} className="w-full px-4 py-2.5 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors">
+              <button onClick={saveBiometricScan} disabled={savingBiometric || biometricScanning} className="w-full px-4 py-3 bg-[#AAFF00] hover:bg-[#9aeb00] disabled:opacity-50 text-slate-950 text-base font-bold rounded-lg transition-colors">
                 {savingBiometric ? 'Saving...' : '💾 Save Scan'}
               </button>
             </div>
@@ -1223,7 +1225,7 @@ export default function CoachAthleteDetailPage() {
           {/* Progress Charts */}
           {!biometricsLoading && biometricScans.length >= 1 && (
             <div className="px-5 py-4">
-              <InBodyProgressCharts scans={biometricScans} compact />
+              <InBodyProgressCharts scans={biometricScans} compact appearance="light" />
             </div>
           )}
 
@@ -1232,52 +1234,52 @@ export default function CoachAthleteDetailPage() {
             <div className="p-6 text-center"><div className="w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto" /></div>
           ) : biometricScans.length === 0 ? (
             <div className="p-8 text-center">
-              <p className="text-slate-500 text-sm">No body composition scans yet.</p>
-              <p className="text-slate-600 text-xs mt-1">Add a scan above or the athlete can self-report from their dashboard.</p>
+              <p className="text-slate-600 text-sm">No body composition scans yet.</p>
+              <p className="text-slate-600 text-sm mt-1">Add a scan above or the athlete can self-report from their dashboard.</p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-700/50">
+            <div className="divide-y divide-slate-200">
               {biometricScans.map((scan: any, idx: number) => {
                 const prev = biometricScans[idx + 1] || null
                 const fmtChg = (cur: number|null, prv: number|null, unit: string = '', invert = false) => {
                   if (cur == null || prv == null) return null
                   const diff = cur - prv
-                  if (diff === 0) return { text: '—', color: 'text-slate-500' }
+                  if (diff === 0) return { text: '—', color: 'text-slate-600' }
                   const arrow = diff > 0 ? '↑' : '↓'
                   const isGood = invert ? diff < 0 : diff > 0
-                  return { text: `${arrow}${Math.abs(diff).toFixed(1)}${unit}`, color: isGood ? 'text-green-400' : 'text-red-400' }
+                  return { text: `${arrow}${Math.abs(diff).toFixed(1)}${unit}`, color: isGood ? 'text-green-800' : 'text-red-800' }
                 }
                 return (
                   <div key={scan.id} className="px-5 py-4">
                     <div className="flex items-center justify-between mb-2">
                       <div>
-                        <span className="text-white text-sm font-medium">{new Date(scan.scan_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                        <span className="text-slate-500 text-xs ml-2">{scan.source === 'coach' ? '👨‍🏫 Coach' : '🏃 Athlete'}{scan.notes ? ` · ${scan.notes}` : ''}</span>
+                        <span className="text-purple-600 text-lg font-bold">{new Date(scan.scan_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                        <span className="text-slate-600 text-sm ml-2">{scan.source === 'coach' ? '👨‍🏫 Coach' : '🏃 Athlete'}{scan.notes ? ` · ${scan.notes}` : ''}</span>
                       </div>
-                      <button onClick={async () => { if (confirm('Delete this scan?')) { await supabase.from('biometric_scans').delete().eq('id', scan.id); loadBiometrics() } }} className="text-slate-600 hover:text-red-400 text-xs transition-colors">🗑</button>
+                      <button onClick={async () => { if (confirm('Delete this scan?')) { await supabase.from('biometric_scans').delete().eq('id', scan.id); loadBiometrics() } }} aria-label="Delete scan" className="min-h-11 min-w-11 rounded-lg text-red-800 hover:bg-red-50 text-sm transition-colors">Delete</button>
                     </div>
                     {/* Body Composition */}
-                    <div className="grid grid-cols-3 md:grid-cols-6 gap-2 text-center text-xs">
-                      {scan.weight_lbs != null && <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500">Weight</p><p className="text-white font-medium">{scan.weight_lbs} lbs</p>{(() => { const c = fmtChg(scan.weight_lbs, prev?.weight_lbs, ''); return c ? <p className={c.color}>{c.text}</p> : null })()}</div>}
-                      {scan.body_fat_mass_lbs != null && <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500">BFM</p><p className="text-red-400 font-medium">{scan.body_fat_mass_lbs} lbs</p>{(() => { const c = fmtChg(scan.body_fat_mass_lbs, prev?.body_fat_mass_lbs, '', true); return c ? <p className={c.color}>{c.text}</p> : null })()}</div>}
-                      {scan.percent_body_fat != null && <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500">PBF</p><p className="text-purple-400 font-medium">{scan.percent_body_fat}%</p>{(() => { const c = fmtChg(scan.percent_body_fat, prev?.percent_body_fat, '%', true); return c ? <p className={c.color}>{c.text}</p> : null })()}</div>}
-                      {scan.skeletal_muscle_mass_lbs != null && <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500">SMM</p><p className="text-blue-400 font-medium">{scan.skeletal_muscle_mass_lbs}</p>{(() => { const c = fmtChg(scan.skeletal_muscle_mass_lbs, prev?.skeletal_muscle_mass_lbs, ''); return c ? <p className={c.color}>{c.text}</p> : null })()}</div>}
-                      {scan.fat_free_mass_lbs != null && <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500">FFM</p><p className="text-green-400 font-medium">{scan.fat_free_mass_lbs}</p></div>}
-                      {scan.bmi != null && <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500">BMI</p><p className="text-yellow-400 font-medium">{scan.bmi}</p></div>}
-                      {scan.total_body_water_lbs != null && <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500">TBW</p><p className="text-cyan-400 font-medium">{scan.total_body_water_lbs}</p></div>}
-                      {scan.ecw_tbw_ratio != null && <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500">ECW/TBW</p><p className={`font-medium ${scan.ecw_tbw_ratio <= 0.39 ? 'text-green-400' : 'text-yellow-400'}`}>{scan.ecw_tbw_ratio}</p></div>}
-                      {scan.visceral_fat_area_cm2 != null && <div className="bg-slate-700/30 rounded-lg p-2"><p className="text-slate-500">VFA</p><p className={`font-medium ${scan.visceral_fat_area_cm2 <= 100 ? 'text-green-400' : scan.visceral_fat_area_cm2 <= 150 ? 'text-yellow-400' : 'text-red-400'}`}>{scan.visceral_fat_area_cm2} cm²</p></div>}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-center text-sm">
+                      {scan.weight_lbs != null && <div className="bg-slate-50 rounded-lg p-2"><p className="text-slate-600">Weight</p><p className="text-slate-950 text-xl font-black tabular-nums">{scan.weight_lbs} lbs</p>{(() => { const c = fmtChg(scan.weight_lbs, prev?.weight_lbs, ''); return c ? <p className={c.color}>{c.text}</p> : null })()}</div>}
+                      {scan.body_fat_mass_lbs != null && <div className="bg-slate-50 rounded-lg p-2"><p className="text-slate-600">Body fat mass</p><p className="text-red-800 text-xl font-black tabular-nums">{scan.body_fat_mass_lbs} lbs</p>{(() => { const c = fmtChg(scan.body_fat_mass_lbs, prev?.body_fat_mass_lbs, '', true); return c ? <p className={c.color}>{c.text}</p> : null })()}</div>}
+                      {scan.percent_body_fat != null && <div className="bg-slate-50 rounded-lg p-2"><p className="text-slate-600">Body fat</p><p className="text-purple-600 text-xl font-black tabular-nums">{scan.percent_body_fat}%</p>{(() => { const c = fmtChg(scan.percent_body_fat, prev?.percent_body_fat, '%', true); return c ? <p className={c.color}>{c.text}</p> : null })()}</div>}
+                      {scan.skeletal_muscle_mass_lbs != null && <div className="bg-slate-50 rounded-lg p-2"><p className="text-slate-600">Skeletal muscle</p><p className="text-blue-800 text-xl font-black tabular-nums">{scan.skeletal_muscle_mass_lbs}</p>{(() => { const c = fmtChg(scan.skeletal_muscle_mass_lbs, prev?.skeletal_muscle_mass_lbs, ''); return c ? <p className={c.color}>{c.text}</p> : null })()}</div>}
+                      {scan.fat_free_mass_lbs != null && <div className="bg-slate-50 rounded-lg p-2"><p className="text-slate-600">Fat-free mass</p><p className="text-green-800 text-xl font-black tabular-nums">{scan.fat_free_mass_lbs}</p></div>}
+                      {scan.bmi != null && <div className="bg-slate-50 rounded-lg p-2"><p className="text-slate-600">BMI</p><p className="text-amber-800 text-xl font-black tabular-nums">{scan.bmi}</p></div>}
+                      {scan.total_body_water_lbs != null && <div className="bg-slate-50 rounded-lg p-2"><p className="text-slate-600">Body water</p><p className="text-cyan-800 text-xl font-black tabular-nums">{scan.total_body_water_lbs}</p></div>}
+                      {scan.ecw_tbw_ratio != null && <div className="bg-slate-50 rounded-lg p-2"><p className="text-slate-600">ECW/TBW</p><p className={`text-xl font-black tabular-nums ${scan.ecw_tbw_ratio <= 0.39 ? 'text-green-800' : 'text-amber-800'}`}>{scan.ecw_tbw_ratio}</p></div>}
+                      {scan.visceral_fat_area_cm2 != null && <div className="bg-slate-50 rounded-lg p-2"><p className="text-slate-600">Visceral fat area</p><p className={`text-xl font-black tabular-nums ${scan.visceral_fat_area_cm2 <= 100 ? 'text-green-800' : scan.visceral_fat_area_cm2 <= 150 ? 'text-amber-800' : 'text-red-800'}`}>{scan.visceral_fat_area_cm2} cm²</p></div>}
                     </div>
                     {/* Segmental Lean */}
                     {(scan.seg_lean_right_arm_lbs || scan.seg_lean_trunk_lbs || scan.seg_lean_right_leg_lbs) && (
                       <div className="mt-2">
-                        <p className="text-xs text-slate-600 mb-1">Segmental Lean (lbs)</p>
-                        <div className="grid grid-cols-5 gap-1 text-center text-xs">
-                          <div><p className="text-slate-600">R.Arm</p><p className="text-slate-300">{scan.seg_lean_right_arm_lbs ?? '—'}</p></div>
-                          <div><p className="text-slate-600">L.Arm</p><p className="text-slate-300">{scan.seg_lean_left_arm_lbs ?? '—'}</p></div>
-                          <div><p className="text-slate-600">Trunk</p><p className="text-slate-300">{scan.seg_lean_trunk_lbs ?? '—'}</p></div>
-                          <div><p className="text-slate-600">R.Leg</p><p className="text-slate-300">{scan.seg_lean_right_leg_lbs ?? '—'}</p></div>
-                          <div><p className="text-slate-600">L.Leg</p><p className="text-slate-300">{scan.seg_lean_left_leg_lbs ?? '—'}</p></div>
+                        <p className="text-sm text-slate-600 mb-1">Segmental Lean (lbs)</p>
+                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center text-sm">
+                          <div><p className="text-slate-600">R.Arm</p><p className="text-slate-800">{scan.seg_lean_right_arm_lbs ?? '—'}</p></div>
+                          <div><p className="text-slate-600">L.Arm</p><p className="text-slate-800">{scan.seg_lean_left_arm_lbs ?? '—'}</p></div>
+                          <div><p className="text-slate-600">Trunk</p><p className="text-slate-800">{scan.seg_lean_trunk_lbs ?? '—'}</p></div>
+                          <div><p className="text-slate-600">R.Leg</p><p className="text-slate-800">{scan.seg_lean_right_leg_lbs ?? '—'}</p></div>
+                          <div><p className="text-slate-600">L.Leg</p><p className="text-slate-800">{scan.seg_lean_left_leg_lbs ?? '—'}</p></div>
                         </div>
                       </div>
                     )}
@@ -1289,23 +1291,24 @@ export default function CoachAthleteDetailPage() {
         </div>
 
         {/* Coach Notes */}
-        <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">          <div className="px-5 py-3 border-b border-slate-700 flex items-center justify-between">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div className="px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <svg className="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-              <h3 className="text-white font-semibold">Coach Notes</h3>
+              <svg className="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+              <h3 className="text-purple-600 font-extrabold text-xl tracking-tight">Coach Notes</h3>
             </div>
-            <span className="text-slate-500 text-xs">{notes.length} note{notes.length !== 1 ? 's' : ''}</span>
+            <span className="text-slate-600 text-sm">{notes.length} note{notes.length !== 1 ? 's' : ''}</span>
           </div>
 
           {/* Add Note Input */}
-          <div className="px-5 py-4 border-b border-slate-700/50">
-            <div className="flex gap-3">
+          <div className="px-5 py-4 border-b border-slate-200">
+            <div className="flex flex-col sm:flex-row gap-3">
               <textarea
-                value={newNote}
+                aria-label="Private coach note" value={newNote}
                 onChange={e => setNewNote(e.target.value)}
                 placeholder="Add a private note about this athlete..."
                 rows={2}
-                className="flex-1 bg-slate-900/50 border border-slate-700 text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-purple-600 placeholder-slate-500 resize-none"
+                className="min-w-0 flex-1 bg-white border border-slate-200 text-slate-950 rounded-lg px-4 py-2.5 text-base focus:outline-none focus:border-purple-600 placeholder-slate-500 resize-none"
                 onKeyDown={e => {
                   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
                     e.preventDefault()
@@ -1316,12 +1319,12 @@ export default function CoachAthleteDetailPage() {
               <button
                 onClick={addNote}
                 disabled={!newNote.trim() || savingNote}
-                className="px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:bg-slate-700 disabled:text-slate-500 text-white text-sm font-medium rounded-lg transition-colors self-end"
+                className="px-4 py-2 bg-[#AAFF00] hover:bg-[#9aeb00] disabled:bg-slate-100 disabled:text-slate-600 text-slate-950 text-base font-bold rounded-lg transition-colors self-end"
               >
                 {savingNote ? 'Saving...' : 'Add Note'}
               </button>
             </div>
-            <p className="text-slate-600 text-xs mt-1.5">Press Cmd+Enter to save. Notes are private — only you can see them.</p>
+            <p className="text-slate-600 text-sm mt-1.5">Press Cmd+Enter to save. Notes are private — only you can see them.</p>
           </div>
 
           {/* Notes List */}
@@ -1332,21 +1335,21 @@ export default function CoachAthleteDetailPage() {
           ) : notes.length === 0 ? (
             <div className="p-8 text-center">
               <svg className="w-8 h-8 text-slate-600 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-              <p className="text-slate-500 text-sm">No notes yet. Add your first note above.</p>
+              <p className="text-slate-600 text-sm">No notes yet. Add your first note above.</p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-700/50">
+            <div className="divide-y divide-slate-200">
               {notes.map(n => (
-                <div key={n.id} className="px-5 py-3 group hover:bg-slate-700/20 transition-colors">
+                <div key={n.id} className="px-5 py-3 group hover:bg-slate-50 transition-colors">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">
-                      <p className="text-slate-200 text-sm whitespace-pre-wrap">{n.note}</p>
-                      <p className="text-slate-500 text-xs mt-1">{formatNoteDate(n.created_at)}</p>
+                      <p className="text-slate-800 text-sm whitespace-pre-wrap">{n.note}</p>
+                      <p className="text-slate-600 text-sm mt-1">{formatNoteDate(n.created_at)}</p>
                     </div>
                     <button
                       onClick={() => deleteNote(n.id)}
-                      className="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-red-400 transition-all flex-shrink-0"
-                      title="Delete note"
+                      className="min-h-11 min-w-11 p-2 text-slate-600 hover:text-red-800 transition-all flex-shrink-0"
+                      aria-label="Delete note" title="Delete note"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                     </button>
@@ -1359,8 +1362,9 @@ export default function CoachAthleteDetailPage() {
 
         {/* Chat / Messaging */}
         {athlete && profile && currentUserId && athlete.profile_id && (
-          <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
             <ChatPanel
+              appearance="light"
               athleteId={athleteId}
               currentUserId={currentUserId}
               otherUserId={athlete.profile_id}
