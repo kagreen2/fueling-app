@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import { Card, CardHeader, CardContent } from '@/components/ui/Card'
-import { Button } from '@/components/ui/Button'
+import { Button, Card, CardContent, athletePageStyle } from '@/components/athlete-ui'
 import RouteLoading from '@/components/ui/RouteLoading'
 
 interface Profile {
@@ -159,37 +159,37 @@ export default function AdminUserProfilePage() {
   }
 
   if (loading) {
-    return <RouteLoading appearance="light" compact label="Loading user profile..." />
+    return <RouteLoading />
   }
 
   if (!profile) {
     return (
-      <main className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 flex items-center justify-center">
-        <p className="text-slate-400">User not found.</p>
+      <main style={athletePageStyle} className="min-h-screen bg-[#f6f7fa] text-slate-700 flex items-center justify-center p-4">
+        <p className="text-slate-700">User not found.</p>
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 p-4 sm:p-8">
+    <main style={athletePageStyle} className="min-h-screen bg-[#f6f7fa] text-slate-700 p-4 sm:p-8">
       <div className="max-w-2xl mx-auto">
         {/* Back button */}
-        <button
-          onClick={() => router.push('/admin')}
-          className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors mb-6"
+        <Link
+          href="/admin"
+          className="min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white flex w-fit items-center gap-2 rounded-lg text-sm font-bold text-purple-600 hover:text-purple-700 transition-colors mb-6"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
           Back to Admin Dashboard
-        </button>
+        </Link>
 
         {/* Onboarding Warning Banner */}
-        <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4 mb-6 flex items-start gap-3">
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex items-start gap-3">
           <span className="text-2xl flex-shrink-0">🚧</span>
           <div>
-            <h3 className="text-yellow-400 font-semibold text-sm">Onboarding Incomplete</h3>
-            <p className="text-yellow-400/70 text-sm mt-1">
+            <h3 className="text-amber-900 font-semibold text-sm">Onboarding Incomplete</h3>
+            <p className="text-amber-900 text-sm mt-1">
               This user created an account but hasn&apos;t completed their profile setup. 
               They don&apos;t have nutrition targets, sport info, or body stats yet.
             </p>
@@ -197,20 +197,20 @@ export default function AdminUserProfilePage() {
         </div>
 
         {/* User Profile Card */}
-        <Card className="bg-slate-800/50 border-slate-700 mb-6">
-          <div className="flex items-start justify-between mb-4 border-b border-slate-700 pb-4">
-            <div className="flex items-center gap-4 flex-1">
-              <div className="w-16 h-16 rounded-full bg-yellow-500/20 flex items-center justify-center text-2xl font-bold text-yellow-400">
+        <Card className="bg-white border-slate-200 mb-6">
+          <div className="flex items-start justify-between mb-4 border-b border-slate-200 pb-4">
+            <div className="flex items-center gap-4 flex-1 min-w-0">
+              <div className="w-16 h-16 shrink-0 rounded-full bg-amber-100 flex items-center justify-center text-2xl font-bold text-amber-900">
                 {profile.full_name.charAt(0).toUpperCase()}
               </div>
-              <div>
-                <h1 className="text-xl font-bold text-white">{profile.full_name}</h1>
-                <p className="text-slate-400 text-sm">{profile.email}</p>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="text-xs px-2 py-0.5 rounded bg-purple-600/20 text-purple-400 capitalize">
+              <div className="min-w-0">
+                <h1 className="text-3xl font-black tracking-tight text-purple-600 break-words">{profile.full_name}</h1>
+                <p className="text-slate-700 text-sm break-words">{profile.email}</p>
+                <div className="flex flex-wrap items-center gap-2 mt-1">
+                  <span className="text-xs px-2 py-0.5 rounded bg-purple-600/20 text-purple-600 capitalize">
                     {profile.role.replace('_', ' ')}
                   </span>
-                  <span className="text-xs px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-400">
+                  <span className="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-900">
                     Not Onboarded
                   </span>
                 </div>
@@ -220,30 +220,30 @@ export default function AdminUserProfilePage() {
           <CardContent className="pt-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider mb-1">Phone</p>
-                <p className="text-white text-sm">{profile.phone || 'Not provided'}</p>
+                <p className="text-slate-600 text-xs uppercase tracking-wider mb-1">Phone</p>
+                <p className="text-slate-950 text-sm">{profile.phone || 'Not provided'}</p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider mb-1">Signed Up</p>
-                <p className="text-white text-sm">{formatDate(profile.created_at)}</p>
-                <p className="text-slate-500 text-xs mt-0.5">{timeSince(profile.created_at)}</p>
+                <p className="text-slate-600 text-xs uppercase tracking-wider mb-1">Signed Up</p>
+                <p className="text-slate-950 text-sm">{formatDate(profile.created_at)}</p>
+                <p className="text-slate-600 text-xs mt-0.5">{timeSince(profile.created_at)}</p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider mb-1">Subscription</p>
-                <p className="text-white text-sm capitalize">{profile.subscription_status || 'None'}</p>
+                <p className="text-slate-600 text-xs uppercase tracking-wider mb-1">Subscription</p>
+                <p className="text-slate-950 text-sm capitalize">{profile.subscription_status || 'None'}</p>
               </div>
               <div>
-                <p className="text-slate-500 text-xs uppercase tracking-wider mb-1">Teams</p>
+                <p className="text-slate-600 text-xs uppercase tracking-wider mb-1">Teams</p>
                 {teams.length > 0 ? (
                   <div className="flex flex-wrap gap-1">
                     {teams.map(t => (
-                      <span key={t.team_id} className="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300">
+                      <span key={t.team_id} className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700">
                         {t.team_name}
                       </span>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-slate-500 text-sm">No teams joined</p>
+                  <p className="text-slate-600 text-sm">No teams joined</p>
                 )}
               </div>
             </div>
@@ -251,12 +251,12 @@ export default function AdminUserProfilePage() {
         </Card>
 
         {/* What's Missing Card */}
-        <Card className="bg-slate-800/50 border-slate-700 mb-6">
-          <div className="border-b border-slate-700 pb-3 mb-4">
-            <h2 className="text-white font-semibold">What&apos;s Missing</h2>
+        <Card className="bg-white border-slate-200 mb-6">
+          <div className="border-b border-slate-200 pb-3 mb-4">
+            <h2 className="text-purple-600 text-xl font-extrabold tracking-tight">What&apos;s Missing</h2>
           </div>
           <CardContent className="pt-4">
-            <p className="text-slate-400 text-sm mb-4">
+            <p className="text-slate-700 text-sm mb-4">
               This user needs to complete onboarding to set up the following:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -268,11 +268,11 @@ export default function AdminUserProfilePage() {
                 { icon: '🍽️', label: 'Nutrition Targets', desc: 'Personalized calorie & macro goals' },
                 { icon: '📊', label: 'Tracking Data', desc: 'Meals, check-ins, hydration' },
               ].map(item => (
-                <div key={item.label} className="flex items-start gap-3 p-3 bg-slate-700/30 rounded-lg">
+                <div key={item.label} className="flex items-start gap-3 p-3 bg-slate-50 rounded-lg">
                   <span className="text-lg flex-shrink-0">{item.icon}</span>
                   <div>
-                    <p className="text-slate-300 text-sm font-medium">{item.label}</p>
-                    <p className="text-slate-500 text-xs">{item.desc}</p>
+                    <p className="text-slate-700 text-sm font-medium">{item.label}</p>
+                    <p className="text-slate-600 text-xs">{item.desc}</p>
                   </div>
                 </div>
               ))}
@@ -281,29 +281,29 @@ export default function AdminUserProfilePage() {
         </Card>
 
         {/* Send Reminder Card */}
-        <Card className="bg-slate-800/50 border-slate-700">
-          <div className="border-b border-slate-700 pb-3 mb-4">
-            <h2 className="text-white font-semibold">Send Onboarding Reminder</h2>
+        <Card className="bg-white border-slate-200">
+          <div className="border-b border-slate-200 pb-3 mb-4">
+            <h2 className="text-purple-600 text-xl font-extrabold tracking-tight">Send Onboarding Reminder</h2>
           </div>
           <CardContent className="pt-4">
-            <p className="text-slate-400 text-sm mb-4">
+            <p className="text-slate-700 text-sm mb-4">
               Send {profile.full_name.split(' ')[0]} an email encouraging them to finish setting up their profile. 
               The email includes a direct link to the onboarding page.
             </p>
 
             {reminderSent && (
-              <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-3 mb-4 flex items-center gap-2">
-                <span className="text-green-400">✓</span>
-                <p className="text-green-400 text-sm">
+              <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-4 flex items-center gap-2">
+                <span className="text-green-800">✓</span>
+                <p className="text-green-800 text-sm">
                   Reminder sent to {profile.email}!
                 </p>
               </div>
             )}
 
             {reminderError && (
-              <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3 mb-4 flex items-center gap-2">
-                <span className="text-red-400">✗</span>
-                <p className="text-red-400 text-sm">{reminderError}</p>
+              <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-4 flex items-center gap-2">
+                <span className="text-red-800">✗</span>
+                <p className="text-red-800 text-sm">{reminderError}</p>
               </div>
             )}
 
@@ -311,7 +311,7 @@ export default function AdminUserProfilePage() {
               <Button
                 onClick={sendOnboardingReminder}
                 disabled={sendingReminder}
-                className="bg-green-600 hover:bg-green-700 disabled:bg-green-600/50 text-white font-semibold py-2.5 px-6 rounded-xl transition-colors flex items-center justify-center gap-2"
+                className="font-bold py-2.5 px-6 rounded-xl flex items-center justify-center gap-2"
               >
                 {sendingReminder ? (
                   <>
@@ -328,12 +328,12 @@ export default function AdminUserProfilePage() {
                 )}
               </Button>
 
-              <Button
-                onClick={() => router.push('/admin')}
-                className="bg-slate-700 hover:bg-slate-600 text-slate-300 font-medium py-2.5 px-6 rounded-xl transition-colors"
+              <Link
+                href="/admin"
+                className="min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white inline-flex items-center justify-center border border-slate-300 bg-white hover:bg-slate-100 text-slate-900 font-bold py-2.5 px-6 rounded-xl transition-colors"
               >
                 Back to Users
-              </Button>
+              </Link>
             </div>
           </CardContent>
         </Card>

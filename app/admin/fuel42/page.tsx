@@ -1,9 +1,12 @@
 'use client'
 
-// Design: Maintain Fuel Different’s dark, operational admin experience with clear setup actions, privacy-safe participant controls, and a staff-only direct-link fallback for in-person consultations.
+// Design: Use Fuel Different’s bold light visual standard with clear setup actions, privacy-safe participant controls, and a staff-only direct-link fallback for in-person consultations.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
+import RouteLoading from '@/components/ui/RouteLoading'
+import { Button, Input, athletePageStyle } from '@/components/athlete-ui'
 
 type Enrollment = {
   id: string
@@ -25,12 +28,12 @@ type Enrollment = {
 }
 
 const STATUS_STYLES: Record<Enrollment['status'], string> = {
-  purchased: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
-  setup_sent: 'bg-purple-500/15 text-purple-300 border-purple-400/30',
-  claimed: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
-  onboarding_complete: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
-  canceled: 'bg-red-500/15 text-red-300 border-red-400/30',
-  refunded: 'bg-slate-500/15 text-slate-300 border-slate-400/30',
+  purchased: 'bg-amber-50 text-amber-900 border-amber-200',
+  setup_sent: 'bg-purple-600/10 text-purple-600 border-purple-600/20',
+  claimed: 'bg-sky-50 text-sky-800 border-sky-200',
+  onboarding_complete: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  canceled: 'bg-red-50 text-red-800 border-red-200',
+  refunded: 'bg-slate-100 text-slate-700 border-slate-200',
 }
 
 function formatStatus(status: Enrollment['status']) {
@@ -150,48 +153,50 @@ export default function Fuel42AdminPage() {
   const inProgress = enrollments.filter(enrollment => ['setup_sent', 'claimed'].includes(enrollment.status)).length
   const complete = enrollments.filter(enrollment => enrollment.status === 'onboarding_complete').length
 
+  if (loading) return <RouteLoading />
+
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4">
-          <div>
-            <p className="text-xs font-bold tracking-[0.18em] text-emerald-400">IRON FLAG FITNESS · FUEL DIFFERENT</p>
-            <h1 className="mt-1 text-2xl font-bold text-white">FUEL 42 Participant Roster</h1>
+    <main style={athletePageStyle} className="min-h-screen bg-[#f6f7fa] text-slate-700">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-col sm:flex-row sm:items-center justify-between gap-4 px-4 sm:px-6 py-4">
+          <div className="min-w-0">
+            <p className="text-xs font-bold tracking-[0.18em] text-purple-600">IRON FLAG FITNESS · FUEL DIFFERENT</p>
+            <h1 className="mt-1 text-3xl font-black tracking-tight text-purple-600">FUEL 42 Participant Roster</h1>
           </div>
-          <button onClick={() => router.push('/admin')} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:border-slate-500">
-            Back to Admin
-          </button>
+          <Link href="/admin" className="inline-flex min-h-11 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white w-fit shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-purple-600 transition-colors hover:border-purple-600">
+            ← Back to Admin
+          </Link>
         </div>
       </header>
 
-      <section className="mx-auto max-w-7xl px-4 py-8">
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
         <div className="grid gap-3 sm:grid-cols-3">
-          <div className="border border-amber-400/20 bg-amber-500/5 p-5"><p className="text-xs font-bold uppercase tracking-wider text-amber-300">Paid · Awaiting Setup</p><p className="mt-2 text-3xl font-bold">{awaitingSetup}</p></div>
-          <div className="border border-purple-400/20 bg-purple-500/5 p-5"><p className="text-xs font-bold uppercase tracking-wider text-purple-300">Setup in Progress</p><p className="mt-2 text-3xl font-bold">{inProgress}</p></div>
-          <div className="border border-emerald-400/20 bg-emerald-500/5 p-5"><p className="text-xs font-bold uppercase tracking-wider text-emerald-300">Onboarding Complete</p><p className="mt-2 text-3xl font-bold">{complete}</p></div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-xs font-bold uppercase tracking-wider text-amber-900">Paid · Awaiting Setup</p><p className="mt-2 text-4xl font-black tracking-tight text-purple-600">{awaitingSetup}</p></div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-xs font-bold uppercase tracking-wider text-purple-600">Setup in Progress</p><p className="mt-2 text-4xl font-black tracking-tight text-purple-600">{inProgress}</p></div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-xs font-bold uppercase tracking-wider text-emerald-800">Onboarding Complete</p><p className="mt-2 text-4xl font-black tracking-tight text-purple-600">{complete}</p></div>
         </div>
 
-        <div className="mt-8 border border-slate-800 bg-slate-900/60 p-5">
-          <h2 className="text-lg font-bold text-white">Consultation workflow</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-400">After the participant completes their InBody consultation, select <strong className="text-slate-200">Send App Setup</strong>. If email is delayed, use <strong className="text-slate-200">Copy Setup Link</strong> and send or open the individual secure link while they are with you. The link routes the matching purchaser around the $25/month payment page and assigns them to you as their FUEL 42 coach.</p>
+        <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-5">
+          <h2 className="text-xl font-extrabold tracking-tight text-purple-600">Consultation workflow</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700">After the participant completes their InBody consultation, select <strong className="text-slate-800">Send App Setup</strong>. If email is delayed, use <strong className="text-slate-800">Copy Setup Link</strong> and send or open the individual secure link while they are with you. The link routes the matching purchaser around the $25/month payment page and assigns them to you as their FUEL 42 coach.</p>
         </div>
 
-        {notice && <p className="mt-5 border border-emerald-400/30 bg-emerald-500/10 p-3 text-sm text-emerald-200">{notice}</p>}
-        {error && <p className="mt-5 border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200">{error}</p>}
+        {notice && <p className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800 break-words">{notice}</p>}
+        {error && <p className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 break-words">{error}</p>}
 
-        <div className="mt-6 overflow-x-auto border border-slate-800">
+        <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
           <table className="min-w-[900px] w-full text-left text-sm">
-            <thead className="bg-slate-900 text-xs uppercase tracking-wider text-slate-400">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-700">
               <tr><th className="px-4 py-3">Participant</th><th className="px-4 py-3">Package</th><th className="px-4 py-3">Purchased</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Action</th></tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
-              {loading ? <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-400">Loading FUEL 42 participants…</td></tr> : enrollments.length === 0 ? <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-400">No FUEL 42 purchases have been received yet.</td></tr> : enrollments.map(enrollment => (
-                <tr key={enrollment.id} className="bg-slate-950/40">
-                  <td className="px-4 py-4"><p className="font-semibold text-white">{enrollment.full_name || 'Name not provided'}</p><p className="mt-1 text-slate-400">{enrollment.email}{enrollment.phone ? ` · ${enrollment.phone}` : ''}</p>{enrollment.challenge_intake_completed && <p className="mt-1 text-xs text-purple-200">Leaderboard: {enrollment.leaderboard_display_name || 'Default first name + last initial'}{enrollment.leaderboard_opt_in === false ? ' · Hidden by participant' : ''}</p>}</td>
-                  <td className="px-4 py-4"><p className="text-slate-200">{enrollment.package_name}</p><p className="mt-1 text-emerald-300">${(enrollment.amount_cents / 100).toFixed(0)}</p></td>
-                  <td className="px-4 py-4 text-slate-300">{new Date(enrollment.created_at).toLocaleDateString()}</td>
-                  <td className="px-4 py-4"><span className={`inline-flex border px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[enrollment.status]}`}>{formatStatus(enrollment.status)}</span></td>
-                  <td className="px-4 py-4">{enrollment.status === 'onboarding_complete' ? <div className="flex flex-col items-start gap-2"><span className="text-sm font-medium text-emerald-300">Complete</span>{enrollment.athlete_id && <button onClick={() => router.push(`/admin/fuel42/scans?athlete=${enrollment.athlete_id}`)} className="border border-emerald-400/40 px-3 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-400/10">Verify Final Scan</button>}{enrollment.challenge_intake_completed && <button onClick={() => openLeaderboardNameEditor(enrollment)} className="border border-purple-400/50 px-3 py-2 text-xs font-bold text-purple-200 hover:bg-purple-400/10">Edit Leaderboard Name</button>}</div> : <div className="flex flex-col items-start gap-2"><button onClick={() => setConfirmingEnrollment(enrollment)} disabled={sendingId === enrollment.id} className="bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-300 disabled:opacity-60">{sendingId === enrollment.id ? 'Sending…' : enrollment.setup_email_sent_at ? 'Resend App Setup' : 'Send App Setup'}</button><button onClick={() => copySetupLink(enrollment)} disabled={copyingId === enrollment.id} className="border border-purple-400/50 px-3 py-2 text-xs font-bold text-purple-200 hover:bg-purple-400/10 disabled:opacity-60">{copyingId === enrollment.id ? 'Copying…' : copiedId === enrollment.id ? 'Copied!' : 'Copy Setup Link'}</button>{enrollment.challenge_intake_completed && <button onClick={() => openLeaderboardNameEditor(enrollment)} className="border border-purple-400/50 px-3 py-2 text-xs font-bold text-purple-200 hover:bg-purple-400/10">Edit Leaderboard Name</button>}</div>}</td>
+            <tbody className="divide-y divide-slate-200">
+              {enrollments.length === 0 ? <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-700">No FUEL 42 purchases have been received yet.</td></tr> : enrollments.map(enrollment => (
+                <tr key={enrollment.id} className="bg-white">
+                  <td className="px-4 py-4"><p className="font-semibold text-slate-950">{enrollment.full_name || 'Name not provided'}</p><p className="mt-1 text-slate-700">{enrollment.email}{enrollment.phone ? ` · ${enrollment.phone}` : ''}</p>{enrollment.challenge_intake_completed && <p className="mt-1 text-xs text-purple-600">Leaderboard: {enrollment.leaderboard_display_name || 'Default first name + last initial'}{enrollment.leaderboard_opt_in === false ? ' · Hidden by participant' : ''}</p>}</td>
+                  <td className="px-4 py-4"><p className="text-slate-800">{enrollment.package_name}</p><p className="mt-1 font-extrabold text-purple-600">${(enrollment.amount_cents / 100).toFixed(0)}</p></td>
+                  <td className="px-4 py-4 text-slate-700">{new Date(enrollment.created_at).toLocaleDateString()}</td>
+                  <td className="px-4 py-4"><span className={`inline-flex rounded-lg border px-2.5 py-1 text-xs font-semibold ${STATUS_STYLES[enrollment.status]}`}>{formatStatus(enrollment.status)}</span></td>
+                  <td className="px-4 py-4">{enrollment.status === 'onboarding_complete' ? <div className="flex flex-col items-start gap-2"><span className="text-sm font-medium text-emerald-800">Complete</span>{enrollment.athlete_id && <Link href={`/admin/fuel42/scans?athlete=${enrollment.athlete_id}`} className="min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white rounded-xl border border-emerald-400/40 px-3 py-2 text-xs font-bold text-emerald-800 transition-colors hover:bg-emerald-400/10">Verify Final Scan</Link>}{enrollment.challenge_intake_completed && <Button onClick={() => openLeaderboardNameEditor(enrollment)} variant="secondary" className="rounded-xl border border-purple-600/30 px-3 py-2 text-xs font-bold text-purple-600 transition-colors hover:bg-purple-600/10">Edit Leaderboard Name</Button>}</div> : <div className="flex flex-col items-start gap-2"><Button onClick={() => setConfirmingEnrollment(enrollment)} disabled={sendingId === enrollment.id} size="sm" className="text-xs">{sendingId === enrollment.id ? 'Sending…' : enrollment.setup_email_sent_at ? 'Resend App Setup' : 'Send App Setup'}</Button><Button onClick={() => copySetupLink(enrollment)} disabled={copyingId === enrollment.id} variant="secondary" className="rounded-xl border border-purple-600/30 px-3 py-2 text-xs font-bold text-purple-600 transition-colors hover:bg-purple-600/10 disabled:opacity-60">{copyingId === enrollment.id ? 'Copying…' : copiedId === enrollment.id ? 'Copied!' : 'Copy Setup Link'}</Button>{enrollment.challenge_intake_completed && <Button onClick={() => openLeaderboardNameEditor(enrollment)} variant="secondary" className="rounded-xl border border-purple-600/30 px-3 py-2 text-xs font-bold text-purple-600 transition-colors hover:bg-purple-600/10">Edit Leaderboard Name</Button>}</div>}</td>
                 </tr>
               ))}
             </tbody>
@@ -200,31 +205,31 @@ export default function Fuel42AdminPage() {
       </section>
 
       {confirmingEnrollment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 px-4" role="dialog" aria-modal="true" aria-labelledby="setup-email-title">
-          <div className="w-full max-w-md border border-slate-700 bg-slate-900 p-6 shadow-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-400">Confirm setup email</p>
-            <h2 id="setup-email-title" className="mt-2 text-xl font-bold text-white">Send FUEL 42 app setup?</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-300">This sends a secure access link to <strong className="text-white">{confirmingEnrollment.email}</strong>, assigns the participant to you as their FUEL 42 coach, and routes them around the regular $25/month payment page.</p>
-            <div className="mt-6 flex justify-end gap-3">
-              <button onClick={() => setConfirmingEnrollment(null)} className="border border-slate-600 px-4 py-2 text-sm font-semibold text-slate-200 hover:border-slate-400">Cancel</button>
-              <button onClick={() => sendSetup(confirmingEnrollment)} className="bg-emerald-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-emerald-300">Send setup email</button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/25 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="setup-email-title">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl break-words">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-purple-600">Confirm setup email</p>
+            <h2 id="setup-email-title" className="mt-2 text-2xl font-extrabold tracking-tight text-purple-600">Send FUEL 42 app setup?</h2>
+            <p className="mt-3 text-sm leading-6 text-slate-700">This sends a secure access link to <strong className="text-slate-950">{confirmingEnrollment.email}</strong>, assigns the participant to you as their FUEL 42 coach, and routes them around the regular $25/month payment page.</p>
+            <div className="mt-6 flex flex-wrap justify-end gap-3">
+              <Button onClick={() => setConfirmingEnrollment(null)} variant="secondary" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-purple-600">Cancel</Button>
+              <Button onClick={() => sendSetup(confirmingEnrollment)} size="sm">Send setup email</Button>
             </div>
           </div>
         </div>
       )}
 
       {editingNameEnrollment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 px-4" role="dialog" aria-modal="true" aria-labelledby="leaderboard-name-title">
-          <div className="w-full max-w-md border border-slate-700 bg-slate-900 p-6 shadow-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-purple-300">Public leaderboard display</p>
-            <h2 id="leaderboard-name-title" className="mt-2 text-xl font-bold text-white">Edit leaderboard name</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-300">This changes only the public name shown for <strong className="text-white">{editingNameEnrollment.full_name || editingNameEnrollment.email}</strong>. It does not change their account name, privacy choices, goals, health information, scans, macros, or points.</p>
-            <label className="mt-5 block text-sm font-semibold text-slate-200" htmlFor="leaderboard-display-name">Display name</label>
-            <input id="leaderboard-display-name" value={leaderboardName} onChange={event => setLeaderboardName(event.target.value)} maxLength={60} placeholder="First name + last initial" className="mt-2 w-full border border-slate-600 bg-slate-950 px-3 py-2 text-white placeholder:text-slate-500 focus:border-purple-300 focus:outline-none" />
-            <p className="mt-2 text-xs leading-5 text-slate-500">Leave blank to return to the participant’s default first name and last initial.</p>
-            <div className="mt-6 flex justify-end gap-3">
-              <button onClick={() => setEditingNameEnrollment(null)} disabled={savingName} className="border border-slate-600 px-4 py-2 text-sm font-semibold text-slate-200 hover:border-slate-400 disabled:opacity-60">Cancel</button>
-              <button onClick={saveLeaderboardName} disabled={savingName} className="bg-purple-300 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-purple-200 disabled:opacity-60">{savingName ? 'Saving…' : 'Save display name'}</button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/25 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="leaderboard-name-title">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl break-words">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-purple-600">Public leaderboard display</p>
+            <h2 id="leaderboard-name-title" className="mt-2 text-2xl font-extrabold tracking-tight text-purple-600">Edit leaderboard name</h2>
+            <p className="mt-3 text-sm leading-6 text-slate-700">This changes only the public name shown for <strong className="text-slate-950">{editingNameEnrollment.full_name || editingNameEnrollment.email}</strong>. It does not change their account name, privacy choices, goals, health information, scans, macros, or points.</p>
+            <label className="mt-5 block text-sm font-semibold text-slate-800" htmlFor="leaderboard-display-name">Display name</label>
+            <Input id="leaderboard-display-name" value={leaderboardName} onChange={event => setLeaderboardName(event.target.value)} maxLength={60} placeholder="First name + last initial" className="mt-2" />
+            <p className="mt-2 text-xs leading-5 text-slate-600">Leave blank to return to the participant’s default first name and last initial.</p>
+            <div className="mt-6 flex flex-wrap justify-end gap-3">
+              <Button onClick={() => setEditingNameEnrollment(null)} disabled={savingName} variant="secondary" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-purple-600 disabled:opacity-60">Cancel</Button>
+              <Button onClick={saveLeaderboardName} disabled={savingName} size="sm">{savingName ? 'Saving…' : 'Save display name'}</Button>
             </div>
           </div>
         </div>
